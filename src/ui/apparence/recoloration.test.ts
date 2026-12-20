@@ -64,12 +64,12 @@ describe('Calques du Bébé', () => {
     const apparence = { peau: 'mate', cheveux: 'roux', yeux: 'vert' } as const;
 
     expect(calquesDuBebe(apparence, 'sauge', pose, new Set()).map((c) => c.fichier)).toEqual([
-      'calques/corps.png',
-      'calques/tenue.png',
-      'calques/visage.png',
-      'calques/cheveux.png',
+      'calques/corps.webp',
+      'calques/tenue.webp',
+      'calques/visage.webp',
+      'calques/cheveux.webp',
     ]);
-    expect(calquesDuBebe(apparence, 'sauge', pose, new Set(['12-18/pleure']))[2]?.fichier).toBe('calques/12-18/pleure/visage.png');
+    expect(calquesDuBebe(apparence, 'sauge', pose, new Set(['12-18/pleure']))[2]?.fichier).toBe('calques/12-18/pleure/visage.webp');
   });
 });
 

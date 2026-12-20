@@ -27,7 +27,7 @@ export const POSES_PRODUITES: ReadonlySet<string> = new Set<string>();
 /** Le fichier d'un calque pour cette pose : celui de la pose s'il est produit, sinon celui du prototype. */
 export function fichierDuCalque(calque: NomDeCalque, pose?: PoseDuBebe, produites: ReadonlySet<string> = POSES_PRODUITES): string {
   const dossier = pose && `${pose.stade}/${pose.expression}`;
-  return dossier && produites.has(dossier) ? `calques/${dossier}/${calque}.png` : `calques/${calque}.png`;
+  return dossier && produites.has(dossier) ? `calques/${dossier}/${calque}.webp` : `calques/${calque}.webp`;
 }
 
 function enRvb(hex: string): [number, number, number] {
@@ -64,7 +64,7 @@ export function recolorerPixels(pixels: Uint8ClampedArray, table: Uint8ClampedAr
 
 export interface CalqueColore {
   calque: NomDeCalque;
-  /** Chemin du PNG gris, relatif à la base de l'application. */
+  /** Chemin du calque gris (WebP sans perte), relatif à la base de l'application. */
   fichier: string;
   palette: Palette;
 }

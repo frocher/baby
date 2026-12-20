@@ -1,4 +1,4 @@
-/** Côté navigateur de la recoloration : lit un calque PNG, le recolore dans un canevas, en fait une image. */
+/** Côté navigateur de la recoloration : lit un calque gris (WebP sans perte), le recolore dans un canevas, en fait une image. */
 import type { Palette } from './palettes';
 import { creerCache, etendrePalette, recolorerPixels, type CalqueColore } from './recoloration';
 
