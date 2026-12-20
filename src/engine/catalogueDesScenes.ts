@@ -30,6 +30,8 @@ export function clesDesScenes(): string[] {
     sceneSpeciale({ type: 'trousseau' }),
     sceneSpeciale({ type: 'rentree' }),
     sceneSpeciale({ type: 'accueil' }),
+    sceneSpeciale({ type: 'grandJour' }),
+    sceneSpeciale({ type: 'finDuPremierCoucher' }),
     ...PREMIERES_FOIS.map((id) => sceneSpeciale({ type: 'premiereFois', id })),
     ...STADES.map((id) => sceneSpeciale({ type: 'colisDeMamie', id })),
     ...ANNIVERSAIRES.map((mois) => sceneSpeciale({ type: 'anniversaire', ans: mois / 12 })),

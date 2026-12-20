@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { FormattedMessage } from 'react-intl';
-import type { EtatPartie } from '../engine';
+import { sceneSpeciale, type EtatPartie } from '../engine';
+import { Illustration, portraitDe } from './cases/Illustration';
 import { useJeu } from '../etat/store';
 import { rappelExport } from '../etat/suivi';
 import { installationPossible, installer, sAbonnerInstallation } from './installation';
@@ -18,6 +19,7 @@ export function InvitationInstallation({ partie }: { partie: EtatPartie }) {
       <h3 id="titre-installation" className="recitatif">
         <FormattedMessage id="installation.titre" values={valeurs} />
       </h3>
+      <Illustration scene={sceneSpeciale({ type: 'finDuPremierCoucher' })} portrait={portraitDe(partie)} expression="dort" />
       <p className="voix-off">
         <FormattedMessage id="installation.texte" values={valeurs} />
       </p>

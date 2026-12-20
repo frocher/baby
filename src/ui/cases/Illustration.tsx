@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { stadeDe, type Apparence, type Bebe, type ColorisDeTenue, type EtatPartie, type Stade } from '../../engine';
+import { APPARENCE_PAR_DEFAUT, stadeDe, type Apparence, type Bebe, type ColorisDeTenue, type EtatPartie, type Stade } from '../../engine';
 import { ApercuBebe } from '../apparence/ApercuBebe';
 import { colorisPorte } from '../apparence/palettes';
 import { couleurDuFilet, type ExpressionDeCalque } from './filet';
@@ -23,7 +23,8 @@ export function portraitDe(partie: EtatPartie): PortraitDuBebe {
 
 interface Props {
   scene: string | undefined;
-  portrait: PortraitDuBebe;
+  /** Le Bébé à dessiner ; aucun avant la Naissance (« C'est le grand jour »). */
+  portrait?: PortraitDuBebe;
   expression: ExpressionDeCalque;
   /** Clé du libellé du Bébé en calques, s'il n'y a pas de scène du tout. */
   libelleDuFilet?: string;
@@ -32,8 +33,8 @@ interface Props {
 /** L'image d'une Case : sa scène recolorée, ou le filet de sécurité si elle manque. */
 export function Illustration({ scene, portrait, expression, libelleDuFilet = 'scene.filet' }: Props) {
   const intl = useIntl();
-  const { bebe, apparence, coloris = 'sauge', stade } = portrait;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const { bebe, apparence = APPARENCE_PAR_DEFAUT, coloris = 'sauge', stade = '0-6' } = portrait ?? {};
+  const valeurs = bebe && { prenom: bebe.prenom, sexe: bebe.sexe };
   const fichiers = fichiersDeLaScene(scene);
   const [image, setImage] = useState<{ cle: string; src: string }>();
   const cleDeRendu = scene && fichiers ? [scene, apparence.peau, apparence.cheveux, apparence.yeux, coloris].join('|') : undefined;
@@ -64,7 +65,11 @@ export function Illustration({ scene, portrait, expression, libelleDuFilet = 'sc
   }
   return (
     <div className="illustration filet" data-testid="filet" data-expression={expression} style={{ backgroundColor: couleurDuFilet(scene, stade) }}>
-      <ApercuBebe apparence={apparence} coloris={coloris} pose={{ stade, expression }} libelle={description} />
+      {portrait ? (
+        <ApercuBebe apparence={apparence} coloris={coloris} pose={{ stade, expression }} libelle={description} />
+      ) : (
+        <span role="img" aria-label={description} />
+      )}
     </div>
   );
 }

@@ -933,6 +933,14 @@ button.lien {
   font-size: 1rem;
 }
 
+/* Sur la scène de fin du premier Coucher, l'astuce garde un fond opaque, comme la voix off. */
+.case-speciale .astuce {
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+}
+
 .import {
   display: grid;
   gap: 0.5rem;
@@ -955,7 +963,9 @@ button.lien {
    minimum (aspect-ratio) : un texte long agrandit la Case au lieu d'être coupé. */
 .case-illustree,
 .case-mamie.format-paysage,
-.case-naissance.format-paysage {
+.case-naissance.format-paysage,
+.case-ouverture.format-paysage,
+.case-speciale {
   padding: 0.5rem;
   /* min-height auto, sans overflow: hidden : sinon aspect-ratio n'est plus un minimum et le texte est coupé */
   min-height: auto;

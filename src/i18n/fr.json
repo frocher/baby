@@ -5,7 +5,9 @@
 
   "accueil.commencer": "Commencer",
   "ouverture.recitatif": "Ce matin-là…",
-  "ouverture.voixOff": "C'est le grand jour… Ton petit bout arrive.",
+  "ouverture.voixOff.1": "C'est le grand jour… Ton petit bout arrive.",
+  "ouverture.voixOff.2": "C'est le grand jour… Le berceau est prêt, le cœur aussi. Ton petit bout arrive.",
+  "ouverture.voixOff.3": "C'est le grand jour… Neuf mois d'attente, et plus qu'un instant avant de rencontrer ton petit bout.",
   "ouverture.continuer": "Le rencontrer",
 
   "naissance.titre": "C'est le grand jour !",
@@ -1447,6 +1449,8 @@
   "case.rentree.voixOff.3": "Tu regardes {prenom} s'éloigner dans la cour. Trois ans, et toute une Famille derrière ce petit cartable.",
   "scene.rentree": "{prenom}, cartable sur le dos, devant la grille de l'école.",
   "scene.accueil": "Le grand frère ou la grande sœur se penche sur le berceau de {prenom}.",
+  "scene.grandJour": "Au petit matin, un sac de maternité attend près de la porte, à côté d'un berceau vide.",
+  "scene.finDuPremierCoucher": "{prenom} dort pour la première fois à la maison, la veilleuse allumée près du berceau.",
   "famille.accueil.recitatif": "8 h — {aine} fait les présentations",
   "famille.accueil.bulle.1": "Bonjour {prenom} ! Je te prête mes jouets… mais pas tous.",
   "famille.accueil.voixOff.1": "{aine} rentre de l'école en courant pour accueillir {sexe, select, fille {sa petite sœur} other {son petit frère}}. Toutes les affaires de la Famille l'attendent.",
