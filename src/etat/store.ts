@@ -3,11 +3,13 @@ import {
   appliquerSoin,
   naitre,
   reglerGuidage,
+  ouvrir,
   soinPossible,
   visiter,
   type ChoixDeNaissance,
   type EtatPartie,
   type LieuDeMamie,
+  type MomentLocal,
   type SoinId,
 } from '../engine';
 import { dateLocale, graineAleatoire } from './hasard';
@@ -24,6 +26,20 @@ interface EtatDuJeu {
   reglerGuidage: (actif: boolean) => Promise<void>;
   /** Première visite d'un lieu : renvoie la réplique de Mamie, une seule fois. */
   visiter: (lieu: LieuDeMamie) => Promise<string | undefined>;
+  /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
+  reprendre: () => Promise<void>;
+}
+
+/** La date et l'heure locales de l'appareil : le moteur, lui, ne lit jamais l'horloge. */
+function maintenant(): MomentLocal {
+  const date = new Date();
+  return {
+    annee: date.getFullYear(),
+    mois: date.getMonth() + 1,
+    jour: date.getDate(),
+    heure: date.getHours(),
+    minute: date.getMinutes(),
+  };
 }
 
 export const useJeu = create<EtatDuJeu>((setState, getState) => {
@@ -53,18 +69,34 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     async demarrer() {
       if (getState().statut === 'pret') return;
-      const partie = await chargerPartie();
+      const sauvegardee = await chargerPartie();
+      const partie = sauvegardee && ouvrir(sauvegardee, maintenant());
+      // La Journée ouverte (ou close par un Coucher forcé) est enregistrée avant d'être montrée.
+      if (partie && partie !== sauvegardee) await enregistrerPartie(partie);
       setState({ statut: 'pret', partie });
     },
 
+    async reprendre() {
+      await remplacer(() => {
+        const { partie } = getState();
+        if (!partie) return undefined;
+        const ouverte = ouvrir(partie, maintenant());
+        return ouverte === partie ? undefined : ouverte;
+      });
+    },
+
     async faireNaitre(choix) {
-      await remplacer(() => naitre(choix, graineAleatoire(), dateLocale(new Date())));
+      await remplacer(() => ouvrir(naitre(choix, graineAleatoire(), dateLocale(new Date())), maintenant()));
     },
 
     async soigner(soin) {
       await remplacer(() => {
         const { partie } = getState();
-        return partie && soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        if (!partie) return undefined;
+        // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
+        const ouverte = ouvrir(partie, maintenant());
+        if (ouverte !== partie) return ouverte;
+        return soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
       });
     },
 

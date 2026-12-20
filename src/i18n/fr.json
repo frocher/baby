@@ -67,7 +67,7 @@
   "reglages.guidageMamie": "Guidage de Mamie",
 
   "bebe.ne": "{prenom} est {sexe, select, fille {née} other {né}} !",
-  "bebe.age": "{semaines, plural, =0 {{sexe, select, fille {nouveau-née} other {nouveau-né}}} one {# semaine} other {# semaines}}",
+  "bebe.age": "{mois, plural, =0 {{semaines, plural, =0 {{sexe, select, fille {nouveau-née} other {nouveau-né}}} one {# semaine} other {# semaines}}} other {# mois{semaines, plural, =0 {} one { et # semaine} other { et # semaines}}}}",
 
   "heure": "{minutes, select, 00 {{heures} h} other {{heures} h {minutes}}}",
 
@@ -118,5 +118,12 @@
   "case.coucher.bulle.3": "Zzz…",
   "case.coucher.voixOff.1": "Une berceuse, un bisou, et {prenom} s'endort.",
   "case.coucher.voixOff.2": "Les paupières tombent. Bonne nuit, petit bout.",
-  "case.coucher.voixOff.3": "Tu sors à pas de loup. La Journée est finie."
+  "case.coucher.voixOff.3": "Tu sors à pas de loup. La Journée est finie.",
+
+  "case.coucherForce.bulle.1": "Zzz…",
+  "case.coucherForce.bulle.2": "Rrr… pfff…",
+  "case.coucherForce.bulle.3": "…",
+  "case.coucherForce.voixOff.1": "Pas le temps d'une berceuse : {prenom} s'est {sexe, select, fille {endormie} other {endormi}} comme une masse.",
+  "case.coucherForce.voixOff.2": "{prenom} n'a pas attendu le rituel du soir. Demain, on {sexe, select, fille {la} other {le}} couchera plus tôt.",
+  "case.coucherForce.voixOff.3": "Les yeux se sont fermés d'eux-mêmes. La Journée est finie."
 }
