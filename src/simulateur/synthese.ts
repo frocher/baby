@@ -1,4 +1,4 @@
-import { epanouissementTotal, type EtatPartie, type Stade } from '../engine';
+import { DOMAINES, epanouissementTotal, type Domaine, type EtatPartie, type Stade } from '../engine';
 import { simulerEnfance, type BilanDeJournee, type ProfilDeParent } from './simulateur';
 
 /** Les enfances d'un profil, résumées : les cibles s'y mesurent, le rapport les affiche. */
@@ -25,11 +25,30 @@ export interface Synthese {
     imprevus: number;
     /** « Doudou perdu » par enfance. */
     doudouPerduParEnfance: number;
+    /** Petits bonheurs par Journée (toutes les Journées). */
+    petitsBonheurs: number;
   };
   /** Part des Journées (0 à 1), et des enfances où le Doudou préféré a été découvert. */
-  parts: { jaugeAZero: number; abandonnees: number; colisDeMamie: number; reveilNocturne: number; doudouDecouvert: number };
+  parts: {
+    jaugeAZero: number;
+    abandonnees: number;
+    colisDeMamie: number;
+    reveilNocturne: number;
+    doudouDecouvert: number;
+    /** Enfances qui finissent avec le Domaine favorisé en tête et le Domaine freiné en dernier. */
+    personnaliteLisible: number;
+  };
   /** Siestes moyennes par Journée non abandonnée, à chaque Stade. */
   siestesParStade: Partial<Record<Stade, number>>;
+}
+
+/** Le Domaine favorisé termine strictement en tête, le Domaine freiné strictement en dernier. */
+function personnaliteLisible({ epanouissement, personnalite }: EtatPartie): boolean {
+  const autres = (domaine: Domaine) => DOMAINES.filter((d) => d !== domaine).map((d) => epanouissement[d]);
+  return (
+    epanouissement[personnalite.favorise] > Math.max(...autres(personnalite.favorise)) &&
+    epanouissement[personnalite.freine] < Math.min(...autres(personnalite.freine))
+  );
 }
 
 export function moyenne(valeurs: readonly number[]): number {
@@ -62,6 +81,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
       epanouissementParJournee: moyenneDes((j) => j.epanouissement, journees),
       epanouissementFinal: moyenne(enfances.map((enfance) => epanouissementTotal(enfance.etatFinal.epanouissement))),
       imprevus: moyenneDes((j) => j.imprevus, journees),
+      petitsBonheurs: moyenneDes((j) => j.petitsBonheurs, journees),
       doudouPerduParEnfance: moyenne(enfances.map((enfance) => enfance.journees.reduce((total, j) => total + j.doudouPerdu, 0))),
     },
     parts: {
@@ -70,6 +90,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
       colisDeMamie: part(journees, (j) => j.colisDeMamie),
       reveilNocturne: part(journees, (j) => j.reveilNocturne),
       doudouDecouvert: part(enfances, (enfance) => enfance.etatFinal.doudouPrefere !== null),
+      personnaliteLisible: part(enfances, (enfance) => personnaliteLisible(enfance.etatFinal)),
     },
     siestesParStade: Object.fromEntries(
       stades.map((stade) => [stade, moyenneDes((j) => j.siestes, completes.filter((j) => j.stade === stade))]),

@@ -4,6 +4,7 @@ import {
   bienEtre,
   epanouissementTotal,
   estUnImprevu,
+  estUnPetitBonheur,
   naitre,
   ouvrir,
   stadeDuBebe,
@@ -71,6 +72,8 @@ export interface BilanDeJournee {
   doudouPerdu: number;
   /** La Journée s'est ouverte sur une nuit agitée. */
   reveilNocturne: boolean;
+  /** Petits bonheurs offerts pendant la Journée. */
+  petitsBonheurs: number;
 }
 
 export interface Enfance {
@@ -154,6 +157,7 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
       reponsesImmediates,
       doudouPerdu: etat.journee.journal.filter((vignette) => vignette.evenement === 'doudouPerdu').length,
       reveilNocturne: ouverture.journee.journal.some((vignette) => vignette.evenement === 'reveilNocturne'),
+      petitsBonheurs: etat.journee.journal.filter(estUnPetitBonheur).length,
     },
     etat,
   ];
