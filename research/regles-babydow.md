@@ -227,3 +227,17 @@ Source : <https://web.archive.org/web/20110119010425/http://www.babydow.com/help
 - Wiki fandom, via l'API (<https://babydow.fandom.com/api.php>) : [Activities](https://babydow.fandom.com/wiki/Activities), [Baby Abilities](https://babydow.fandom.com/wiki/Baby_Abilities), [Babydows Closing](https://babydow.fandom.com/wiki/Babydows_Closing), [Baobab Stage](https://babydow.fandom.com/wiki/Baobab_Stage), [Beads](https://babydow.fandom.com/wiki/Beads), [Boutique](https://babydow.fandom.com/wiki/Boutique), [Care](https://babydow.fandom.com/wiki/Care), [Expressions](https://babydow.fandom.com/wiki/Expressions), [Fairy Forest](https://babydow.fandom.com/wiki/Fairy_Forest), [Food](https://babydow.fandom.com/wiki/Food), [Growth Stages](https://babydow.fandom.com/wiki/Growth_Stages), [Growth Tips](https://babydow.fandom.com/wiki/Growth_Tips), [Magic Seed](https://babydow.fandom.com/wiki/Magic_Seed), [Mandrake Elixir](https://babydow.fandom.com/wiki/Mandrake_Elixir), [Nursery](https://babydow.fandom.com/wiki/Nursery), [Owlient](https://babydow.fandom.com/wiki/Owlient), [Passes](https://babydow.fandom.com/wiki/Passes), [Personality](https://babydow.fandom.com/wiki/Personality), [Pets](https://babydow.fandom.com/wiki/Pets), [Potty Training](https://babydow.fandom.com/wiki/Potty_Training), [Primrose Hourglass](https://babydow.fandom.com/wiki/Primrose_Hourglass), [School](https://babydow.fandom.com/wiki/School), [Starting your Game](https://babydow.fandom.com/wiki/Starting_your_Game), [The Garden](https://babydow.fandom.com/wiki/The_Garden), [Toys](https://babydow.fandom.com/wiki/Toys), [UNESCO](https://babydow.fandom.com/wiki/UNESCO), [Birthday Gift](https://babydow.fandom.com/wiki/Birthday_Gift)
 - <https://www.paperblog.fr/4131293/babydow-jouer-avec-bebe-comme-pour-de-vrai/> — blog, février 2011
 - <https://lostmediawiki.com/Babydow> — 403, non lu directement
+
+## Complément : Lost Media Wiki (lu via Chrome)
+
+Source : https://lostmediawiki.com/Babydow_(lost_French_baby-raising_browser_game;_2009-2014) (page elle-même marquée « Needing work », peu sourcée).
+
+Apports nouveaux ou divergents :
+- **Création du bébé** : à l'inscription, le joueur choisit sexe, prénom, origine, coiffure, couleur des cheveux et des yeux, expression du visage. Nombreuses combinaisons, avec une apparence qui évolue avec l'âge.
+- **Croissance** : **4 stades** de croissance visibles.
+- **Rythme — divergence** : la page indique que le bébé vieillit de **3 mois par jour**, alors que l'aide officielle dit **2 semaines par nuit**. À trancher avec les souvenirs de l'utilisateur.
+- **Étapes (milestones)** : premier mot, premier rire, etc., déclenchées quand une barre d'éveil atteint un seuil.
+- **Barres d'éveil citées** : hygiène, mobilité, langage (sous-ensemble cohérent avec les 5 axes de l'aide officielle).
+- **École** : la couleur de l'uniforme reflète 4 niveaux d'éveil (très bon, bon, moyen, mauvais).
+- **Pass** : la monnaie payante permettait notamment de s'occuper du bébé **plusieurs fois par jour**, plus des vêtements, objets et options spéciaux.
+- **Fermeture** : le 30 juin 2014 (manque d'évolution et départ des joueurs).
