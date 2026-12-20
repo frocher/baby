@@ -118,8 +118,16 @@ Le colis de dépannage déposé au début d'une **Journée** quand un consommabl
 _À éviter_ : aide, assistance, faillite
 
 **Trésor de famille** :
-Un objet rare et singulier (le doudou tricoté par Mamie, la boîte à musique ancienne), obtenu seulement à la **Rentrée**, jamais à la **Boutique**. Rien n'y est magique.
+Un objet rare et singulier (le doudou tricoté par Mamie, la boîte à musique ancienne), obtenu seulement comme **Cadeau de Rentrée**, jamais à la **Boutique**. Rien n'y est magique : c'est un objet sentimental, qui ne rend aucun **Soin** plus efficace.
 _À éviter_ : objet magique, objet légendaire, relique
+
+**Coloris** :
+Une palette de couleurs pour les cheveux ou les tenues. Un coloris de cheveux se choisit à la **Naissance** ; un coloris de tenue se change à tout moment.
+_À éviter_ : skin, teinte, thème
+
+**Cadeau de Rentrée** :
+Ce que le **Parent** ouvre à la **Rentrée**, tiré d'un catalogue réservé : un **Coloris**, un **Trésor de famille** ou un **Petit bonheur** de plus. Il ne s'achète jamais et ne rend aucun **Soin** plus efficace. Son nombre dépend de la **Mention** et de la **Personnalité** devinée.
+_À éviter_ : récompense, loot, butin, déblocage
 
 **Météo** :
 Le temps qu'il fait pendant une **Journée**, selon la saison du **Bébé**. Une tenue adaptée rend la balade plus profitable ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade.
