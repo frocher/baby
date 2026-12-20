@@ -102,6 +102,12 @@ export const RENDEMENT_DE_LA_DUREE = 0.75;
  */
 export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
 
+/**
+ * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure du
+ * besoin : gain entier quand la Jauge a perdu au moins cet écart, nul quand elle est pleine (#40).
+ */
+export const ECART_DU_BESOIN = 40;
+
 /** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
 export const FREIN_JAUGE_VIDE = 0.25;
 

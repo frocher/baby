@@ -27,6 +27,7 @@ import {
   BONUS_DU_DOUDOU_PREFERE,
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
+  ECART_DU_BESOIN,
   EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
   FATIGUE_PAR_STADE,
@@ -132,10 +133,10 @@ interface DefinitionSoin {
   /** Les Stades où le Soin peut se donner, s'ils ne le sont pas tous. */
   stades?: readonly Stade[];
   /**
-   * Le Soin répond au besoin de cette Jauge : il ne fait progresser qu'à la mesure de ce besoin
-   * (changer un Bébé déjà propre ne lui apprend rien).
+   * Le Soin répond au besoin de cette Jauge : il ne fait progresser le Domaine lié qu'à la mesure
+   * de ce besoin (changer un Bébé déjà propre, nourrir un Bébé rassasié ne lui apprend rien).
    */
-  besoin?: keyof Jauges;
+  besoin?: 'satiete' | 'proprete';
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
@@ -143,10 +144,10 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: { doudou: true },
   changer: { consomme: 'couches', emplacement: 'tableALanger', besoin: 'proprete' },
   pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'], besoin: 'proprete' },
-  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
+  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas', besoin: 'satiete' },
   histoire: { lassant: 'livre' },
   jouer: { lassant: 'jouet' },
-  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire' },
+  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire', besoin: 'proprete' },
   balade: { emplacement: 'poussette' },
   sieste: { emplacement: 'couchage', doudou: true },
   coucher: { termineLaJournee: true, emplacement: 'couchage' },
@@ -447,14 +448,14 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
-  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations) * partDuBesoin(etat, soin);
+  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
   const gainsDuSoin =
     aliment && dansLesPortions(etat, aliment)
       ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
       : calibrage.gains;
   const gainsAvecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
   const gainsSelonLeSoin = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
-  const gains = gainsSelonLaPersonnalite(gainsSelonLeSoin, etat.personnalite);
+  const gains = gainsSelonLaPersonnalite(selonLeBesoin(etat, soin, gainsSelonLeSoin), etat.personnalite);
   const epanouissement = faireEpanouir(faireEpanouir(etat.epanouissement, gains, facteur), reponse.bonus, 1);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
@@ -570,12 +571,21 @@ function dansLesPortions(etat: EtatPartie, aliment: Aliment): boolean {
   return mangees < recommandees;
 }
 
-/** La part de l'effet du Soin dont le Bébé avait besoin (1 pour un Soin qui ne répond à aucune Jauge). */
-function partDuBesoin(etat: EtatPartie, soin: SoinId): number {
+/** Le Domaine que fait progresser la réponse à chaque besoin. */
+const DOMAINE_DU_BESOIN = { satiete: 'alimentation', proprete: 'hygiene' } as const;
+
+/**
+ * Le gain du Domaine lié au besoin, multiplié par ce besoin : entier quand la Jauge est à
+ * 100 − ECART_DU_BESOIN ou moins, nul quand elle est pleine.
+ */
+function selonLeBesoin(etat: EtatPartie, soin: SoinId, gains: Partial<Epanouissement>): Partial<Epanouissement> {
   const jauge = SOINS[soin].besoin;
-  const effet = jauge === undefined ? undefined : CALIBRAGE_DES_SOINS[soin].effet[jauge];
-  if (jauge === undefined || effet === undefined || effet <= 0) return 1;
-  return Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / effet));
+  if (jauge === undefined) return gains;
+  const domaine = DOMAINE_DU_BESOIN[jauge];
+  const gain = gains[domaine];
+  if (gain === undefined) return gains;
+  const besoin = Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / ECART_DU_BESOIN));
+  return { ...gains, [domaine]: gain * besoin };
 }
 
 function facteurDeLassitude(utilisations: number): number {

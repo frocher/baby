@@ -94,13 +94,21 @@ describe('Épanouissement', () => {
     expect(gain(avance, 'nourrir')).toBeLessThan(gain(debutant, 'nourrir') * 0.75);
   });
 
-  it.each(['changer', 'pot'] as const)('%s ne fait progresser qu\'à la mesure du besoin : un Bébé propre n\'apprend rien', (soin) => {
-    const sale = gain(avecJauges({ ...partout(70), proprete: 20 }), soin);
-    const presquePropre = gain(avecJauges({ ...partout(70), proprete: 85 }), soin);
-    const propre = gain(avecJauges({ ...partout(70), proprete: 100 }), soin);
+  it.each([
+    ['changer', 'proprete'],
+    ['pot', 'proprete'],
+    ['bain', 'proprete'],
+    ['nourrir', 'satiete'],
+  ] as const)('%s ne fait progresser qu\'à la mesure du besoin : un Bébé déjà comblé n\'apprend rien', (soin, jauge) => {
+    const gainDuDomaine = (valeur: number) => {
+      const etat = avecJauges({ ...partout(70), [jauge]: valeur });
+      const apres = appliquerSoin(etat, soin).etat.epanouissement;
+      const domaine = jauge === 'satiete' ? 'alimentation' : 'hygiene';
+      return apres[domaine] - etat.epanouissement[domaine];
+    };
 
-    expect(presquePropre).toBeLessThan(sale / 2);
-    expect(propre).toBe(0);
+    expect(gainDuDomaine(85)).toBeLessThan(gainDuDomaine(20) / 2);
+    expect(gainDuDomaine(100)).toBe(0);
   });
 
   it('jouer plus longtemps fait gagner plus, mais moins que proportionnellement', () => {
