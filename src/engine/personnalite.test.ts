@@ -52,7 +52,9 @@ describe('Indices de Personnalité dans les bulles', () => {
   function bulles(etat: EtatPartie, soin: SoinId, fois = 400): string[] {
     return Array.from({ length: fois }, (_, hasard) => appliquerSoin({ ...etat, hasard }, soin).cases[0]!.bulle);
   }
-  const part = (liste: string[], cle: string) => liste.filter((bulle) => bulle === cle).length / liste.length;
+  /** La clé sans son palier de langage : `case.nourrir.0-6.enthousiaste.alimentation` → `case.nourrir.enthousiaste.alimentation`. */
+  const sansPalier = (cle: string) => cle.replace(/^(case\.\w+)\.(0-6|6-12|12-18|18-36|phrases)\./, '$1.');
+  const part = (liste: string[], cle: string) => liste.filter((bulle) => sansPalier(bulle) === cle).length / liste.length;
   const aLAge = (etat: EtatPartie, ageSemaines: number): EtatPartie => ({ ...etat, bebe: { ...etat.bebe, ageSemaines } });
 
   it('un Soin du Domaine favorisé fait parfois une bulle enthousiaste, jamais boudeuse', () => {
@@ -74,7 +76,7 @@ describe('Indices de Personnalité dans les bulles', () => {
   it('un Soin sans lien avec la Personnalité garde ses bulles ordinaires', () => {
     const etat = avecPersonnalite(bebe(), { favorise: 'motricite', freine: 'langage' });
 
-    expect(bulles(etat, 'nourrir').every((bulle) => /^case\.nourrir\.bulle\.\d$/.test(bulle))).toBe(true);
+    expect(bulles(etat, 'nourrir').every((bulle) => /^case\.nourrir\.0-6\.bulle\.\d$/.test(bulle))).toBe(true);
   });
 
   it('les indices deviennent plus nets avec l\'âge', () => {
@@ -95,13 +97,16 @@ describe('Indices de Personnalité dans les bulles', () => {
     expect(part(liste, 'case.jouer.boudeuse.curiosite')).toBeGreaterThan(0.1);
   });
 
-  it('le catalogue connaît une bulle enthousiaste et une boudeuse par Soin et par Domaine lié', () => {
+  it('le catalogue connaît une bulle enthousiaste et une boudeuse par Soin, palier de langage et Domaine lié', () => {
     const cles = clesDeTexteDesCases();
 
-    expect(cles).toContain('case.nourrir.enthousiaste.alimentation');
-    expect(cles).toContain('case.jouer.boudeuse.curiosite');
-    expect(cles).toContain('case.bain.enthousiaste.motricite');
-    expect(cles).not.toContain('case.nourrir.boudeuse.langage');
+    for (const palier of ['0-6', '6-12', '12-18', '18-36', 'phrases']) {
+      expect(cles).toContain(`case.nourrir.${palier}.enthousiaste.alimentation`);
+      expect(cles).toContain(`case.jouer.${palier}.boudeuse.curiosite`);
+      expect(cles).toContain(`case.bain.${palier}.enthousiaste.motricite`);
+      expect(cles).not.toContain(`case.nourrir.${palier}.boudeuse.langage`);
+    }
+    expect(cles).not.toContain('case.pot.0-6.enthousiaste.hygiene');
   });
 
   it('« doudou perdu » garde sa bulle : un mauvais doudou fait toujours bouder, quelle que soit la Personnalité', () => {

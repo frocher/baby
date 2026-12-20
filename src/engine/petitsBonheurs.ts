@@ -104,7 +104,7 @@ export function tirerUnPetitBonheur(etat: EtatPartie, duree: number): [EtatParti
   const [choix, apresChoix] = tirerEntier(apresTirage, poidsDes.reduce((a, b) => a + b, 0));
   let cumul = 0;
   const id = possibles.find((_, i) => (cumul += poidsDes[i]!) > choix)!;
-  const [tiree, hasard] = tirerCase(apresChoix, journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
+  const [tiree, hasard] = tirerCase(etat, apresChoix, journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
   const vignette: Case = { ...tiree, scene: sceneDEvenement(id, stadeDuBebe(etat.bebe.ageSemaines)) };
   return [{ ...etat, hasard, journee: { ...journee, journal: [...journee.journal, vignette] } }, vignette];
 }

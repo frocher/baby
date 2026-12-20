@@ -1,5 +1,6 @@
 import type { EtatPartie, Jauges, LieuDeMamie } from './etat';
 import { SOINS_GUIDES_PAR_MAMIE } from './regles';
+import { variantes, VARIANTES_D_UN_EVENEMENT } from './textes';
 import { effetDuSoin, SOINS_DISPONIBLES, soinPossible, soinTermineLaJournee, type SoinId } from './soins';
 
 /**
@@ -43,8 +44,8 @@ export function clesDeTexteDeMamie(): string[] {
   const lieux: LieuDeMamie[] = ['boutique', 'album', 'evenement'];
   return [
     'mamie.trousseau.recitatif',
-    'mamie.trousseau.bulle',
-    'mamie.trousseau.voixOff',
+    ...variantes('mamie.trousseau.bulle', VARIANTES_D_UN_EVENEMENT),
+    ...variantes('mamie.trousseau.voixOff', VARIANTES_D_UN_EVENEMENT),
     ...lieux.map((lieu) => `mamie.premiereVisite.${lieu}`),
     ...SOINS_DISPONIBLES.filter((soin) => !soinTermineLaJournee(soin)).map((soin) => `mamie.conseil.${soin}`),
   ];

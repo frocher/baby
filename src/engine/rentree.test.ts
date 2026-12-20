@@ -52,7 +52,7 @@ describe('Rentrée', () => {
     const { etat, cases } = appliquerSoin(derniere, 'coucher');
 
     expect(cases).toHaveLength(1);
-    expect(cases[0]).toMatchObject({ evenement: 'rentree', scene: 'rentree', bulle: 'case.rentree.bulle' });
+    expect(cases[0]).toMatchObject({ evenement: 'rentree', scene: 'rentree', bulle: expect.stringMatching(/^case\.rentree\.bulle\.[1-3]$/) });
     expect(cases[0]?.soin).toBeUndefined();
     expect(etat.journee.terminee).toBe(true);
     expect(etat.rentree).toEqual({ etape: 'devinette' });

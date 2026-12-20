@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, ouvrir, saisonDuBebe, sceneSpeciale, type EtatPartie, type Jauges } from './index';
+import { appliquerSoin, clesDesScenes, naitre, ouvrir, saisonDuBebe, sceneSpeciale, type EtatPartie, type Jauges } from './index';
 
 const nouveauNe = (date?: string) => naitre({ prenom: 'Lou', sexe: 'fille' }, 42, date);
 const avec = (etat: EtatPartie, changements: { ageSemaines?: number; jauges?: Jauges; minute?: number }): EtatPartie => ({
@@ -108,5 +108,43 @@ describe('Scènes des Cases spéciales', () => {
 
   it('illustre le Trousseau qui ouvre la première Journée', () => {
     expect(nouveauNe().journee.ouverture?.scene).toBe('trousseau');
+  });
+});
+
+describe('Toutes les scènes que le moteur peut choisir', () => {
+  const cles = clesDesScenes();
+
+  it('comptent environ 150 scènes, chacune une seule fois', () => {
+    expect(new Set(cles).size).toBe(cles.length);
+    expect(cles.length).toBeGreaterThanOrEqual(140);
+    expect(cles.length).toBeLessThanOrEqual(160);
+  });
+
+  it('suivent les Soins, la saison, les variantes grognon, les Événements et les Cases spéciales', () => {
+    expect(cles).toEqual(
+      expect.arrayContaining([
+        'calin.0-6',
+        'coucher.18-36.grognon',
+        'balade.hiver.12-18',
+        'pot.6-12',
+        'evenement.rotRate.0-6',
+        'evenement.reveilNocturne.18-36',
+        'evenement.goutteTout.6-12',
+        'evenement.piqueNique.18-36',
+        'colisDeMamie.12-18',
+        'premiereFois.premiersPas',
+        'anniversaire.2',
+        'naissance',
+        'trousseau',
+      ]),
+    );
+  });
+
+  it('ne retiennent pas un Événement hors de ses Stades ni le Pot avant 6 mois', () => {
+    expect(cles).not.toContain('pot.0-6');
+    expect(cles).not.toContain('evenement.rotRate.6-12');
+    expect(cles).not.toContain('evenement.petitAccident.0-6');
+    expect(cles).not.toContain('evenement.bullesDeSavon.0-6');
+    expect(cles).not.toContain('balade.0-6');
   });
 });

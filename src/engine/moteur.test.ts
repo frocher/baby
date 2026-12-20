@@ -111,8 +111,8 @@ describe('Textes des Cases et hasard à graine', () => {
   it('chaque Case porte une bulle et une voix off sous forme de clés de texte', () => {
     const { cases } = appliquerSoin(naitre({ prenom: 'Lou', sexe: 'fille' }, 42), 'nourrir');
 
-    expect(cases[0]?.bulle).toMatch(/^case\.nourrir\.bulle\./);
-    expect(cases[0]?.voixOff).toMatch(/^case\.nourrir\.voixOff\./);
+    expect(cases[0]?.bulle).toMatch(/^case\.nourrir\.0-6\.bulle\./);
+    expect(cases[0]?.voixOff).toMatch(/^case\.nourrir\.0-6\.voixOff\./);
   });
 
   it('la même graine donne le même Journal', () => {

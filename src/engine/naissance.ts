@@ -1,5 +1,5 @@
 import { APPARENCE_PAR_DEFAUT } from './apparence';
-import type { ChoixDeNaissance, EtatPartie } from './etat';
+import type { ChoixDeNaissance, EtatPartie, Naissance } from './etat';
 import { semer, tirerEntier, type Hasard } from './hasard';
 import { besoinParJournee } from './boutique';
 import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, DOUDOUS, TENUES, tirerLeDoudouPrefere, type TenueId } from './objets';
@@ -9,6 +9,7 @@ import type { PetitBonheurId } from './petitsBonheurs';
 import { FAMILLE_VIDE } from './rentree';
 import { CHEVEUX, CHEVEUX_DE_CADEAU, type Cheveux } from './apparence';
 import { sceneSpeciale } from './scenes';
+import { varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 
 export interface OptionsDeNaissance {
   /** Le Trousseau de naissance n'est offert qu'au premier Bébé du Parent. */
@@ -17,20 +18,30 @@ export interface OptionsDeNaissance {
   petitsBonheurs?: readonly PetitBonheurId[];
 }
 
-/** La première Journée s'ouvre sur Mamie qui remet le Trousseau de naissance. */
-const CASE_DU_TROUSSEAU = {
-  recitatif: 'mamie.trousseau.recitatif',
-  bulle: 'mamie.trousseau.bulle',
-  voixOff: 'mamie.trousseau.voixOff',
-  scene: sceneSpeciale({ type: 'trousseau' }),
-};
+/** La première Journée s'ouvre sur Mamie qui remet le Trousseau de naissance (3 variantes). */
+function caseDuTrousseau(variante: number) {
+  return {
+    recitatif: 'mamie.trousseau.recitatif',
+    bulle: `mamie.trousseau.bulle.${variante + 1}`,
+    voixOff: `mamie.trousseau.voixOff.${variante + 1}`,
+    scene: sceneSpeciale({ type: 'trousseau' }),
+  };
+}
+
+/** Sel de la variante du Trousseau (voir `varianteSansTirage`). */
+const SEL_DU_TROUSSEAU = 0x5eed03;
 
 /** Nombre de variantes du premier cri de la Case de naissance. */
 const VARIANTES_DE_CRI = 3;
 
 /** Toutes les clés de texte de la Case de naissance que le moteur peut émettre. */
 export function clesDeTexteDeNaissance(): string[] {
-  return Array.from({ length: VARIANTES_DE_CRI }, (_, i) => `naissance.cri.${i + 1}`);
+  return Array.from({ length: VARIANTES_DE_CRI }, (_, i) => [`naissance.cri.${i + 1}`, `naissance.case.voixOff.${i + 1}`]).flat();
+}
+
+/** La voix off de la Case de naissance, assortie au premier cri. */
+export function voixOffDeNaissance(naissance: Pick<Naissance, 'cri'>): string {
+  return naissance.cri.replace(/^naissance\.cri\./, 'naissance.case.voixOff.');
 }
 
 /**
@@ -55,7 +66,7 @@ export function naitre(
   return {
     version: 1,
     bebe: { prenom: choix.prenom, sexe: choix.sexe, ageSemaines: 0 },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, meteo: null, ...(trousseau && { ouverture: CASE_DU_TROUSSEAU }) },
+    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, meteo: null, ...(trousseau && { ouverture: caseDuTrousseau(varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DU_TROUSSEAU)) }) },
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard,
     naissance: {

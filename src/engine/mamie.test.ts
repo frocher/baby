@@ -17,8 +17,8 @@ describe('Première Journée : Mamie et le Trousseau', () => {
 
     expect(journee.ouverture).toEqual({
       recitatif: 'mamie.trousseau.recitatif',
-      bulle: 'mamie.trousseau.bulle',
-      voixOff: 'mamie.trousseau.voixOff',
+      bulle: expect.stringMatching(/^mamie\.trousseau\.bulle\.[1-3]$/),
+      voixOff: expect.stringMatching(/^mamie\.trousseau\.voixOff\.[1-3]$/),
       scene: 'trousseau',
     });
     expect(journee.journal).toEqual([]);

@@ -9,7 +9,9 @@ import type { Bebe, Case, CaseSpeciale, Epanouissement, EtatPartie, Journee, Nai
 import type { Personnalite } from './personnalite';
 import type { PremiereFoisVecue } from './premieresFois';
 import { PRIME_DE_RENTREE, SEMAINES_PAR_JOURNEE, SEUILS_DES_MENTIONS } from './regles';
+import type { Hasard } from './hasard';
 import { sceneSpeciale } from './scenes';
+import { variantes, varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 
 /** Les 4 Mentions, de la plus douce à la plus haute : aucune n'est dévalorisante. */
 export const MENTIONS = ['aSonRythme', 'bienDansSesChaussons', 'pleinDeCuriosite', 'pretAConquerirLeMonde'] as const;
@@ -130,13 +132,17 @@ export const CASE_DE_LA_VEILLE: CaseSpeciale = {
   scene: sceneSpeciale({ type: 'rentree' }),
 };
 
+/** Sel de la variante de la scène de Rentrée, choisie sans faire avancer le hasard. */
+const SEL_DE_LA_RENTREE = 0x5eed34;
+
 /** La scène de Rentrée, qui clôt la dernière Journée. */
-function caseDeRentree(minute: number): Case {
+function caseDeRentree(minute: number, hasard: Hasard): Case {
+  const n = varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_LA_RENTREE) + 1;
   return {
     minute,
     evenement: 'rentree',
-    bulle: 'case.rentree.bulle',
-    voixOff: 'case.rentree.voixOff',
+    bulle: `case.rentree.bulle.${n}`,
+    voixOff: `case.rentree.voixOff.${n}`,
     expression: 'content',
     scene: sceneSpeciale({ type: 'rentree' }),
   };
@@ -144,7 +150,11 @@ function caseDeRentree(minute: number): Case {
 
 /** Les clés de texte de la Rentrée que le moteur peut émettre. */
 export function clesDeTexteDeLaRentree(): string[] {
-  return [...Object.values(CASE_DE_LA_VEILLE).filter((cle) => cle !== CASE_DE_LA_VEILLE.scene), 'case.rentree.bulle', 'case.rentree.voixOff'];
+  return [
+    ...Object.values(CASE_DE_LA_VEILLE).filter((cle) => cle !== CASE_DE_LA_VEILLE.scene),
+    ...variantes('case.rentree.bulle', VARIANTES_D_UN_EVENEMENT),
+    ...variantes('case.rentree.voixOff', VARIANTES_D_UN_EVENEMENT),
+  ];
 }
 
 /**
@@ -153,7 +163,7 @@ export function clesDeTexteDeLaRentree(): string[] {
  */
 export function faireLaRentree(etat: EtatPartie, journee: Journee = etat.journee): [EtatPartie, Case] {
   const { imprevu: _efface, ...reste } = journee;
-  const vignette = caseDeRentree(journee.minute);
+  const vignette = caseDeRentree(journee.minute, etat.hasard);
   return [
     { ...etat, rentree: { etape: 'devinette' }, journee: { ...reste, terminee: true, coucher: null, journal: [...journee.journal, vignette] } },
     vignette,

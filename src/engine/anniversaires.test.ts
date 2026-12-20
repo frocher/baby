@@ -18,8 +18,8 @@ describe('Anniversaires', () => {
 
     expect(lendemain.journee.ouverture).toEqual({
       recitatif: `case.anniversaire.${mois}.recitatif`,
-      bulle: `case.anniversaire.${mois}.bulle`,
-      voixOff: `case.anniversaire.${mois}.voixOff`,
+      bulle: expect.stringMatching(new RegExp(`^case\\.anniversaire\\.${mois}\\.bulle\\.[1-3]$`)),
+      voixOff: expect.stringMatching(new RegExp(`^case\\.anniversaire\\.${mois}\\.voixOff\\.[1-3]$`)),
       scene: `anniversaire.${mois / 12}`,
     });
     // Offerte : elle ne prend pas de temps sur la Journée.

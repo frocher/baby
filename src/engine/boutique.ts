@@ -254,7 +254,7 @@ export function colisDeMamie(etat: EtatPartie): EtatPartie {
   if (manquants.length === 0 || cout <= etat.sous) return etat;
   const stock = { ...etat.stock };
   for (const c of manquants) stock[c] = besoinDuBebe(etat, c);
-  const [vignette, hasard] = tirerCase(etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
+  const [vignette, hasard] = tirerCase(etat, etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
     evenement: 'colisDeMamie',
   });
   const scene = sceneSpeciale({ type: 'colisDeMamie', id: stadeDuBebe(age) });
