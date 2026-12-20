@@ -1,9 +1,11 @@
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  alimentParDefaut,
   choixDuSoin,
   dureeDuSoin,
   SOINS_DISPONIBLES,
+  soinConseille,
   soinDebloque,
   soinPossible,
   soinSansOption,
@@ -22,6 +24,7 @@ import { valeursHeure } from './heure';
 export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFait?: () => void }) {
   const soigner = useJeu((s) => s.soigner);
   const [soinChoisi, setSoinChoisi] = useState<SoinId>();
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
 
   function faire(soin: SoinId, options: OptionsDeSoin = {}) {
     setSoinChoisi(undefined);
@@ -40,25 +43,37 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
       />
     );
   }
+  const conseil = guidageMamie ? soinConseille(partie) : undefined;
   return (
-    <ul className="grille-soins">
-      {SOINS_DISPONIBLES.map((soin) => (
-        <li key={soin}>
-          <button
-            type="button"
-            disabled={!soinPossible(partie, soin)}
-            onClick={() => (soinSansOption(partie, soin) ? faire(soin) : setSoinChoisi(soin))}
-          >
-            <span className="nom-soin">
-              <FormattedMessage id={`soin.${soin}`} />
-            </span>
-            <span className="duree-soin">
-              <DureeDansLaGrille partie={partie} soin={soin} />
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      {/* Le guidage de Mamie, en voix off, pour les premiers Soins. */}
+      <p className="mamie-conseil" id="conseil-de-mamie" role="status" data-testid="conseil-de-mamie">
+        {conseil && (
+          <FormattedMessage id={`mamie.conseil.${conseil}`} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+        )}
+      </p>
+      <ul className="grille-soins">
+        {SOINS_DISPONIBLES.map((soin) => (
+          <li key={soin}>
+            <button
+              type="button"
+              className={soin === conseil ? 'soin-conseille' : undefined}
+              data-conseille={soin === conseil || undefined}
+              aria-describedby={soin === conseil ? 'conseil-de-mamie' : undefined}
+              disabled={!soinPossible(partie, soin)}
+              onClick={() => (soinSansOption(partie, soin) ? faire(soin) : setSoinChoisi(soin))}
+            >
+              <span className="nom-soin">
+                <FormattedMessage id={`soin.${soin}`} />
+              </span>
+              <span className="duree-soin">
+                <DureeDansLaGrille partie={partie} soin={soin} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -89,7 +104,7 @@ function OptionsDuSoin({
   const choix = choixDuSoin(partie, soin);
   const [options, setOptions] = useState<OptionsDeSoin>(() => ({
     ...(choix.durees[0] !== undefined && { duree: choix.durees[0] }),
-    ...(choix.aliments.length > 0 && { aliment: 'lait' as const }),
+    ...(choix.aliments.length > 0 && { aliment: alimentParDefaut(partie) }),
   }));
   const duree = dureeDuSoin(partie, soin, options);
   const nomDuSoin = intl.formatMessage({ id: `soin.${soin}` });
@@ -144,6 +159,7 @@ function OptionsDuSoin({
                 type="radio"
                 name={`${nom}-aliment`}
                 checked={options.aliment === aliment}
+                disabled={!soinPossible(partie, soin, { ...options, aliment })}
                 onChange={() => setOptions({ ...options, aliment })}
               />
               <FormattedMessage id={`aliment.${aliment}`} />

@@ -1,9 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  PRIME_DE_PREMIERE_FOIS,
   type Bebe,
   type Case,
   type EtatPartie,
@@ -12,7 +13,9 @@ import {
 import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
+import { RappelDeMamie } from './Boutique';
 import { valeursHeure } from './heure';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -21,18 +24,18 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie }: { partie: EtatPartie }) {
+export function EcranJournee({ partie, navigation }: { partie: EtatPartie; navigation?: ReactNode }) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Navigation />
+      {navigation}
       <Planche partie={partie} />
       <Soins partie={partie} />
     </div>
   );
 }
 
-function EnTete({ partie }: { partie: EtatPartie }) {
+export function EnTete({ partie }: { partie: EtatPartie }) {
   const intl = useIntl();
   const { bebe, journee, jauges } = partie;
   return (
@@ -51,6 +54,9 @@ function EnTete({ partie }: { partie: EtatPartie }) {
               ),
             }}
           />
+        </p>
+        <p className="sous" data-testid="sous">
+          <FormattedMessage id="sous.montant" values={{ sous: partie.sous }} />
         </p>
       </div>
       <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
@@ -86,6 +92,21 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelDeMamie partie={partie} />
+      {journee.ouverture && (
+        <article className="case case-mamie" data-testid="case-mamie">
+          <p className="recitatif">
+            <FormattedMessage id={journee.ouverture.recitatif} />
+          </p>
+          <p className="bulle">
+            <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+          <p className="voix-off">
+            <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+        </article>
+      )}
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -102,24 +123,18 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }
 
 function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
-  const intl = useIntl();
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const premiereFois = vignette.premiereFois !== undefined;
+  const classes = ['case', premiereFois && 'case-grande case-premiere-fois', derniere && 'case-derniere'];
   return (
-    <li className={derniere ? 'case case-derniere' : 'case'} data-testid="case">
-      <p className="recitatif">
-        <FormattedMessage
-          id="case.recitatif"
-          values={{
-            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-            soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
-          }}
-        />
-      </p>
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case">
+      <RecitatifDeCase vignette={vignette} bebe={bebe} />
       {vignette.expression !== 'content' && (
         <p className={`expression expression-${vignette.expression}`}>
           <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
@@ -135,18 +150,35 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
   );
 }
 
-function Navigation() {
+/** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
+export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
   const intl = useIntl();
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  if (vignette.premiereFois) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage
+          id="premiereFois.annonce"
+          values={{ titre: intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs) }}
+        />{' '}
+        <span className="prime">
+          <FormattedMessage id="premiereFois.prime" values={{ sous: PRIME_DE_PREMIERE_FOIS }} />
+        </span>
+      </p>
+    );
+  }
   return (
-    <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
-      <ul>
-        <li>
-          <a href="#planche" aria-current="page">
-            <FormattedMessage id="ecran.journee" />
-          </a>
-        </li>
-      </ul>
-    </nav>
+    <p className="recitatif">
+      <FormattedMessage
+        id="case.recitatif"
+        values={{
+          heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
+          soin: intl.formatMessage({
+            id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
+          }),
+        }}
+      />
+    </p>
   );
 }
 

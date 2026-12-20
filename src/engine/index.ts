@@ -1,11 +1,39 @@
 export * from './etat';
 export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
-export { ageDuBebe, stadeDuBebe } from './age';
-export type { AgeAffiche, Stade } from './age';
-export { naitre } from './naissance';
+export { ageDuBebe, courbeDeCroissance, stadeDuBebe, tailleDuBebe } from './age';
+export type { AgeAffiche, PointDeCroissance, Stade } from './age';
+export { PRIME_DE_PREMIERE_FOIS } from './regles';
+export { estDebloque, moisMinimum, PREMIERES_FOIS, premiereFoisEnAvance } from './premieresFois';
+export type { DeblocageParAge, PremiereFoisId, PremiereFoisVecue } from './premieresFois';
+export type { OptionsDeNaissance } from './naissance';
+export {
+  AchatImpossible,
+  achatPossible,
+  acheter,
+  besoinParJournee,
+  colisDeMamie,
+  CONSOMMABLES,
+  consommablesARacheter,
+  enVente,
+  EQUIPEMENTS,
+  journeesRestantes,
+  possede,
+  prix,
+  qualiteDeLEmplacement,
+  refaireLePlein,
+} from './boutique';
+export type { Article, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
+export { clesDeTexteDeNaissance, naitre } from './naissance';
+export { proposerPrenom, surprendre } from './prenoms';
+export { clesDeTexteDeMamie, soinConseille, visiter } from './mamie';
+export type { ResultatVisite } from './mamie';
+export { APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, YEUX } from './apparence';
+export type { Apparence, Cheveux, Peau, Yeux } from './apparence';
 export {
+  alimentParDefaut,
   appliquerSoin,
   choixDuSoin,
   clesDeTexteDesCases,

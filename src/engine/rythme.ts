@@ -1,5 +1,9 @@
-import type { EtatPartie } from './etat';
+import { colisDeMamie } from './boutique';
+import type { CaseSpeciale, EtatPartie } from './etat';
+import { ageDuBebe } from './age';
 import {
+  ALLOCATION,
+  ANNIVERSAIRES,
   DEBUT_JOURNEE,
   ENERGIE_AU_REVEIL,
   MALUS_COUCHER_RATE,
@@ -34,7 +38,7 @@ export function jourDeJeu(moment: MomentLocal): string {
  */
 export function ouvrir(etat: EtatPartie, maintenant: MomentLocal): EtatPartie {
   const jour = jourDeJeu(maintenant);
-  if (!etat.journee.jour) return { ...etat, journee: { ...etat.journee, jour } };
+  if (!etat.journee.jour) return { ...etat, sous: etat.sous + ALLOCATION, journee: { ...etat.journee, jour } };
   // Dates ISO : l'ordre alphabétique est l'ordre chronologique.
   if (jour <= etat.journee.jour) return etat;
   return journeeSuivante(etat, jour);
@@ -45,13 +49,42 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   // Une Journée encore en cours se termine par un Coucher forcé.
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
-  return {
+  const ageSemaines = etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE;
+  return colisDeMamie({
     ...etat,
+    sous: etat.sous + ALLOCATION,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
-    bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
+    bebe: { ...etat.bebe, ageSemaines },
+    mamie: { ...etat.mamie, premiereJournee: false },
+    journee: {
+      minute: DEBUT_JOURNEE,
+      terminee: false,
+      journal: [],
+      jour,
+      coucher: null,
+      ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
+    },
+  });
+}
+
+/** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
+function ouvertureDAnniversaire(avant: number, apres: number): { ouverture?: CaseSpeciale } {
+  const mois = ANNIVERSAIRES.find((m) => ageDuBebe(avant).mois < m && ageDuBebe(apres).mois >= m);
+  return mois === undefined ? {} : { ouverture: caseDAnniversaire(mois) };
+}
+
+function caseDAnniversaire(mois: number): CaseSpeciale {
+  return {
+    recitatif: `case.anniversaire.${mois}.recitatif`,
+    bulle: `case.anniversaire.${mois}.bulle`,
+    voixOff: `case.anniversaire.${mois}.voixOff`,
   };
+}
+
+/** Les clés de texte des Cases d'anniversaire. */
+export function clesDeTexteDesAnniversaires(): string[] {
+  return ANNIVERSAIRES.flatMap((mois) => Object.values(caseDAnniversaire(mois)));
 }
 
 /** La Lassitude s'atténue chaque nuit. */

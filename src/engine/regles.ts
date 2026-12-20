@@ -4,7 +4,9 @@
  * les cibles de calibrage passent (spec, section 16).
  */
 import type { Stade } from './age';
-import type { Epanouissement, Jauges } from './etat';
+import type { Qualite } from './boutique';
+import type { Consommable, Epanouissement, Jauges } from './etat';
+import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
@@ -55,6 +57,9 @@ export interface CalibrageSoin {
   dureeCourte?: number;
   /** Durée de l'histoire longue. */
   dureeLongue?: number;
+  /** Durée avec l'équipement super, puis après la Première fois qui raccourcit le Soin. */
+  dureeSuper?: number;
+  dureeCourteSuper?: number;
   /** Effet sur les Jauges pour la durée de base, après leur baisse pendant le Soin. */
   effet: Partial<Jauges>;
   /** Épanouissement gagné pour la durée de base, avant multiplicateurs (un ou deux Domaines). */
@@ -63,16 +68,16 @@ export interface CalibrageSoin {
 
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   calin: { duree: 10, effet: { amusement: 15, energie: 2 }, gains: { langage: 1 } },
-  changer: { duree: 15, effet: { proprete: 60 }, gains: { hygiene: 2 } },
-  pot: { duree: 10, effet: { proprete: 40 }, gains: { hygiene: 3 } },
-  nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 2 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 40 }, gains: { hygiene: 3 } },
+  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
   histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
   jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2, curiosite: 2 } },
-  bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
-  balade: { duree: 60, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 3, motricite: 2 } },
+  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 3, motricite: 2 } },
   sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
-  coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
+  coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1 } },
 };
 
 /**
@@ -106,8 +111,11 @@ export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];
 /** Chaque nuit, la Lassitude de chaque objet est multipliée par ce facteur (arrondi par défaut) : effacée en 2 Journées environ. */
 export const OUBLI_DE_LA_LASSITUDE = 0.5;
 
-/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait. */
+/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait (6 mois, fixé par la spec). */
 export const AGE_DES_ALIMENTS = 26;
+
+/** Âge (en semaines) à partir duquel le lit remplace le berceau (18 mois, fixé par la spec). */
+export const AGE_DU_LIT = 78;
 
 /**
  * Portions recommandées par catégorie et par Journée, selon l'âge (en semaines, par tranche).
@@ -122,3 +130,87 @@ export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial
 
 /** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
 export const BONUS_DE_PORTION = 1.5;
+
+/** Allocation : les Sous reçus à chaque nouvelle Journée, toujours le même montant. */
+export const ALLOCATION = 100;
+
+/** Couches utilisées par Journée, selon le Stade. */
+export const COUCHES_PAR_JOURNEE: Record<Stade, number> = { '0-6': 6, '6-12': 5, '12-18': 4, '18-36': 3 };
+
+/** Bains par Journée (une unité de produits de toilette chacun). */
+export const BAINS_PAR_JOURNEE = 1;
+
+/** Le Trousseau de naissance offre de quoi tenir ce nombre de Journées en couches et en lait. */
+export const JOURNEES_DU_TROUSSEAU = 3;
+
+/** Les consommables se vendent en lots : nombre d'unités et prix de base (au premier Stade). */
+export const LOTS: Record<Consommable, { unites: number; prix: number }> = {
+  couches: { unites: 10, prix: 50 },
+  lait: { unites: 6, prix: 36 },
+  legumes: { unites: 5, prix: 20 },
+  fruits: { unites: 5, prix: 20 },
+  feculents: { unites: 5, prix: 20 },
+  laitages: { unites: 5, prix: 20 },
+  // Un flacon de 10 Bains.
+  toilette: { unites: 10, prix: 80 },
+};
+
+/** Les prix de la Boutique montent de 25 % à chaque Stade. */
+export const HAUSSE_DES_PRIX_PAR_STADE = 0.25;
+
+/** « Refaire le plein » achète de quoi tenir ce nombre de Journées. */
+export const JOURNEES_DU_PLEIN = 5;
+
+/** Mamie rappelle de refaire le plein quand il reste moins de Journées que ce seuil. */
+export const SEUIL_DU_RAPPEL = 2;
+
+/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super. */
+export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 500 };
+
+/**
+ * Ce que l'équipement fait aux Jauges que le Soin fait remonter (facteur sur ses effets positifs).
+ * Sans équipement, le Soin reste possible, un peu moins efficace ; le super raccourcit en plus le Soin.
+ */
+export const EFFET_DE_L_EQUIPEMENT: Record<Qualite | 'aucune', number> = { aucune: 0.8, simple: 1, bon: 1.25, super: 1.25 };
+
+/** Âges (en mois) des anniversaires : une Case offerte ouvre la Journée qui les franchit (fixé par la spec). */
+export const ANNIVERSAIRES = [12, 24] as const;
+
+/** Une Première fois est « en avance ! » si elle arrive au plus tant de semaines après son âge minimum (fixé par la spec). */
+export const AVANCE_EN_SEMAINES = 2;
+
+/** Prime de Sous versée à chaque Première fois. */
+export const PRIME_DE_PREMIERE_FOIS = 50;
+
+/** Seuil d'Épanouissement (du Domaine de la Première fois, ou total) à atteindre, en plus de l'âge minimum. */
+export const SEUILS_DES_PREMIERES_FOIS: Record<PremiereFoisId, number> = {
+  premierSourire: 20,
+  premierRire: 100,
+  attrapeUnObjet: 30,
+  premiereDent: 60,
+  premierBabillage: 40,
+  seTientAssis: 60,
+  quatrePattes: 90,
+  premierMot: 90,
+  premiersPas: 150,
+  premierBisou: 900,
+  mangeSeul: 250,
+  premierGribouillage: 200,
+  seLaveLesMains: 250,
+  premierePhrase: 250,
+  propreLeJour: 400,
+};
+
+/** Repères de la courbe de croissance de l'Album (taille en cm selon l'âge en semaines). Chiffres réinventés, sans effet sur le jeu. */
+export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] = [
+  { ageSemaines: 0, taille: 50 },
+  { ageSemaines: 13, taille: 61 },
+  { ageSemaines: 26, taille: 67 },
+  { ageSemaines: 52, taille: 75 },
+  { ageSemaines: 78, taille: 82 },
+  { ageSemaines: 104, taille: 87 },
+  { ageSemaines: 156, taille: 96 },
+];
+
+/** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
+export const SOINS_GUIDES_PAR_MAMIE = 4;
