@@ -6,5 +6,8 @@ export default defineConfig({
     include: ['src/simulateur/calibrage.test.ts'],
     environment: 'node',
     silent: false,
+    // Certaines cibles jouent leurs propres enfances (héritage, Soin miracle) dans leur test :
+    // le délai par défaut de 5 s ne suffit pas sur le runner de CI.
+    testTimeout: 600_000,
   },
 });

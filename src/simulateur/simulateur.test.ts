@@ -16,7 +16,11 @@ import {
 import { atteinte, CIBLES, part, PROFILS, rapport, simulerEnfance,
   simulerFamille, simulerProfil, type ProfilDeParent } from './index';
 
-describe('Simulateur', () => {
+// Ces tests jouent des enfances entières (78 Journées) : sur le runner de CI,
+// plus lent qu'un poste de développement, ils dépassent le délai par défaut de 5 s.
+const ENFANCES = { timeout: 60_000 };
+
+describe('Simulateur', ENFANCES, () => {
   it("joue une enfance de 78 Journées jusqu'à la Rentrée, devine la Personnalité et reçoit le Bulletin", () => {
     const enfance = simulerEnfance(PROFILS.applique, 1);
 
@@ -36,7 +40,7 @@ describe('Simulateur', () => {
   });
 });
 
-describe('Rapport', () => {
+describe('Rapport', ENFANCES, () => {
   it('donne les moyennes par profil, identiques pour les mêmes graines', () => {
     const graines = [1, 2, 3];
     const synthese = simulerProfil(PROFILS.applique, graines);
@@ -48,7 +52,7 @@ describe('Rapport', () => {
   });
 });
 
-describe('Profils de Parent', () => {
+describe('Profils de Parent', ENFANCES, () => {
   const graines = [1, 2, 3, 4, 5];
   const journeesDe = (profil: ProfilDeParent) => graines.flatMap((graine) => simulerEnfance(profil, graine).journees);
   const partDesReponsesImmediates = (profil: ProfilDeParent) => {
