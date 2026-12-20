@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -23,19 +23,11 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({
-  partie,
-  ouvrirReglages,
-  ouvrirAlbum,
-}: {
-  partie: EtatPartie;
-  ouvrirReglages: () => void;
-  ouvrirAlbum: () => void;
-}) {
+export function EcranJournee({ partie, navigation }: { partie: EtatPartie; navigation?: ReactNode }) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Navigation ouvrirReglages={ouvrirReglages} ouvrirAlbum={ouvrirAlbum} />
+      {navigation}
       <Planche partie={partie} />
       <Soins partie={partie} />
     </div>
@@ -96,6 +88,19 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      {journee.ouverture && (
+        <article className="case case-mamie" data-testid="case-mamie">
+          <p className="recitatif">
+            <FormattedMessage id={journee.ouverture.recitatif} />
+          </p>
+          <p className="bulle">
+            <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+          <p className="voix-off">
+            <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+        </article>
+      )}
       <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
@@ -120,8 +125,8 @@ function Planche({ partie }: { partie: EtatPartie }) {
 
 function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
-  const grande = vignette.premiereFois !== undefined || vignette.anniversaire !== undefined;
-  const classes = ['case', grande && 'case-grande', vignette.premiereFois && 'case-premiere-fois', derniere && 'case-derniere'];
+  const premiereFois = vignette.premiereFois !== undefined;
+  const classes = ['case', premiereFois && 'case-grande case-premiere-fois', derniere && 'case-derniere'];
   return (
     <li className={classes.filter(Boolean).join(' ')} data-testid="case">
       <RecitatifDeCase vignette={vignette} bebe={bebe} />
@@ -157,13 +162,6 @@ export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe
       </p>
     );
   }
-  if (vignette.anniversaire) {
-    return (
-      <p className="recitatif">
-        <FormattedMessage id="case.anniversaire.titre" values={{ mois: vignette.anniversaire }} />
-      </p>
-    );
-  }
   return (
     <p className="recitatif">
       <FormattedMessage
@@ -174,31 +172,6 @@ export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe
         }}
       />
     </p>
-  );
-}
-
-function Navigation({ ouvrirReglages, ouvrirAlbum }: { ouvrirReglages: () => void; ouvrirAlbum: () => void }) {
-  const intl = useIntl();
-  return (
-    <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
-      <ul>
-        <li>
-          <a href="#planche" aria-current="page">
-            <FormattedMessage id="ecran.journee" />
-          </a>
-        </li>
-        <li>
-          <button type="button" onClick={ouvrirAlbum}>
-            <FormattedMessage id="navigation.album" />
-          </button>
-        </li>
-        <li>
-          <button type="button" onClick={ouvrirReglages}>
-            <FormattedMessage id="reglages.ouvrir" />
-          </button>
-        </li>
-      </ul>
-    </nav>
   );
 }
 

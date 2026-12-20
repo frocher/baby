@@ -1,6 +1,6 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
-import { clesDeTexteDesCases, SOINS_DISPONIBLES } from '../engine';
+import { clesDeTexteDeMamie, clesDeTexteDeNaissance, clesDeTexteDesCases, SOINS_DISPONIBLES } from '../engine';
 import fr from './fr.json';
 
 const messages: Record<string, string> = fr;
@@ -10,6 +10,12 @@ describe('Catalogue fr', () => {
     const manquantes = clesDeTexteDesCases().filter((cle) => !(cle in messages));
 
     expect(manquantes).toEqual([]);
+  });
+
+  it('traduit les textes de la Case de naissance et de Mamie', () => {
+    const cles = [...clesDeTexteDeNaissance(), ...clesDeTexteDeMamie()];
+
+    expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });
 
   it('nomme chaque Soin', () => {
@@ -29,6 +35,14 @@ describe('Catalogue fr', () => {
 
     expect(message.format({ prenom: 'Lou', sexe: 'fille' })).toBe('Lou est née !');
     expect(message.format({ prenom: 'Noé', sexe: 'garcon' })).toBe('Noé est né !');
+  });
+
+  it('accorde la confirmation de Naissance et les répliques de Mamie', () => {
+    const confirmation = new IntlMessageFormat(messages['naissance.confirmation'] ?? '', 'fr');
+    const trousseau = new IntlMessageFormat(messages['mamie.trousseau.voixOff'] ?? '', 'fr');
+
+    expect(confirmation.format({ prenom: 'Lou', sexe: 'fille' })).toBe("C'est bien Lou ?");
+    expect(trousseau.format({ prenom: 'Lou', sexe: 'fille' })).not.toBe(trousseau.format({ prenom: 'Lou', sexe: 'garcon' }));
   });
 
   it.each([

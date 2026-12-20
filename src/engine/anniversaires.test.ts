@@ -16,13 +16,17 @@ describe('Anniversaires', () => {
   ])('la Journée qui franchit l\'âge (%i semaines + 2) s\'ouvre sur une Case d\'anniversaire offerte', (age, mois) => {
     const lendemain = ouvrir(coucheA(age), le(21, 9));
 
-    expect(lendemain.journee.journal).toHaveLength(1);
-    expect(lendemain.journee.journal[0]).toMatchObject({ minute: 8 * 60, anniversaire: mois });
+    expect(lendemain.journee.ouverture).toEqual({
+      recitatif: `case.anniversaire.${mois}.recitatif`,
+      bulle: `case.anniversaire.${mois}.bulle`,
+      voixOff: `case.anniversaire.${mois}.voixOff`,
+    });
     // Offerte : elle ne prend pas de temps sur la Journée.
     expect(lendemain.journee.minute).toBe(8 * 60);
+    expect(lendemain.journee.journal).toEqual([]);
   });
 
   it.each([48, 52, 76])('pas d\'anniversaire pour une Journée qui ne franchit pas 12 ou 24 mois (%i semaines)', (age) => {
-    expect(ouvrir(coucheA(age), le(21, 9)).journee.journal).toEqual([]);
+    expect(ouvrir(coucheA(age), le(21, 9)).journee.ouverture).toBeUndefined();
   });
 });

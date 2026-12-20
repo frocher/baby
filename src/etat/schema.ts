@@ -1,5 +1,15 @@
 import { z } from 'zod';
-import { PREMIERES_FOIS, SOINS_DISPONIBLES, type EtatPartie, type PremiereFoisId, type SoinId } from '../engine';
+import {
+  APPARENCE_PAR_DEFAUT,
+  CHEVEUX,
+  PEAUX,
+  PREMIERES_FOIS,
+  SOINS_DISPONIBLES,
+  YEUX,
+  type EtatPartie,
+  type PremiereFoisId,
+  type SoinId,
+} from '../engine';
 
 /**
  * Schéma zod de l'instantané (ADR 0003), validé au chargement et à l'import.
@@ -18,7 +28,6 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
-  anniversaire: z.union([z.literal(12), z.literal(24)]).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -38,6 +47,7 @@ export const schemaPartie = z.object({
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
+    ouverture: z.object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string() }).optional(),
   }),
   jauges: z.object({
     energie: pourcentage,
@@ -86,6 +96,21 @@ export const schemaPartie = z.object({
     )
     .default([]),
   doudouPrefere: z.string().nullable().default(null),
+  naissance: z
+    .object({
+      apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
+      date: z.string().optional(),
+      cri: z.string(),
+    })
+    .default({ apparence: APPARENCE_PAR_DEFAUT, cri: 'naissance.cri.1' }),
+  // Une partie d'avant #35 a déjà passé sa première Journée : pas de guidage.
+  mamie: z
+    .object({
+      premiereJournee: z.boolean(),
+      soinsDonnes: z.number().int().min(0),
+      lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
+    })
+    .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

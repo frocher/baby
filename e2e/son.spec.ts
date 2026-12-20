@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { faireNaitre } from './naissance';
 
 test('le son se coupe depuis l’en-tête et le reste après rechargement', async ({ page }) => {
   await page.goto('./');
-  await page.getByLabel('Son prénom').fill('Lou');
-  await page.getByLabel('une fille').check();
-  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await faireNaitre(page, 'Lou', 'fille');
 
   const couperLeSon = page.getByRole('banner').getByRole('button', { name: 'Couper le son' });
   await expect(couperLeSon).toHaveAttribute('aria-pressed', 'false');
@@ -41,9 +40,7 @@ test('les Soins et le Coucher font leurs sons sans erreur', async ({ page }) => 
   });
 
   await page.goto('./');
-  await page.getByLabel('Son prénom').fill('Lou');
-  await page.getByLabel('une fille').check();
-  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await faireNaitre(page, 'Lou', 'fille');
   await page.getByRole('button', { name: /Câlin/ }).click();
   await page.getByRole('button', { name: /Coucher/ }).click();
   await expect(page.getByTestId('case')).toHaveCount(2);

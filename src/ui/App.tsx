@@ -3,10 +3,12 @@ import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
 import { Credits } from './Credits';
+import { EcranAccueil } from './EcranAccueil';
 import { EcranAlbum } from './EcranAlbum';
 import { EcranJournee } from './EcranJournee';
 import { EcranNaissance } from './EcranNaissance';
 import { EcranReglages } from './EcranReglages';
+import { Navigation, type Ecran } from './Navigation';
 
 export function App() {
   return (
@@ -21,8 +23,8 @@ function Jeu() {
   const statut = useJeu((s) => s.statut);
   const partie = useJeu((s) => s.partie);
   const demarrer = useJeu((s) => s.demarrer);
-  const [ecran, setEcran] = useState<'jeu' | 'reglages' | 'album'>('jeu');
-  const ouvrirReglages = () => setEcran('reglages');
+  const [accueilTermine, setAccueilTermine] = useState(false);
+  const [ecran, setEcran] = useState<Ecran>('journee');
 
   const reprendre = useJeu((s) => s.reprendre);
 
@@ -46,11 +48,21 @@ function Jeu() {
       </p>
     );
   }
-  if (ecran === 'reglages') return <EcranReglages fermer={() => setEcran('jeu')} />;
-  if (ecran === 'album' && partie) return <EcranAlbum partie={partie} fermer={() => setEcran('jeu')} />;
-  return partie ? (
-    <EcranJournee partie={partie} ouvrirReglages={ouvrirReglages} ouvrirAlbum={() => setEcran('album')} />
+  if (ecran === 'reglages') return <EcranReglages fermer={() => setEcran('journee')} />;
+  if (!partie) {
+    return accueilTermine ? (
+      <EcranNaissance />
+    ) : (
+      <EcranAccueil onTermine={() => setAccueilTermine(true)} ouvrirReglages={() => setEcran('reglages')} />
+    );
+  }
+  const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
+  return ecran === 'album' ? (
+    <>
+      {navigation}
+      <EcranAlbum partie={partie} />
+    </>
   ) : (
-    <EcranNaissance ouvrirReglages={ouvrirReglages} />
+    <EcranJournee partie={partie} navigation={navigation} />
   );
 }

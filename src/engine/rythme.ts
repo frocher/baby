@@ -1,4 +1,4 @@
-import type { Case, EtatPartie } from './etat';
+import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
 import {
   ANNIVERSAIRES,
@@ -53,30 +53,35 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
     bebe: { ...etat.bebe, ageSemaines },
+    mamie: { ...etat.mamie, premiereJournee: false },
     journee: {
       minute: DEBUT_JOURNEE,
       terminee: false,
-      journal: casesDOuverture(etat.bebe.ageSemaines, ageSemaines),
+      journal: [],
       jour,
       coucher: null,
+      ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
     },
   };
 }
 
 /** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
-function casesDOuverture(avant: number, apres: number): Case[] {
-  return ANNIVERSAIRES.filter((mois) => ageDuBebe(avant).mois < mois && ageDuBebe(apres).mois >= mois).map((mois) => ({
-    minute: DEBUT_JOURNEE,
-    anniversaire: mois,
+function ouvertureDAnniversaire(avant: number, apres: number): { ouverture?: CaseSpeciale } {
+  const mois = ANNIVERSAIRES.find((m) => ageDuBebe(avant).mois < m && ageDuBebe(apres).mois >= m);
+  return mois === undefined ? {} : { ouverture: caseDAnniversaire(mois) };
+}
+
+function caseDAnniversaire(mois: number): CaseSpeciale {
+  return {
+    recitatif: `case.anniversaire.${mois}.recitatif`,
     bulle: `case.anniversaire.${mois}.bulle`,
     voixOff: `case.anniversaire.${mois}.voixOff`,
-    expression: 'content',
-  }));
+  };
 }
 
 /** Les clés de texte des Cases d'anniversaire. */
 export function clesDeTexteDesAnniversaires(): string[] {
-  return ANNIVERSAIRES.flatMap((mois) => [`case.anniversaire.${mois}.bulle`, `case.anniversaire.${mois}.voixOff`]);
+  return ANNIVERSAIRES.flatMap((mois) => Object.values(caseDAnniversaire(mois)));
 }
 
 /** La Lassitude s'atténue chaque nuit. */

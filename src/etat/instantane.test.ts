@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre } from '../engine';
+import { appliquerSoin, naitre, soinConseille } from '../engine';
 import { lireFichierExport, lireInstantane, migrer, preparerFichierExport } from './instantane';
 
 const partieDeLou = () => appliquerSoin(naitre({ prenom: 'Lou', sexe: 'fille' }, 42), 'nourrir').etat;
@@ -11,6 +11,16 @@ describe('Instantané : lecture au chargement', () => {
     const lu = lireInstantane(JSON.parse(JSON.stringify(partie)));
 
     expect(lu).toEqual({ ok: true, partie });
+  });
+
+  it("relit une partie d'avant la Naissance complète, sans guidage de Mamie", () => {
+    const { naissance: _naissance, mamie: _mamie, ...ancienne } = partieDeLou();
+    const { ouverture: _ouverture, ...journee } = ancienne.journee;
+
+    const lu = lireInstantane({ ...ancienne, journee });
+
+    expect(lu.ok && lu.partie.naissance.apparence).toEqual({ peau: 'claire', cheveux: 'chatain', yeux: 'marron' });
+    expect(lu.ok && soinConseille(lu.partie)).toBeUndefined();
   });
 
   it('refuse un instantané qui ne ressemble pas à une partie', () => {

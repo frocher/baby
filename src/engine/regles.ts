@@ -153,3 +153,6 @@ export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] 
   { ageSemaines: 104, taille: 87 },
   { ageSemaines: 156, taille: 96 },
 ];
+
+/** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
+export const SOINS_GUIDES_PAR_MAMIE = 4;

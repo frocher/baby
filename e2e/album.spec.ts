@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { faireNaitre } from './naissance';
 
 /** Une Journée de soins ordinaires, puis le Coucher. */
 async function journeeOrdinaire(page: Page) {
@@ -10,9 +11,7 @@ async function journeeOrdinaire(page: Page) {
 test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avance', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-20T09:00:00'));
   await page.goto('./');
-  await page.getByLabel('Son prénom').fill('Lou');
-  await page.getByLabel('une fille').check();
-  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await faireNaitre(page, 'Lou', 'fille');
 
   // Trois Journées : Lou a 6 semaines, soit 1 mois passé.
   for (const jour of ['21', '22', '23']) {
@@ -39,6 +38,6 @@ test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avanc
   await expect(page.getByText('50 cm à la naissance, 55 cm aujourd\'hui')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Doudou préféré' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+  await page.getByRole('button', { name: 'Journée' }).click();
   await expect(cases).toHaveCount(2);
 });
