@@ -9,5 +9,6 @@ export function naitre(choix: ChoixDeNaissance, graine: number): EtatPartie {
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [] },
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard: semer(graine),
+    deblocages: [],
   };
 }

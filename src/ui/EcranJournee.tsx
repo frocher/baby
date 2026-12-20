@@ -135,7 +135,7 @@ function PanneauSoins({ partie }: { partie: EtatPartie }) {
                 <FormattedMessage id={`soin.${soin}`} />
               </span>
               <span className="duree-soin">
-                <FormattedMessage id="soin.duree" values={{ duree: dureeDuSoin(soin) }} />
+                <FormattedMessage id="soin.duree" values={{ duree: dureeDuSoin(partie, soin) }} />
               </span>
             </button>
           </li>

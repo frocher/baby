@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import {
+  appliquerSoin,
+  dureeDuSoin,
+  naitre,
+  SOINS_DISPONIBLES,
+  SoinImpossible,
+  soinPossible,
+  type EtatPartie,
+} from './index';
+
+const HUIT_HEURES = 8 * 60;
+const VINGT_HEURES = 20 * 60;
+const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+const journeeA = (minute: number): EtatPartie => {
+  const etat = nouveauNe();
+  return { ...etat, journee: { ...etat.journee, minute } };
+};
+
+describe('Les 10 Soins', () => {
+  it('sont proposés dans l\'ordre de la grille', () => {
+    expect(SOINS_DISPONIBLES).toEqual([
+      'calin',
+      'changer',
+      'pot',
+      'nourrir',
+      'histoire',
+      'jouer',
+      'bain',
+      'balade',
+      'sieste',
+      'coucher',
+    ]);
+  });
+
+  it.each([
+    ['calin', 10],
+    ['changer', 15],
+    ['nourrir', 30],
+    ['histoire', 20],
+    ['jouer', 15],
+    ['bain', 30],
+    ['balade', 60],
+    ['sieste', 60],
+    ['coucher', 30],
+  ] as const)('%s dure %i minutes par défaut', (soin, duree) => {
+    expect(dureeDuSoin(nouveauNe(), soin)).toBe(duree);
+    expect(appliquerSoin(nouveauNe(), soin).etat.journee.minute).toBe(HUIT_HEURES + duree);
+  });
+
+  it.each([
+    [15, HUIT_HEURES + 15],
+    [30, HUIT_HEURES + 30],
+    [60, HUIT_HEURES + 60],
+  ])('Jouer dure %i minutes au choix', (duree, arrivee) => {
+    expect(dureeDuSoin(nouveauNe(), 'jouer', { duree })).toBe(duree);
+    expect(appliquerSoin(nouveauNe(), 'jouer', { duree }).etat.journee.minute).toBe(arrivee);
+  });
+
+  it.each([60, 90, 120])('la Sieste dure %i minutes au choix', (duree) => {
+    expect(appliquerSoin(nouveauNe(), 'sieste', { duree }).etat.journee.minute).toBe(HUIT_HEURES + duree);
+  });
+
+  it('refuse une durée qui n\'est pas proposée', () => {
+    expect(soinPossible(nouveauNe(), 'jouer', { duree: 45 })).toBe(false);
+    expect(() => appliquerSoin(nouveauNe(), 'sieste', { duree: 30 })).toThrow(SoinImpossible);
+  });
+});
+
+describe('Déblocages', () => {
+  const avec = (...deblocages: EtatPartie['deblocages']): EtatPartie => ({ ...nouveauNe(), deblocages });
+
+  it('le Pot reste verrouillé tant que « Premier mot » ne l\'a pas débloqué', () => {
+    expect(soinPossible(nouveauNe(), 'pot')).toBe(false);
+    expect(() => appliquerSoin(nouveauNe(), 'pot')).toThrow(SoinImpossible);
+  });
+
+  it('une fois débloqué, le Pot dure 10 minutes', () => {
+    const etat = avec('pot');
+
+    expect(soinPossible(etat, 'pot')).toBe(true);
+    expect(appliquerSoin(etat, 'pot').etat.journee.minute).toBe(HUIT_HEURES + 10);
+  });
+
+  it('l\'histoire longue (40 min) attend « Première phrase »', () => {
+    expect(soinPossible(nouveauNe(), 'histoire', { histoireLongue: true })).toBe(false);
+    expect(appliquerSoin(avec('histoireLongue'), 'histoire', { histoireLongue: true }).etat.journee.minute).toBe(
+      HUIT_HEURES + 40,
+    );
+  });
+
+  it('Nourrir et le Bain raccourcissent à 20 minutes avec leurs Premières fois', () => {
+    expect(dureeDuSoin(avec('nourrirSeul'), 'nourrir')).toBe(20);
+    expect(dureeDuSoin(avec('seLaveLesMains'), 'bain')).toBe(20);
+  });
+});
+
+describe('Fin de Journée à 20 h', () => {
+  it('grise un Soin dont la durée choisie dépasserait 20 h', () => {
+    const etat = journeeA(VINGT_HEURES - 30);
+
+    expect(soinPossible(etat, 'jouer', { duree: 30 })).toBe(true);
+    expect(soinPossible(etat, 'jouer', { duree: 60 })).toBe(false);
+    expect(soinPossible(etat, 'balade')).toBe(false);
+  });
+
+  it('le Coucher reste toujours possible, même passé 20 h', () => {
+    expect(soinPossible(journeeA(VINGT_HEURES - 5), 'coucher')).toBe(true);
+  });
+});

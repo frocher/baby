@@ -1,5 +1,5 @@
 import type { Hasard } from './hasard';
-import type { SoinId } from './soins';
+import type { Deblocage, SoinId } from './soins';
 
 export type Sexe = 'fille' | 'garcon';
 
@@ -48,4 +48,6 @@ export interface EtatPartie {
   jauges: Jauges;
   /** État du générateur pseudo-aléatoire, sauvegardé avec la partie. */
   hasard: Hasard;
+  /** Soins et options débloqués par les Premières fois (#33). */
+  deblocages: Deblocage[];
 }
