@@ -1,0 +1,69 @@
+import { epanouissementTotal, type EtatPartie, type Stade } from '../engine';
+import { simulerEnfance, type BilanDeJournee, type ProfilDeParent } from './simulateur';
+
+/** Les enfances d'un profil, résumées : les cibles s'y mesurent, le rapport les affiche. */
+export interface Synthese {
+  profil: string;
+  enfances: number;
+  /** Toutes les Journées de toutes les enfances, pour les cibles qui en ont besoin. */
+  journees: BilanDeJournee[];
+  /** L'état de chaque enfance à 36 mois. */
+  finales: EtatPartie[];
+  moyennes: {
+    /** Par Journée non abandonnée. */
+    soins: number;
+    minutes: number;
+    siestes: number;
+    soinsDistincts: number;
+    objetsDistincts: number;
+    /** Par Journée. */
+    bienEtre: number;
+    epanouissementParJournee: number;
+    /** À 36 mois. */
+    epanouissementFinal: number;
+  };
+  /** Part des Journées (0 à 1). */
+  parts: { jaugeAZero: number; abandonnees: number };
+  /** Siestes moyennes par Journée non abandonnée, à chaque Stade. */
+  siestesParStade: Partial<Record<Stade, number>>;
+}
+
+export function moyenne(valeurs: readonly number[]): number {
+  return valeurs.length === 0 ? 0 : valeurs.reduce((somme, valeur) => somme + valeur, 0) / valeurs.length;
+}
+
+/** La part (0 à 1) des éléments qui vérifient le prédicat. */
+export function part<T>(elements: readonly T[], predicat: (element: T) => boolean): number {
+  return elements.length === 0 ? 0 : elements.filter(predicat).length / elements.length;
+}
+
+export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]): Synthese {
+  const enfances = graines.map((graine) => simulerEnfance(profil, graine));
+  const journees = enfances.flatMap((enfance) => enfance.journees);
+  const completes = journees.filter((journee) => !journee.abandonnee);
+  const moyenneDes = (mesure: (journee: BilanDeJournee) => number, parmi = completes) => moyenne(parmi.map(mesure));
+  const stades = [...new Set(journees.map((journee) => journee.stade))];
+  return {
+    profil: profil.nom,
+    enfances: enfances.length,
+    journees,
+    finales: enfances.map((enfance) => enfance.etatFinal),
+    moyennes: {
+      soins: moyenneDes((j) => j.soins),
+      minutes: moyenneDes((j) => j.minutes),
+      siestes: moyenneDes((j) => j.siestes),
+      soinsDistincts: moyenneDes((j) => j.soinsDistincts),
+      objetsDistincts: moyenneDes((j) => j.objetsDistincts),
+      bienEtre: moyenneDes((j) => j.bienEtreMoyen, journees),
+      epanouissementParJournee: moyenneDes((j) => j.epanouissement, journees),
+      epanouissementFinal: moyenne(enfances.map((enfance) => epanouissementTotal(enfance.etatFinal.epanouissement))),
+    },
+    parts: {
+      jaugeAZero: part(journees, (j) => j.jaugeAZero),
+      abandonnees: part(journees, (j) => j.abandonnee),
+    },
+    siestesParStade: Object.fromEntries(
+      stades.map((stade) => [stade, moyenneDes((j) => j.siestes, completes.filter((j) => j.stade === stade))]),
+    ),
+  };
+}

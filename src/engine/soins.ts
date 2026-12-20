@@ -1,3 +1,4 @@
+import { stadeDuBebe } from './age';
 import type { Case, Coucher, EtatPartie, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
@@ -8,6 +9,7 @@ import {
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
   FACTEURS_DE_LASSITUDE,
+  FATIGUE_PAR_STADE,
   FIN_JOURNEE,
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
@@ -187,7 +189,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
   const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
-  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
+  const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
+  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle, fatigue);
   const expression = expressionDuBebe(jauges);
   const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, soin, expression);
   const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }) };
@@ -257,9 +260,9 @@ function qualiteDuCoucher(journal: readonly Case[]): Coucher {
   return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
-function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number): Jauges {
-  const suivante = (nom: keyof Jauges) =>
-    borner(jauges[nom] - BAISSE_PAR_MINUTE[nom] * duree + (effet[nom] ?? 0) * echelle);
+function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number, fatigue: number): Jauges {
+  const baisse = (nom: keyof Jauges) => BAISSE_PAR_MINUTE[nom] * (nom === 'energie' ? fatigue : 1);
+  const suivante = (nom: keyof Jauges) => borner(jauges[nom] - baisse(nom) * duree + (effet[nom] ?? 0) * echelle);
   return {
     energie: suivante('energie'),
     satiete: suivante('satiete'),

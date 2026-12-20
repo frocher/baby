@@ -3,6 +3,7 @@
  * Ce sont des valeurs provisoires ; le simulateur (#28) les réglera jusqu'à ce que
  * les cibles de calibrage passent (spec, section 16).
  */
+import type { Stade } from './age';
 import type { Epanouissement, Jauges } from './etat';
 import type { Aliment, SoinId } from './soins';
 
@@ -17,7 +18,7 @@ export const DEBUT_SOINS_DU_SOIR = 18 * 60;
 
 /** Énergie du Bébé au réveil, et ce qu'il en perd après un Coucher bâclé ou forcé. */
 export const ENERGIE_AU_REVEIL = 90;
-export const MALUS_COUCHER_RATE = 25;
+export const MALUS_COUCHER_RATE = 45;
 
 export const JAUGES_DE_NAISSANCE: Jauges = {
   energie: 80,
@@ -29,9 +30,20 @@ export const JAUGES_DE_NAISSANCE: Jauges = {
 /** Baisse de chaque Jauge par minute de l'heure du Bébé. */
 export const BAISSE_PAR_MINUTE: Jauges = {
   energie: 0.05,
-  satiete: 0.08,
-  proprete: 0.06,
-  amusement: 0.07,
+  satiete: 0.2,
+  proprete: 0.15,
+  amusement: 0.15,
+};
+
+/**
+ * La baisse d'énergie est multipliée selon le Stade : un tout-petit se fatigue vite
+ * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
+ */
+export const FATIGUE_PAR_STADE: Record<Stade, number> = {
+  '0-6': 3.5,
+  '6-12': 2.3,
+  '12-18': 1.6,
+  '18-36': 1,
 };
 
 export interface CalibrageSoin {
@@ -55,9 +67,9 @@ export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   pot: { duree: 10, effet: { proprete: 40 }, gains: { hygiene: 3 } },
   nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
   histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -8 }, gains: { motricite: 2, curiosite: 2 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2, curiosite: 2 } },
   bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
-  balade: { duree: 60, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
+  balade: { duree: 60, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 3, motricite: 2 } },
   sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
   coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
