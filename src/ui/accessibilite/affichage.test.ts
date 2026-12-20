@@ -11,6 +11,7 @@ describe("Réglages d'affichage", () => {
       tailleTexte: 'normal',
       policeLisible: false,
       animations: 'appareil',
+      sonCoupe: false,
     });
   });
 

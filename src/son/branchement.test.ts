@@ -7,13 +7,17 @@ import type { SonId } from './declencheurs';
 interface Jeu {
   statut: 'chargement' | 'pret';
   partie: EtatPartie | undefined;
+  preferences: { reglages: { sonCoupe: boolean } };
 }
 
-function monter(initial: Jeu = { statut: 'chargement', partie: undefined }) {
-  const jeu = createStore<Jeu>(() => initial);
+const sonActif = { reglages: { sonCoupe: false } };
+
+function monter(initial: Partial<Jeu> = {}) {
+  const jeu = createStore<Jeu>(() => ({ statut: 'chargement', partie: undefined, preferences: sonActif, ...initial }));
   const joues: SonId[] = [];
-  const debrancher = brancherSon(jeu, { jouer: (son) => joues.push(son) });
-  return { jeu, joues, debrancher };
+  const coupures: boolean[] = [];
+  const debrancher = brancherSon(jeu, { jouer: (son) => joues.push(son), couper: (coupe) => coupures.push(coupe) });
+  return { jeu, joues, coupures, debrancher };
 }
 
 const lou = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 7);
@@ -46,6 +50,16 @@ describe('le son suit la partie', () => {
     jeu.setState({ partie: lou() });
 
     expect(joues).toEqual(['page-tourne']);
+  });
+
+  it('suit le réglage « son coupé » des préférences, dès leur lecture au démarrage', () => {
+    const { jeu, coupures } = monter();
+
+    jeu.setState({ preferences: { reglages: { sonCoupe: true } } });
+    jeu.setState({ statut: 'pret' });
+    jeu.setState({ preferences: { reglages: { sonCoupe: false } } });
+
+    expect(coupures).toEqual([false, true, false]);
   });
 
   it('se débranche', () => {

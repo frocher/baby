@@ -1,10 +1,11 @@
 import { useIntl } from 'react-intl';
-import { lecteurSon, useSonCoupe } from '../son';
+import { lecteurSon } from '../son';
+import { useReglage } from './reglage';
 
 /** Bouton bascule « Couper le son » : dans l'en-tête de la Journée et dans Réglages. */
 export function BoutonSon() {
   const intl = useIntl();
-  const coupe = useSonCoupe();
+  const [coupe, couper] = useReglage('sonCoupe');
   return (
     <button
       type="button"
@@ -12,7 +13,9 @@ export function BoutonSon() {
       aria-pressed={coupe}
       title={intl.formatMessage({ id: 'son.couper' })}
       onClick={() => {
-        lecteurSon.basculer();
+        couper(!coupe);
+        // Le lecteur suit le réglage ; on le rétablit tout de suite pour faire entendre qu'il revient.
+        lecteurSon.couper(!coupe);
         lecteurSon.jouer('son-active');
       }}
     >
