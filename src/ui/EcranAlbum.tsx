@@ -18,6 +18,7 @@ import { lecteurSon } from '../son';
 import { RepliqueDeMamie } from './Mamie';
 import { Illustration } from './cases/Illustration';
 import { RecitatifDeCase } from './EcranJournee';
+import { valeursDuBebe } from './valeurs';
 
 export function EcranAlbum({ partie }: { partie: EtatPartie }) {
   // L'Album s'ouvre et se ferme comme un livre.
@@ -26,7 +27,7 @@ export function EcranAlbum({ partie }: { partie: EtatPartie }) {
     return () => lecteurSon.jouer('album-ferme');
   }, []);
   const { bebe } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
 
   return (
     <main className="album">
@@ -46,7 +47,7 @@ export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieres
 export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
   const { bebe } = souvenirs;
   const intl = useIntl();
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const titreDoudou = useId();
   return (
     <>
@@ -71,7 +72,7 @@ export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
 /** La Case de naissance : en tête de l'Album, jamais dans la Planche ; elle se revoit dans le Bulletin de Rentrée. */
 export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance'> }) {
   const { bebe, naissance } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   return (
     <article className="case case-naissance format-paysage" data-testid="case-naissance" data-format="paysage">
       <Illustration
@@ -104,7 +105,7 @@ export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 
 function PremieresFois({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois'> }) {
   const intl = useIntl();
   const { bebe, premieresFois } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const vecues = new Set(premieresFois.map((p) => p.id));
   const aVenir = PREMIERES_FOIS.filter((id) => !vecues.has(id));
   const titre = useId();
@@ -135,7 +136,7 @@ function PremieresFois({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissanc
 }
 
 function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisVecue; bebe: Bebe; apparence: Apparence }) {
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   return (
     <li className="case case-grande case-premiere-fois format-paysage" data-testid="album-premiere-fois" data-format="paysage">
       <div className="texte-case">
@@ -175,7 +176,7 @@ function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisV
 /** Les souvenirs : le premier Petit bonheur de chaque sorte, avec sa Case et son âge. */
 function PetitsBonheursDeLAlbum({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance' | 'souvenirs'> }) {
   const { bebe, souvenirs } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const titre = useId();
   return (
     <section aria-labelledby={titre}>

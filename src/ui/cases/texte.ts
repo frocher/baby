@@ -1,6 +1,7 @@
 import type { IntlShape } from 'react-intl';
 import { PRIME_DE_PREMIERE_FOIS, type Bebe, type Case } from '../../engine';
 import { valeursHeure } from '../heure';
+import { valeursDuBebe } from '../valeurs';
 
 /** La clé du nom de ce que raconte la Case : le Soin, l'Événement ou la Case spéciale. */
 function nomDuSujet(vignette: Case): string {
@@ -11,7 +12,7 @@ function nomDuSujet(vignette: Case): string {
 
 /** Le cartouche d'une Case en texte : « 8 h 10 — Nourrir », ou le titre d'une Première fois. */
 export function recitatifDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): string {
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   if (vignette.premiereFois) {
     const titre = intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs);
     return `${intl.formatMessage({ id: 'premiereFois.annonce' }, { titre })} ${intl.formatMessage(
@@ -35,7 +36,7 @@ export function recitatifDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): 
  * quand elle se pose sur la Planche (la description de la scène reste dans la Case elle-même).
  */
 export function texteDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): string {
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const morceaux = [
     `${recitatifDeLaCase(intl, vignette, bebe)}.`,
     vignette.expression !== 'content' && intl.formatMessage({ id: `expression.${vignette.expression}` }, valeurs),

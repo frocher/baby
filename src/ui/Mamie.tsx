@@ -9,6 +9,7 @@ import {
   type LieuDeMamie,
 } from '../engine';
 import { useJeu } from '../etat/store';
+import { valeursDuBebe } from './valeurs';
 
 /**
  * La réplique de Mamie à la première visite d'un lieu (Boutique, Album, premier Événement) :
@@ -39,7 +40,7 @@ export function RepliqueDeMamie({
   if (!replique || !guidageMamie) return null;
   return (
     <p className="mamie-replique" role="status" data-testid={testId}>
-      <FormattedMessage id={replique} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+      <FormattedMessage id={replique} values={valeursDuBebe(partie.bebe)} />
     </p>
   );
 }

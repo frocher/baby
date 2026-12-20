@@ -18,6 +18,7 @@ import { useEcranOrdinateur } from './ecran';
 import { EnTete } from './EnTete';
 import { RappelDeMamie, RepliqueDuPremierEvenement } from './Mamie';
 import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
+import { valeursDuBebe, valeursDeLOuverture } from './valeurs';
 
 export function EcranJournee({
   partie,
@@ -63,7 +64,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
           <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
             <div className="texte-case">
               <p className="recitatif">
-                <FormattedMessage id={journee.ouverture.recitatif} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.recitatif} values={valeursDeLOuverture(partie)} />
               </p>
               <Illustration
                 scene={journee.ouverture.scene}
@@ -71,10 +72,10 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
                 expression="content"
               />
               <p className="bulle">
-                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.bulle} values={valeursDeLOuverture(partie)} />
               </p>
               <p className="voix-off">
-                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.voixOff} values={valeursDeLOuverture(partie)} />
               </p>
             </div>
           </li>
@@ -85,7 +86,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
       </ol>
       {journee.apresLe !== undefined && (
         <p className="fin-journee" role="status" data-testid="premiere-journee-demain">
-          <FormattedMessage id="journee.demain" values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          <FormattedMessage id="journee.demain" values={valeursDuBebe(bebe)} />
         </p>
       )}
       {journee.terminee && !partie.rentree && (
@@ -96,7 +97,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
       {partie.rentree && (
         <p className="fin-journee">
           <button type="button" className="principal" onClick={allerALaRentree}>
-            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={valeursDuBebe(bebe)} />
           </button>
         </p>
       )}
@@ -107,7 +108,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
 
 function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; partie: EtatPartie }) {
   const { bebe } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const premiereFois = vignette.premiereFois !== undefined;
   const format = vignette.scene ? formatDeLaScene(vignette.scene) : premiereFois ? 'paysage' : 'carre';
   const { large, derniere, bulle, onomatopee } = presentationDeLaCase(vignette, rang, partie.journee.journal.length);
@@ -153,7 +154,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
 /** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
 export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
   const intl = useIntl();
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   if (vignette.premiereFois) {
     return (
       <p className="recitatif">
