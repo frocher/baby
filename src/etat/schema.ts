@@ -28,6 +28,7 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
+  evenement: z.enum(['colisDeMamie']).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -111,6 +112,20 @@ export const schemaPartie = z.object({
       lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
     })
     .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
+  // Une partie d'avant la Boutique (#29) a des placards vides : Changer et Nourrir attendent
+  // l'Allocation ou le colis de Mamie de la Journée suivante (pas de migration avant publication).
+  stock: z
+    .object({
+      couches: z.number().int().min(0),
+      lait: z.number().int().min(0),
+      legumes: z.number().int().min(0),
+      fruits: z.number().int().min(0),
+      feculents: z.number().int().min(0),
+      laitages: z.number().int().min(0),
+      toilette: z.number().int().min(0),
+    })
+    .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 }),
+  objets: z.array(z.string()).default([]),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

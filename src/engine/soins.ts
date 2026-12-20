@@ -1,4 +1,5 @@
-import type { Case, Coucher, EtatPartie, Expression, Jauges } from './etat';
+import { qualiteDeLEmplacement, type Emplacement } from './boutique';
+import type { Case, Consommable, Coucher, EtatPartie, Evenement, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
@@ -8,6 +9,7 @@ import {
   BONUS_DE_PORTION,
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
+  EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
   FIN_JOURNEE,
   PORTIONS_PAR_AGE,
@@ -83,20 +85,24 @@ interface DefinitionSoin {
   raccourci?: Deblocage;
   /** Le Soin utilise un jouet ou un livre, soumis à la Lassitude. */
   lassant?: true;
+  /** Le consommable dont le Soin utilise une unité (Nourrir : l'aliment choisi). */
+  consomme?: Consommable;
+  /** L'emplacement d'équipement dont le meilleur objet possédé sert au Soin. */
+  emplacement?: Emplacement;
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: {},
-  changer: {},
-  pot: { verrou: 'pot' },
-  nourrir: { raccourci: 'nourrirSeul' },
+  changer: { consomme: 'couches', emplacement: 'tableALanger' },
+  pot: { verrou: 'pot', emplacement: 'pot' },
+  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
   histoire: { lassant: true },
   jouer: { lassant: true },
-  bain: { raccourci: 'seLaveLesMains' },
-  balade: {},
-  sieste: {},
-  coucher: { termineLaJournee: true },
+  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire' },
+  balade: { emplacement: 'poussette' },
+  sieste: { emplacement: 'couchage' },
+  coucher: { termineLaJournee: true, emplacement: 'couchage' },
 };
 
 /** Nombre de variantes de bulle et de voix off par Soin (la spec en vise 6, #41). */
@@ -104,8 +110,10 @@ const VARIANTES_DE_TEXTE = 3;
 
 type PartieDeCase = 'bulle' | 'voixOff';
 
-/** Ce que raconte une Case : un Soin, ou le Coucher forcé (le Bébé s'endort seul). */
-type SujetDeCase = SoinId | 'coucherForce';
+/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
+type SujetDeCase = SoinId | 'coucherForce' | Evenement;
+
+const EVENEMENTS: readonly Evenement[] = ['colisDeMamie'];
 
 function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
   return `case.${sujet}.${partie}.${variante + 1}`;
@@ -113,7 +121,7 @@ function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number):
 
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
-  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce'];
+  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce', ...EVENEMENTS];
   const desSoins = sujets.flatMap((soin) =>
     (['bulle', 'voixOff'] as const).flatMap((partie) =>
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
@@ -161,15 +169,32 @@ export function soinDebloque(etat: EtatPartie, soin: SoinId): boolean {
   return verrou === undefined || etat.deblocages.includes(verrou);
 }
 
+function qualiteDeLEquipement(etat: EtatPartie, soin: SoinId) {
+  const { emplacement } = SOINS[soin];
+  return emplacement === undefined ? undefined : qualiteDeLEmplacement(etat, emplacement);
+}
+
 export function dureeDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): number {
   const calibrage = CALIBRAGE_DES_SOINS[soin];
   const { raccourci } = SOINS[soin];
   if (options.duree !== undefined) return options.duree;
   if (options.histoireLongue && calibrage.dureeLongue !== undefined) return calibrage.dureeLongue;
-  if (raccourci && calibrage.dureeCourte !== undefined && etat.deblocages.includes(raccourci)) {
-    return calibrage.dureeCourte;
-  }
-  return calibrage.duree;
+  const court = raccourci !== undefined && calibrage.dureeCourte !== undefined && etat.deblocages.includes(raccourci);
+  const duree = court ? (calibrage.dureeCourte ?? calibrage.duree) : calibrage.duree;
+  if (qualiteDeLEquipement(etat, soin) !== 'super') return duree;
+  // L'équipement super raccourcit le Soin, jamais sous la moitié de sa durée de base.
+  const dureeSuper = (court ? calibrage.dureeCourteSuper : undefined) ?? calibrage.dureeSuper ?? duree;
+  return Math.max(Math.min(dureeSuper, duree), Math.ceil(calibrage.duree / 2));
+}
+
+/** L'effet du Soin sur les Jauges selon l'équipement : un meilleur objet fait davantage remonter les Jauges. */
+function effetEquipe(etat: EtatPartie, soin: SoinId): Partial<Jauges> {
+  const { effet } = CALIBRAGE_DES_SOINS[soin];
+  if (SOINS[soin].emplacement === undefined) return effet;
+  const facteur = EFFET_DE_L_EQUIPEMENT[qualiteDeLEquipement(etat, soin) ?? 'aucune'];
+  return Object.fromEntries(
+    Object.entries(effet).map(([jauge, valeur]) => [jauge, valeur > 0 ? valeur * facteur : valeur]),
+  );
 }
 
 function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): boolean {
@@ -180,6 +205,21 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
     return false;
   }
   return true;
+}
+
+/**
+ * Ce que le Bébé mange si le Parent ne choisit pas : du lait s'il en reste,
+ * sinon le premier aliment proposé encore en stock.
+ */
+export function alimentParDefaut(etat: EtatPartie): Aliment {
+  if (etat.stock.lait > 0) return 'lait';
+  return choixDuSoin(etat, 'nourrir').aliments.find((aliment) => etat.stock[aliment] > 0) ?? 'lait';
+}
+
+/** Le consommable que ce Soin utilise, s'il en utilise un. */
+function consommableDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Consommable | undefined {
+  if (soin === 'nourrir') return options.aliment ?? alimentParDefaut(etat);
+  return SOINS[soin].consomme;
 }
 
 /** Ce que le Soin rend aux Jauges (hors baisse due au temps). */
@@ -205,6 +245,8 @@ export class SoinImpossible extends Error {
 export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): boolean {
   if (etat.journee.terminee) return false;
   if (!soinDebloque(etat, soin) || !optionsValides(etat, soin, options)) return false;
+  const consommable = consommableDuSoin(etat, soin, options);
+  if (consommable !== undefined && etat.stock[consommable] < 1) return false;
   return SOINS[soin].termineLaJournee === true || etat.journee.minute + dureeDuSoin(etat, soin, options) <= FIN_JOURNEE;
 }
 
@@ -214,11 +256,12 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const calibrage = CALIBRAGE_DES_SOINS[soin];
   const duree = dureeDuSoin(etat, soin, options);
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
-  const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
+  const aliment = soin === 'nourrir' ? (options.aliment ?? alimentParDefaut(etat)) : undefined;
+  const consommable = consommableDuSoin(etat, soin, options);
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
-  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
+  const jauges = faireEvoluer(etat.jauges, duree, effetEquipe(etat, soin), echelle);
   const expression = expressionDuBebe(jauges);
-  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, soin, expression);
+  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
   const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }) };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
@@ -238,6 +281,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     jauges,
     epanouissement,
     lassitude,
+    stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },
     journee: {
       ...etat.journee,
       minute,
@@ -251,7 +295,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const cases = caseDePremiereFois ? [caseDuSoin, caseDePremiereFois] : [caseDuSoin];
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
-    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucher', 'coucherForce', expression);
+    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
     cases.push(caseDuCoucher);
     apres = {
       ...apres,
@@ -263,19 +307,19 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
 }
 
 /** Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme. */
-function tirerCase(
+export function tirerCase(
   hasard: Hasard,
   minute: number,
-  soin: SoinId,
   sujet: SujetDeCase,
   expression: Expression,
+  raconte: Pick<Case, 'soin' | 'evenement'>,
 ): [Case, Hasard] {
   const [bulle, apresBulle] = tirerEntier(hasard, VARIANTES_DE_TEXTE);
   const [voixOff, apresVoixOff] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
   return [
     {
       minute,
-      soin,
+      ...raconte,
       bulle: cleDeTexte(sujet, 'bulle', bulle),
       voixOff: cleDeTexte(sujet, 'voixOff', voixOff),
       expression,

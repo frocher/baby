@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
 import { EcranAlbum } from './EcranAlbum';
@@ -57,6 +58,7 @@ function Jeu() {
     );
   }
   const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
+  if (ecran === 'boutique') return <EcranBoutique partie={partie} navigation={navigation} />;
   return ecran === 'album' ? (
     <>
       {navigation}

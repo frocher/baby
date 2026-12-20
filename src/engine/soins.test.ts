@@ -11,7 +11,11 @@ import {
 
 const HUIT_HEURES = 8 * 60;
 const VINGT_HEURES = 20 * 60;
-const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+/** Avec des produits de toilette, que le Trousseau n'offre pas. */
+const nouveauNe = (): EtatPartie => {
+  const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+  return { ...etat, stock: { ...etat.stock, toilette: 10 } };
+};
 const journeeA = (minute: number): EtatPartie => {
   const etat = nouveauNe();
   return { ...etat, journee: { ...etat.journee, minute } };

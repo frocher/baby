@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  alimentParDefaut,
   choixDuSoin,
   dureeDuSoin,
   SOINS_DISPONIBLES,
@@ -103,7 +104,7 @@ function OptionsDuSoin({
   const choix = choixDuSoin(partie, soin);
   const [options, setOptions] = useState<OptionsDeSoin>(() => ({
     ...(choix.durees[0] !== undefined && { duree: choix.durees[0] }),
-    ...(choix.aliments.length > 0 && { aliment: 'lait' as const }),
+    ...(choix.aliments.length > 0 && { aliment: alimentParDefaut(partie) }),
   }));
   const duree = dureeDuSoin(partie, soin, options);
   const nomDuSoin = intl.formatMessage({ id: `soin.${soin}` });
@@ -158,6 +159,7 @@ function OptionsDuSoin({
                 type="radio"
                 name={`${nom}-aliment`}
                 checked={options.aliment === aliment}
+                disabled={!soinPossible(partie, soin, { ...options, aliment })}
                 onChange={() => setOptions({ ...options, aliment })}
               />
               <FormattedMessage id={`aliment.${aliment}`} />

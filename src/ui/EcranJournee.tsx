@@ -13,6 +13,7 @@ import {
 import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
+import { RappelDeMamie } from './Boutique';
 import { valeursHeure } from './heure';
 import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
@@ -34,7 +35,7 @@ export function EcranJournee({ partie, navigation }: { partie: EtatPartie; navig
   );
 }
 
-function EnTete({ partie }: { partie: EtatPartie }) {
+export function EnTete({ partie }: { partie: EtatPartie }) {
   const intl = useIntl();
   const { bebe, journee, jauges } = partie;
   return (
@@ -53,6 +54,9 @@ function EnTete({ partie }: { partie: EtatPartie }) {
               ),
             }}
           />
+        </p>
+        <p className="sous" data-testid="sous">
+          <FormattedMessage id="sous.montant" values={{ sous: partie.sous }} />
         </p>
       </div>
       <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
@@ -88,6 +92,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelDeMamie partie={partie} />
       {journee.ouverture && (
         <article className="case case-mamie" data-testid="case-mamie">
           <p className="recitatif">
@@ -168,7 +173,9 @@ export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe
         id="case.recitatif"
         values={{
           heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-          soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
+          soin: intl.formatMessage({
+            id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
+          }),
         }}
       />
     </p>

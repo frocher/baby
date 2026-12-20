@@ -66,13 +66,17 @@ export type Coucher = 'soigne' | 'bacle' | 'force';
 export type Expression = 'content' | 'pleurs' | 'colere';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
+/** Ce qui arrive sans être un Soin et se raconte dans une Case (#31 y ajoutera Imprévus et Petits bonheurs). */
+export type Evenement = 'colisDeMamie';
+
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
   minute: number;
-  /** Le Soin raconté ; absent de la grande Case d'une Première fois. */
+  /** Le Soin raconté ; absent de la grande Case d'une Première fois et d'une Case d'Événement. */
   soin?: SoinId;
   /** Grande Case d'une Première fois, posée juste après le Soin qui l'a déclenchée. */
   premiereFois?: PremiereFoisId;
+  evenement?: Evenement;
   /** Clé de la bulle du Bébé. */
   bulle: string;
   /** Clé de la voix off du Parent. */
@@ -104,6 +108,10 @@ export interface EtatPartie {
   premieresFois: PremiereFoisVecue[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
   doudouPrefere: string | null;
+  /** Les consommables en stock, à l'unité : un Soin en consomme une. */
+  stock: Record<Consommable, number>;
+  /** Les objets durables possédés, par identifiant (l'équipement ; #30 : jouets, livres, doudous, tenues). */
+  objets: string[];
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;
@@ -129,3 +137,6 @@ export interface Naissance {
   /** Clé de texte du premier cri. */
   cri: string;
 }
+
+/** Les consommables : couches, lait, les 4 catégories d'aliments et les produits de toilette (à l'unité : un Bain). */
+export type Consommable = Aliment | 'couches' | 'toilette';

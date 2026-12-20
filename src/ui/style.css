@@ -395,6 +395,91 @@ button:disabled {
   color: var(--encre-douce);
 }
 
+/* Sous et Boutique */
+.sous {
+  font-weight: 700;
+}
+
+.bulle-mamie {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  border-radius: 1.25rem;
+  font-style: italic;
+}
+
+.boutique h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.rayon-en-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.refaire-le-plein {
+  padding: 0 1rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.emplacement h4 {
+  margin: 0.75rem 0 0;
+}
+
+.qualite-utilisee {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.rayon {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+.article {
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.article h4,
+.article h5,
+.article p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.article .lot,
+.article .qualite {
+  font-size: 0.8125rem;
+  color: var(--encre-douce);
+}
+
+.article .restantes,
+.article .possede {
+  font-weight: 600;
+}
+
+.article button {
+  margin-top: auto;
+}
+
 /* Ordinateur : rail à gauche, Planche au centre, panneau de Soins permanent à droite */
 @media (min-width: 900px) {
   .journee {
@@ -419,8 +504,15 @@ button:disabled {
     padding: 0.75rem 0;
   }
 
-  .navigation a {
+  .navigation button {
     justify-content: flex-start;
+  }
+
+  .ecran-boutique {
+    grid-template-columns: 9rem 1fr;
+    grid-template-areas:
+      'en-tete en-tete'
+      'navigation planche';
   }
 
   .soins {

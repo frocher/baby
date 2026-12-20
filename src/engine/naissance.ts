@@ -1,7 +1,13 @@
 import { APPARENCE_PAR_DEFAUT } from './apparence';
 import type { ChoixDeNaissance, EtatPartie } from './etat';
 import { semer, tirerEntier } from './hasard';
-import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE } from './regles';
+import { besoinParJournee } from './boutique';
+import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
+
+export interface OptionsDeNaissance {
+  /** Le Trousseau de naissance n'est offert qu'au premier Bébé du Parent. */
+  trousseau?: boolean;
+}
 
 /** La première Journée s'ouvre sur Mamie qui remet le Trousseau de naissance. */
 const CASE_DU_TROUSSEAU = {
@@ -22,12 +28,20 @@ export function clesDeTexteDeNaissance(): string[] {
  * @param date date réelle de la Naissance (AAAA-MM-JJ), lue par l'application :
  * le moteur ne lit jamais l'horloge.
  */
-export function naitre(choix: ChoixDeNaissance, graine: number, date?: string): EtatPartie {
+export function naitre(
+  choix: ChoixDeNaissance,
+  graine: number,
+  date?: string,
+  { trousseau = true }: OptionsDeNaissance = {},
+): EtatPartie {
   const [cri, hasard] = tirerEntier(semer(graine), VARIANTES_DE_CRI);
+  // Quelques jours de couches et de lait, de quoi tenir jusqu'à la première visite à la Boutique.
+  const deQuoiTenir = (consommable: 'couches' | 'lait') =>
+    trousseau ? besoinParJournee(0, consommable) * JOURNEES_DU_TROUSSEAU : 0;
   return {
     version: 1,
     bebe: { prenom: choix.prenom, sexe: choix.sexe, ageSemaines: 0 },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, ouverture: CASE_DU_TROUSSEAU },
+    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, ...(trousseau && { ouverture: CASE_DU_TROUSSEAU }) },
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard,
     naissance: {
@@ -38,9 +52,13 @@ export function naitre(choix: ChoixDeNaissance, graine: number, date?: string): 
     mamie: { premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
     deblocages: [],
     lassitude: {},
-    sous: 0,
     premieresFois: [],
     doudouPrefere: null,
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
+    // L'Allocation de la première Journée est versée à son ouverture.
+    sous: 0,
+    // Le berceau, la table à langer et la baignoire, en qualité simple.
+    objets: trousseau ? ['berceau', 'matelasALanger', 'bassine'] : [],
+    stock: { couches: deQuoiTenir('couches'), lait: deQuoiTenir('lait'), legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 },
   };
 }
