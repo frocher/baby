@@ -55,6 +55,7 @@ export type CaseSpecialeIllustree =
   | { type: 'naissance' }
   | { type: 'trousseau' }
   | { type: 'rentree' }
+  | { type: 'accueil' }
   | { type: 'premiereFois'; id: string }
   | { type: 'colisDeMamie'; id: string }
   | { type: 'anniversaire'; ans: number };

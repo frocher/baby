@@ -9,9 +9,11 @@ import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
 import { EcranAlbum } from './EcranAlbum';
+import { EcranFamille } from './EcranFamille';
 import { EcranJournee } from './EcranJournee';
 import { EcranNaissance } from './EcranNaissance';
 import { EcranReglages } from './EcranReglages';
+import { EcranRentree } from './EcranRentree';
 import { Navigation, type Ecran } from './Navigation';
 
 export function App() {
@@ -31,10 +33,24 @@ function Jeu() {
   const demarrer = useJeu((s) => s.demarrer);
   const [accueilTermine, setAccueilTermine] = useState(false);
   const [ecran, setEcran] = useState<Ecran>('journee');
+  // Après le Bulletin de Rentrée, le Parent passe à la Naissance du Bébé suivant.
+  const [naissanceSuivante, setNaissanceSuivante] = useState(false);
+  const enRentree = partie?.rentree != null;
+  useEffect(() => {
+    if (!enRentree) setNaissanceSuivante(false);
+  }, [enRentree]);
 
   const reprendre = useJeu((s) => s.reprendre);
   // Accueil → Naissance → Journée, puis les onglets : le focus suit vers le titre du nouvel écran.
-  const vue = partie ? ecran : ecran === 'reglages' ? ecran : accueilTermine ? 'naissance' : 'accueil';
+  const vue = partie
+    ? enRentree && naissanceSuivante
+      ? 'naissance'
+      : ecran
+    : ecran === 'reglages'
+      ? ecran
+      : accueilTermine
+        ? 'naissance'
+        : 'accueil';
   useFocusAuChangementDEcran(statut === 'chargement' ? undefined : vue);
 
   useEffect(() => {
@@ -65,14 +81,37 @@ function Jeu() {
       <EcranAccueil onTermine={() => setAccueilTermine(true)} ouvrirReglages={() => setEcran('reglages')} />
     );
   }
+  if (enRentree && naissanceSuivante) return <EcranNaissance partie={partie} />;
   const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
   if (ecran === 'boutique') return <EcranBoutique partie={partie} navigation={navigation} />;
+  if (ecran === 'rentree' && enRentree) {
+    return (
+      <>
+        {navigation}
+        <EcranRentree
+          partie={partie}
+          accueillirLeSuivant={() => {
+            setEcran('journee');
+            setNaissanceSuivante(true);
+          }}
+        />
+      </>
+    );
+  }
+  if (ecran === 'famille') {
+    return (
+      <>
+        {navigation}
+        <EcranFamille partie={partie} />
+      </>
+    );
+  }
   return ecran === 'album' ? (
     <>
       {navigation}
       <EcranAlbum partie={partie} />
     </>
   ) : (
-    <EcranJournee partie={partie} navigation={navigation} />
+    <EcranJournee partie={partie} navigation={navigation} allerALaRentree={() => setEcran('rentree')} />
   );
 }

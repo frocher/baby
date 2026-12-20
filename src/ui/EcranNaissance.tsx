@@ -3,6 +3,8 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import {
   APPARENCE_PAR_DEFAUT,
   CHEVEUX,
+  cheveuxDisponibles,
+  type EtatPartie,
   PEAUX,
   proposerPrenom,
   surprendre,
@@ -15,14 +17,16 @@ import { useJeu } from '../etat/store';
 import { ApercuBebe } from './apparence/ApercuBebe';
 import { PALETTES } from './apparence/palettes';
 
-const NUANCIERS = [
-  { famille: 'peau', choix: PEAUX },
-  { famille: 'cheveux', choix: CHEVEUX },
-  { famille: 'yeux', choix: YEUX },
-] as const;
-
-/** Un seul écran : le Bébé recoloré en direct, ses nuanciers, son prénom et son sexe, puis la confirmation. */
-export function EcranNaissance() {
+/**
+ * Un seul écran : le Bébé recoloré en direct, ses nuanciers, son prénom et son sexe, puis la confirmation.
+ * Pour un Bébé suivant (`partie` après la Rentrée), les Coloris de cheveux reçus en Cadeau s'ajoutent au nuancier.
+ */
+export function EcranNaissance({ partie }: { partie?: EtatPartie } = {}) {
+  const NUANCIERS = [
+    { famille: 'peau', choix: PEAUX },
+    { famille: 'cheveux', choix: partie ? cheveuxDisponibles(partie) : CHEVEUX },
+    { famille: 'yeux', choix: YEUX },
+  ] as const;
   const intl = useIntl();
   const faireNaitre = useJeu((s) => s.faireNaitre);
   const [prenom, setPrenom] = useState('');

@@ -3,6 +3,7 @@ export { PROFILS } from './profils';
 export {
   ABANDONNER,
   simulerEnfance,
+  simulerFamille,
   type BilanDeJournee,
   type Decision,
   type Enfance,

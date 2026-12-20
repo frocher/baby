@@ -1,3 +1,4 @@
+import { MENTIONS } from '../engine';
 import { atteinte, type Cible, type Simulation } from './cibles';
 import type { Synthese } from './synthese';
 
@@ -31,7 +32,9 @@ export function rapport(syntheses: readonly Synthese[]): string {
     ['« Doudou perdu » par enfance', (s) => nombre(s.moyennes.doudouPerduParEnfance, 2)],
     ['Enfances où le Doudou préféré est découvert', (s) => pourcent(s.parts.doudouDecouvert)],
     ['Épanouissement par Journée', (s) => nombre(s.moyennes.epanouissementParJournee)],
-    ['Épanouissement à 36 mois', (s) => nombre(s.moyennes.epanouissementFinal, 0)],
+    ['Épanouissement à la Rentrée', (s) => nombre(s.moyennes.epanouissementFinal, 0)],
+    ...MENTIONS.map((mention): [string, (synthese: Synthese) => string] => [`  Mention ${mention}`, (s) => pourcent(s.mentions[mention])]),
+    ['Personnalité devinée', (s) => pourcent(s.parts.devinee)],
   ];
   const tableau = [['', ...syntheses.map((s) => s.profil)], ...lignes.map(([titre, valeur]) => [titre, ...syntheses.map(valeur)])];
   const largeurs = tableau[0]?.map((_, colonne) => Math.max(...tableau.map((ligne) => ligne[colonne]?.length ?? 0))) ?? [];

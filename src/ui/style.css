@@ -1177,3 +1177,69 @@ button.lien {
 .meteo {
   margin: 0;
 }
+
+/* Rentrée, Bulletin et Famille (#34) */
+.rentree,
+.famille {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.devinette {
+  display: grid;
+  gap: 1rem;
+}
+
+.bulletin {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bulletin h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0;
+}
+
+.bulletin .mention {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bulletin ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.paquets ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.paquet-ouvert {
+  padding: 0.75rem 1rem;
+  border: 0.125rem dashed currentColor;
+  border-radius: 0.75rem;
+}
+
+.famille-bebes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.famille details > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.collection-complete {
+  font-weight: 700;
+}

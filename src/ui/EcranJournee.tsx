@@ -35,13 +35,22 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie, navigation }: { partie: EtatPartie; navigation?: ReactNode }) {
+export function EcranJournee({
+  partie,
+  navigation,
+  allerALaRentree,
+}: {
+  partie: EtatPartie;
+  navigation?: ReactNode;
+  /** Après la scène de Rentrée : vers la devinette et le Bulletin. */
+  allerALaRentree?: () => void;
+}) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
       {navigation}
-      <Planche partie={partie} />
-      <Soins partie={partie} />
+      <Planche partie={partie} allerALaRentree={allerALaRentree} />
+      {!partie.rentree && <Soins partie={partie} />}
     </div>
   );
 }
@@ -101,7 +110,7 @@ export function EnTete({ partie }: { partie: EtatPartie }) {
   );
 }
 
-function Planche({ partie }: { partie: EtatPartie }) {
+function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRentree?: () => void }) {
   const { journee, bebe } = partie;
   const intl = useIntl();
   useAnnoncerLesAjouts(journee.journal, (nouvelles) => nouvelles.map((c) => texteDeLaCase(intl, c, bebe)).join(' '));
@@ -125,7 +134,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
             <div className="texte-case">
               <p className="recitatif">
-                <FormattedMessage id={journee.ouverture.recitatif} />
+                <FormattedMessage id={journee.ouverture.recitatif} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
               </p>
               <Illustration
                 scene={journee.ouverture.scene}
@@ -136,10 +145,10 @@ function Planche({ partie }: { partie: EtatPartie }) {
                 expression="content"
               />
               <p className="bulle">
-                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
               </p>
               <p className="voix-off">
-                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
               </p>
             </div>
           </li>
@@ -148,9 +157,16 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
       </ol>
-      {journee.terminee && (
+      {journee.terminee && !partie.rentree && (
         <p className="fin-journee" role="status">
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
+        </p>
+      )}
+      {partie.rentree && (
+        <p className="fin-journee">
+          <button type="button" className="principal" onClick={allerALaRentree}>
+            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </button>
         </p>
       )}
       <InvitationInstallation partie={partie} />

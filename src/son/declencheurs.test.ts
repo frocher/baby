@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acheter, appliquerSoin, estUnPetitBonheur, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
+import { acheter, appliquerSoin, deviner, estUnPetitBonheur, naitre, ouvrir, ouvrirUnPaquet, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
 import { sonsAJouer } from './declencheurs';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
@@ -80,5 +80,24 @@ describe('sons joués quand la partie change', () => {
     })!;
 
     expect(sonsAJouer(avant, soigner(avant, 'balade'))).toEqual(['case-pose', 'petit-bonheur']);
+  });
+
+  describe('à la Rentrée', () => {
+    const derniereJournee = (): EtatPartie => {
+      const ne = nouveauNe();
+      return { ...ne, bebe: { ...ne.bebe, ageSemaines: 154 }, mamie: { ...ne.mamie, premiereJournee: false } };
+    };
+
+    it('la scène de Rentrée se pose avec la berceuse', () => {
+      const avant = derniereJournee();
+      expect(sonsAJouer(avant, soigner(avant, 'coucher'))).toEqual(['case-pose', 'berceuse']);
+    });
+
+    it('le Bulletin fait tinter la prime, chaque paquet ouvert fait son bruit de papier', () => {
+      const rentree = soigner(derniereJournee(), 'coucher');
+      const bulletin = deviner(rentree, rentree.personnalite);
+      expect(sonsAJouer(rentree, bulletin)).toEqual(['sous']);
+      expect(sonsAJouer(bulletin, ouvrirUnPaquet(bulletin))).toEqual(['paquet-cadeau']);
+    });
   });
 });

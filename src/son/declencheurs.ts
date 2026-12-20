@@ -7,7 +7,7 @@ export type SonId = BruitageId | 'berceuse';
 /**
  * Sons qui accompagnent le passage d'une partie à la suivante.
  * Aucune musique pendant la Journée : la berceuse ne vient qu'avec le Coucher.
- * (La Rentrée… branchera ses sons ici.)
+ * À la Rentrée, la prime du Bulletin tinte et chaque paquet cadeau s'ouvre dans un froissement.
  */
 export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | undefined): SonId[] {
   if (!apres || avant === apres) return [];
@@ -18,6 +18,9 @@ export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | un
 
   const sons: SonId[] = [];
   if (apres.sous < avant.sous) sons.push('achat');
+  if (avant.rentree?.etape === 'devinette' && apres.rentree?.etape === 'bulletin') sons.push('sous');
+  const paquets = (etat: EtatPartie) => (etat.rentree?.etape === 'bulletin' ? etat.rentree.paquetsOuverts : 0);
+  if (paquets(apres) > paquets(avant)) sons.push('paquet-cadeau');
   if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
   if (apres.premieresFois.length > avant.premieresFois.length) sons.push('premiere-fois');
   const nouvelles = apres.journee.journal.slice(avant.journee.journal.length);

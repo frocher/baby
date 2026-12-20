@@ -1,6 +1,14 @@
 import {
   appliquerSoin,
-  ageDuBebe,
+  bulletinDeRentree,
+  deviner,
+  DOMAINES,
+  naitreDansLaFamille,
+  PETITS_BONHEURS,
+  type Bulletin,
+  type Case,
+  type Domaine,
+  type Personnalite,
   bienEtre,
   epanouissementTotal,
   estUnImprevu,
@@ -78,15 +86,43 @@ export interface BilanDeJournee {
 
 export interface Enfance {
   journees: BilanDeJournee[];
+  /** L'état après la Rentrée : Bulletin reçu, paquets pas encore ouverts. */
   etatFinal: EtatPartie;
+  bulletin: Bulletin;
+}
+
+/** Les indices de Personnalité que le Parent a lus dans le Journal, par Domaine. */
+type Indices = Record<Domaine, { enthousiastes: number; boudeuses: number }>;
+
+function lireLesIndices(indices: Indices, journal: readonly Case[]): void {
+  for (const vignette of journal) {
+    const domaineDuBonheur = vignette.evenement && PETITS_BONHEURS[vignette.evenement as keyof typeof PETITS_BONHEURS]?.domaine;
+    if (domaineDuBonheur) indices[domaineDuBonheur].enthousiastes += 1;
+    // Bulle d'indice : `case.<soin>.<palier>.<enthousiaste|boudeuse>.<domaine>` (#41).
+    const morceaux = vignette.bulle.split('.');
+    const rang = morceaux.findIndex((m) => m === 'enthousiaste' || m === 'boudeuse');
+    const ton = morceaux[rang];
+    const domaine = morceaux[rang + 1];
+    if (rang >= 0 && DOMAINES.includes(domaine as Domaine)) {
+      indices[domaine as Domaine][ton === 'enthousiaste' ? 'enthousiastes' : 'boudeuses'] += 1;
+    }
+  }
+}
+
+/** Tout Parent devine de la même façon : le Domaine aux indices les plus enthousiastes, et celui qui fait le plus bouder. */
+function devinerDepuis(indices: Indices): Personnalite {
+  const classe = (mesure: (d: Domaine) => number) => [...DOMAINES].sort((a, b) => mesure(b) - mesure(a));
+  const favorise = classe((d) => indices[d].enthousiastes)[0]!;
+  const freine = classe((d) => indices[d].boudeuses).find((d) => d !== favorise)!;
+  return { favorise, freine };
 }
 
 /** Garde-fou contre un profil qui ne finit jamais sa Journée. */
 const GESTES_MAX_PAR_JOURNEE = 200;
 
-/** L'enfance s'arrête à 36 mois ; la Rentrée (#34) s'y branchera. */
+/** L'enfance s'arrête à la Rentrée, au soir de la dernière Journée. */
 function enfanceFinie(etat: EtatPartie): boolean {
-  return ageDuBebe(etat.bebe.ageSemaines).mois >= 36;
+  return etat.rentree !== null;
 }
 
 /** Une date fixe, un jour réel par Journée jouée. */
@@ -95,16 +131,42 @@ function jourReel(numero: number): MomentLocal {
   return { annee: date.getUTCFullYear(), mois: date.getUTCMonth() + 1, jour: date.getUTCDate(), heure: 9, minute: 0 };
 }
 
-export function simulerEnfance(profil: ProfilDeParent, graine: number): Enfance {
+/**
+ * Une enfance, de la Naissance à la Rentrée. `naissance` fait naître le Bébé : le premier de la
+ * Famille par défaut (avec le Trousseau), ou un Bébé suivant (voir `simulerFamille`).
+ */
+export function simulerEnfance(
+  profil: ProfilDeParent,
+  graine: number,
+  naissance: () => EtatPartie = () => naitre({ prenom: 'Lou', sexe: 'fille' }, graine),
+): Enfance {
   const parent = profil.adopter(new Tirage(graine ^ 0x5bd1e995));
-  let etat = ouvrir(naitre({ prenom: 'Lou', sexe: 'fille' }, graine), jourReel(0));
+  let etat = ouvrir(naissance(), jourReel(0));
   const journees: BilanDeJournee[] = [];
+  const indices = Object.fromEntries(DOMAINES.map((d) => [d, { enthousiastes: 0, boudeuses: 0 }])) as Indices;
   while (!enfanceFinie(etat)) {
     const [bilan, apres] = jouerJournee(parent, etat);
     journees.push(bilan);
+    lireLesIndices(indices, apres.journee.journal);
     etat = ouvrir(apres, jourReel(journees.length));
   }
-  return { journees, etatFinal: etat };
+  const etatFinal = deviner(etat, devinerDepuis(indices));
+  return { journees, etatFinal, bulletin: bulletinDeRentree(etatFinal)! };
+}
+
+/** Plusieurs Bébés de suite dans la même Famille : chacun hérite des affaires et des Sous du précédent. */
+export function simulerFamille(profil: ProfilDeParent, graine: number, bebes: number): Enfance[] {
+  const enfances: Enfance[] = [];
+  for (let rang = 0; rang < bebes; rang++) {
+    const aine = enfances.at(-1)?.etatFinal;
+    const graineDuBebe = rang === 0 ? graine : graine * 7919 + rang;
+    enfances.push(
+      simulerEnfance(profil, graineDuBebe, () =>
+        aine ? naitreDansLaFamille(aine, { prenom: `Bébé ${rang + 1}`, sexe: 'fille' }, graineDuBebe) : naitre({ prenom: 'Lou', sexe: 'fille' }, graine),
+      ),
+    );
+  }
+  return enfances;
 }
 
 function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, EtatPartie] {

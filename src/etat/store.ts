@@ -6,7 +6,11 @@ import {
   changerDeColoris,
   ranger,
   sortir,
+  deviner,
   naitre,
+  naitreDansLaFamille,
+  ouvrirUnPaquet,
+  type Personnalite,
   ouvrir,
   refaireLePlein,
   soinPossible,
@@ -35,7 +39,12 @@ interface EtatDuJeu {
   /** Réglages et suivi des sauvegardes, hors de l'instantané de partie. */
   preferences: Preferences;
   demarrer: () => Promise<void>;
+  /** La Naissance : le premier Bébé, ou le suivant de la Famille une fois le Bulletin de Rentrée reçu. */
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
+  /** « Devine sa Personnalité » : révèle la Personnalité et remet le Bulletin de Rentrée. */
+  deviner: (devinette: Personnalite) => Promise<void>;
+  /** Ouvre le paquet cadeau suivant du Bulletin. */
+  ouvrirUnPaquet: () => Promise<void>;
   soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
   /** Achat à la Boutique : livré tout de suite, sans consommer de temps. */
   acheter: (article: Article, options?: OptionsDAchat) => Promise<void>;
@@ -142,7 +151,32 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     },
 
     async faireNaitre(choix) {
-      await remplacer(() => ouvrir(naitre(choix, graineAleatoire(), dateLocale(new Date())), maintenant()));
+      await remplacer(() => {
+        const { partie } = getState();
+        const graine = graineAleatoire();
+        const date = dateLocale(new Date());
+        // Après le Bulletin, le Bébé suivant naît dans la Famille et hérite de ses affaires.
+        const ne = partie?.rentree?.etape === 'bulletin' ? naitreDansLaFamille(partie, choix, graine, date) : naitre(choix, graine, date);
+        return ouvrir(ne, maintenant());
+      });
+    },
+
+    async deviner(devinette) {
+      const avant = getState().partie;
+      await remplacer(() => {
+        const { partie } = getState();
+        return partie?.rentree?.etape === 'devinette' ? deviner(partie, devinette) : undefined;
+      });
+      // Le Bébé a rejoint la Famille : le rappel d'export de Rentrée s'affiche.
+      if (getState().partie !== avant) await getState().signalerRentree();
+    },
+
+    async ouvrirUnPaquet() {
+      await remplacer(() => {
+        const { partie } = getState();
+        const apres = partie && ouvrirUnPaquet(partie);
+        return apres === partie ? undefined : apres;
+      });
     },
 
     async acheter(article, options) {

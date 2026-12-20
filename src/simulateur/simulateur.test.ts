@@ -11,14 +11,26 @@ import {
   type EtatPartie,
   type Jauges,
 } from '../engine';
-import { atteinte, CIBLES, part, PROFILS, rapport, simulerEnfance, simulerProfil, type ProfilDeParent } from './index';
+import { atteinte, CIBLES, part, PROFILS, rapport, simulerEnfance,
+  simulerFamille, simulerProfil, type ProfilDeParent } from './index';
 
 describe('Simulateur', () => {
-  it("joue une enfance de 78 Journées et s'arrête à 36 mois", () => {
+  it("joue une enfance de 78 Journées jusqu'à la Rentrée, devine la Personnalité et reçoit le Bulletin", () => {
     const enfance = simulerEnfance(PROFILS.applique, 1);
 
     expect(enfance.journees).toHaveLength(78);
-    expect(ageDuBebe(enfance.etatFinal.bebe.ageSemaines).mois).toBe(36);
+    expect(ageDuBebe(enfance.etatFinal.bebe.ageSemaines + 2).mois).toBe(36);
+    expect(enfance.etatFinal.rentree?.etape).toBe('bulletin');
+    expect(enfance.bulletin.mention).toBeDefined();
+    expect(enfance.bulletin.cadeaux.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('le Bébé suivant hérite des affaires et joue à son tour jusqu\'à sa Rentrée', () => {
+    const [aine, cadet] = simulerFamille(PROFILS.applique, 1, 2);
+
+    expect(cadet!.journees).toHaveLength(78);
+    expect(cadet!.etatFinal.famille.bebes).toHaveLength(2);
+    expect(cadet!.etatFinal.famille.bebes[0]?.bulletin).toEqual(aine!.bulletin);
   });
 });
 

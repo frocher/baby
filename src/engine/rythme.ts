@@ -3,6 +3,7 @@ import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
 import { passerLaNuit } from './imprevus';
 import { avecLaMeteo } from './meteo';
+import { CASE_DE_LA_VEILLE, derniereJournee, faireLaRentree, veilleDeLaRentree } from './rentree';
 import { sceneSpeciale } from './scenes';
 import { varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 import {
@@ -42,9 +43,13 @@ export function jourDeJeu(moment: MomentLocal): string {
  */
 export function ouvrir(etat: EtatPartie, maintenant: MomentLocal): EtatPartie {
   const jour = jourDeJeu(maintenant);
+  // Après la Rentrée, le Bébé a rejoint la Famille : plus aucune Journée ne s'ouvre pour lui.
+  if (etat.rentree) return etat;
   if (!etat.journee.jour) return avecLaMeteo({ ...etat, sous: etat.sous + ALLOCATION, journee: { ...etat.journee, jour } });
   // Dates ISO : l'ordre alphabétique est l'ordre chronologique.
   if (jour <= etat.journee.jour) return etat;
+  // La dernière Journée laissée en plan : la Rentrée a lieu quand même, au lendemain réel.
+  if (derniereJournee(etat.bebe.ageSemaines)) return faireLaRentree(etat)[0];
   return journeeSuivante(etat, jour);
 }
 
@@ -69,6 +74,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
       coucher: null,
       meteo: null,
       ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines, varianteSansTirage(etat.hasard, VARIANTES_D_UN_EVENEMENT, SEL_DES_ANNIVERSAIRES)),
+      ...(veilleDeLaRentree(ageSemaines) && { ouverture: CASE_DE_LA_VEILLE }),
     },
   })));
 }

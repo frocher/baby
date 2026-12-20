@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -41,25 +41,40 @@ export function EcranAlbum({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id={replique} values={valeurs} />
         </p>
       )}
-      <CaseDeNaissance partie={partie} />
-      <PremieresFois partie={partie} />
-      <CourbeDeCroissance bebe={bebe} />
-      {partie.doudouPrefere && (
-        <section className="album-doudou" aria-labelledby="album-doudou">
-          <h2 id="album-doudou">
-            <FormattedMessage id="album.doudou" />
-          </h2>
-          <p>
-            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: partie.doudouPrefere }} />
-          </p>
-        </section>
-      )}
+      <ContenuDeLAlbum souvenirs={partie} />
     </main>
   );
 }
 
-/** La Case de naissance : en tête de l'Album, jamais dans la Planche. */
-function CaseDeNaissance({ partie }: { partie: EtatPartie }) {
+/** Ce que l'Album garde d'un Bébé : celui d'aujourd'hui, ou un ancien Bébé de la Famille. */
+export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois' | 'doudouPrefere'>;
+
+/** Le contenu de l'Album : Case de naissance, Premières fois, courbe de croissance, Doudou préféré. */
+export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
+  const { bebe } = souvenirs;
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const titreDoudou = useId();
+  return (
+    <>
+      <CaseDeNaissance partie={souvenirs} />
+      <PremieresFois partie={souvenirs} />
+      <CourbeDeCroissance bebe={bebe} />
+      {souvenirs.doudouPrefere && (
+        <section className="album-doudou" aria-labelledby={titreDoudou}>
+          <h2 id={titreDoudou}>
+            <FormattedMessage id="album.doudou" />
+          </h2>
+          <p>
+            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: souvenirs.doudouPrefere }} />
+          </p>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** La Case de naissance : en tête de l'Album, jamais dans la Planche ; elle se revoit dans le Bulletin de Rentrée. */
+export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance'> }) {
   const { bebe, naissance } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   return (
@@ -93,15 +108,16 @@ function CaseDeNaissance({ partie }: { partie: EtatPartie }) {
 }
 
 /** Les Premières fois vécues avec leur grande Case, puis celles qui viendront, « bientôt ! ». */
-function PremieresFois({ partie }: { partie: EtatPartie }) {
+function PremieresFois({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois'> }) {
   const intl = useIntl();
   const { bebe, premieresFois } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   const vecues = new Set(premieresFois.map((p) => p.id));
   const aVenir = PREMIERES_FOIS.filter((id) => !vecues.has(id));
+  const titre = useId();
   return (
-    <section aria-labelledby="album-premieres-fois">
-      <h2 id="album-premieres-fois">
+    <section aria-labelledby={titre}>
+      <h2 id={titre}>
         <FormattedMessage id="album.premieresFois" />
       </h2>
       <ol className="album-premieres-fois">
@@ -173,14 +189,15 @@ const TAILLE_MAX = 100;
 function CourbeDeCroissance({ bebe }: { bebe: Bebe }) {
   const intl = useIntl();
   const points = courbeDeCroissance(bebe.ageSemaines);
+  const titre = useId();
   const resume = intl.formatMessage(
     { id: 'album.croissance.resume' },
     { taille: Math.round(tailleDuBebe(0)), tailleActuelle: Math.round(tailleDuBebe(bebe.ageSemaines)) },
   );
   const trace = points.map((p) => `${p.ageSemaines},${TAILLE_MAX - p.taille}`).join(' ');
   return (
-    <section aria-labelledby="album-croissance">
-      <h2 id="album-croissance">
+    <section aria-labelledby={titre}>
+      <h2 id={titre}>
         <FormattedMessage id="album.croissance" />
       </h2>
       <svg

@@ -21,7 +21,6 @@ import {
   DOUDOUS,
   soinSansOption,
   tirerLeDoudouPrefere,
-  type DoudouId,
   epanouissementTotal,
   soinPossible,
   type OptionsDeSoin,
@@ -205,7 +204,7 @@ describe('Jouer et Histoire avec un objet', () => {
 describe('Doudous', () => {
   const avecDoudous = (...doudous: string[]): EtatPartie => {
     const etat = riche();
-    return { ...etat, objets: [...etat.objets.filter((o) => !DOUDOUS.includes(o as DoudouId)), ...doudous] };
+    return { ...etat, objets: [...etat.objets.filter((o) => !(DOUDOUS as readonly string[]).includes(o)), ...doudous] };
   };
   const amusementApres = (etat: EtatPartie, soin: SoinId, options?: OptionsDeSoin) =>
     appliquerSoin(etat, soin, options).etat.jauges.amusement;
@@ -220,7 +219,7 @@ describe('Doudous', () => {
 
   it('le Trousseau offre un doudou, qui est le Doudou préféré du Bébé, encore caché au Parent', () => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
-    const doudous = etat.objets.filter((o) => DOUDOUS.includes(o as DoudouId));
+    const doudous = etat.objets.filter((o) => (DOUDOUS as readonly string[]).includes(o));
 
     expect(doudous).toHaveLength(1);
     expect(etat.doudouSecret).toBe(doudous[0]);

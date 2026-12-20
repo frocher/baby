@@ -1,7 +1,6 @@
 /**
  * Toutes les scènes que le moteur peut choisir (spec §13, ≈ 150) : chacune a sa courte
  * description `scene.<clé>` pour les lecteurs d'écran, même avant que l'image soit produite.
- * La Rentrée (#34) ajoutera `sceneSpeciale({ type: 'rentree' })` à `SPECIALES` avec sa description.
  */
 import { PREMIERES_FOIS, moisMinimum } from './premieresFois';
 import { IDS_DES_IMPREVUS, IMPREVUS } from './imprevus';
@@ -36,6 +35,8 @@ export function clesDesScenes(): string[] {
   const SPECIALES = [
     sceneSpeciale({ type: 'naissance' }),
     sceneSpeciale({ type: 'trousseau' }),
+    sceneSpeciale({ type: 'rentree' }),
+    sceneSpeciale({ type: 'accueil' }),
     ...PREMIERES_FOIS.map((id) => sceneSpeciale({ type: 'premiereFois', id })),
     ...STADES.map((id) => sceneSpeciale({ type: 'colisDeMamie', id })),
     ...ANNIVERSAIRES.map((mois) => sceneSpeciale({ type: 'anniversaire', ans: mois / 12 })),
