@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   APPARENCE_PAR_DEFAUT,
   CHEVEUX,
+  DOMAINES,
   IDS_DES_IMPREVUS,
   METEOS,
   PEAUX,
@@ -140,6 +141,10 @@ export const schemaPartie = z.object({
   objets: z.array(z.string()).default([]),
   ranges: z.array(z.string()).default([]),
   coloris: z.record(z.string(), z.string()).default({}),
+  // Une partie d'avant #32 reçoit une Personnalité fixe (pas de migration avant publication).
+  personnalite: z
+    .object({ favorise: z.enum(DOMAINES), freine: z.enum(DOMAINES) })
+    .default({ favorise: 'curiosite', freine: 'hygiene' }),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

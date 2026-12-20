@@ -303,3 +303,8 @@ export const CHANCE_D_UN_REVEIL_NOCTURNE = 0.3;
 
 /** Réveil nocturne (#31) : énergie perdue au réveil. */
 export const MALUS_DU_REVEIL_NOCTURNE = 20;
+
+// Personnalité et Petits bonheurs (#32), à recaler avec le simulateur (#40).
+
+/** Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la Personnalité. */
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.3, freine: 0.75 } as const;

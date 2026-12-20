@@ -37,6 +37,7 @@ import {
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
+import { gainsSelonLaPersonnalite } from './personnalite';
 import { sceneDuSoin } from './scenes';
 
 export type SoinId =
@@ -380,7 +381,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
       : calibrage.gains;
   const gainsAvecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
-  const gains = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
+  const gainsSelonLeSoin = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
+  const gains = gainsSelonLaPersonnalite(gainsSelonLeSoin, etat.personnalite);
   const epanouissement = faireEpanouir(faireEpanouir(etat.epanouissement, gains, facteur), reponse.bonus, 1);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };

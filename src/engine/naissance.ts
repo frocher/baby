@@ -4,6 +4,7 @@ import { semer, tirerEntier } from './hasard';
 import { besoinParJournee } from './boutique';
 import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, TENUES, tirerLeDoudouPrefere, type TenueId } from './objets';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
+import { tirerLaPersonnalite } from './personnalite';
 import { sceneSpeciale } from './scenes';
 
 export interface OptionsDeNaissance {
@@ -41,7 +42,8 @@ export function naitre(
   // Le berceau, la table à langer et la baignoire en qualité simple, un doudou et une tenue par saison pour le Stade 0-6.
   const tenues: TenueId[] = trousseau ? TENUES.filter((t) => t.endsWith('-0-6')) : [];
   const objets: string[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU, ...tenues] : [];
-  const [doudouSecret, hasard] = tirerLeDoudouPrefere(objets, apresCri);
+  const [doudouSecret, apresDoudou] = tirerLeDoudouPrefere(objets, apresCri);
+  const [personnalite, hasard] = tirerLaPersonnalite(apresDoudou);
   // Quelques jours de couches et de lait, de quoi tenir jusqu'à la première visite à la Boutique.
   const deQuoiTenir = (consommable: 'couches' | 'lait') =>
     trousseau ? besoinParJournee(0, consommable) * JOURNEES_DU_TROUSSEAU : 0;
@@ -57,6 +59,7 @@ export function naitre(
       cri: `naissance.cri.${cri + 1}`,
     },
     mamie: { premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
+    personnalite,
     deblocages: [],
     lassitude: {},
     premieresFois: [],

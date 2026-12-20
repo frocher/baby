@@ -74,3 +74,5 @@ export { METEOS } from './meteo';
 export type { Meteo } from './meteo';
 export { estUnImprevu, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';
 export type { DefinitionImprevu, ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
+export { tirerLaPersonnalite } from './personnalite';
+export type { Personnalite } from './personnalite';

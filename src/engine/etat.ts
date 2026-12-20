@@ -2,6 +2,7 @@ import type { Apparence } from './apparence';
 import type { Hasard } from './hasard';
 import type { ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
+import type { Personnalite } from './personnalite';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
 
@@ -140,6 +141,8 @@ export interface EtatPartie {
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;
+  /** La Personnalité tirée à la Naissance (#32) : cachée au Parent jusqu'à la Rentrée. */
+  personnalite: Personnalite;
 }
 
 /** Les lieux où Mamie glisse une réplique, une seule fois, à la première visite. */
