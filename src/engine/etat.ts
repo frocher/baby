@@ -1,5 +1,6 @@
 import type { Apparence } from './apparence';
 import type { Hasard } from './hasard';
+import type { ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
@@ -50,6 +51,8 @@ export interface Journee {
   meteo: Meteo | null;
   /** Case spéciale offerte en tête de la Planche (la Case de Mamie à la première Journée, les anniversaires). */
   ouverture?: CaseSpeciale;
+  /** L'Imprévu qui attend sa réponse (#31) ; absent sinon. Il s'efface au Coucher. */
+  imprevu?: ImprevuEnAttente;
 }
 
 /** Une Case hors Soin ; ses textes sont des clés de catalogue. */
@@ -71,8 +74,8 @@ export type Coucher = 'soigne' | 'bacle' | 'force';
 export type Expression = 'content' | 'pleurs' | 'colere';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
-/** Ce qui arrive sans être un Soin et se raconte dans une Case (#31 y ajoutera Imprévus et Petits bonheurs). */
-export type Evenement = 'colisDeMamie';
+/** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus (#32 y ajoutera les Petits bonheurs). */
+export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit;
 
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
@@ -122,6 +125,10 @@ export interface EtatPartie {
    * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
    */
   doudouSecret: string | null;
+  /** Doudou perdu : les doudous déjà proposés en vain, que le Câlin ne propose plus pendant cet Imprévu. */
+  doudousEcartes: string[];
+  /** Nuits sans réveil nocturne depuis le dernier (ou depuis la Naissance). */
+  nuitsCalmes: number;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
   /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */

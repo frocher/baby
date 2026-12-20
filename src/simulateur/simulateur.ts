@@ -3,6 +3,7 @@ import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  estUnImprevu,
   naitre,
   ouvrir,
   stadeDuBebe,
@@ -62,6 +63,14 @@ export interface BilanDeJournee {
   abandonnee: boolean;
   /** Mamie a dû déposer un colis : un consommable essentiel manquait, faute de Sous. */
   colisDeMamie: boolean;
+  /** Imprévus arrivés pendant la Journée (réveil nocturne à part). */
+  imprevus: number;
+  /** Imprévus résolus par le Soin qui les a suivis. */
+  reponsesImmediates: number;
+  /** « Doudou perdu » parmi les Imprévus de la Journée. */
+  doudouPerdu: number;
+  /** La Journée s'est ouverte sur une nuit agitée. */
+  reveilNocturne: boolean;
 }
 
 export interface Enfance {
@@ -104,6 +113,7 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
   let bienEtrePondere = 0;
   let jaugeAZero = Object.values(etat.jauges).some((valeur) => valeur <= 0);
   let abandonnee = false;
+  let reponsesImmediates = 0;
   const soinsDonnes = new Set<SoinId>();
   const objets = new Set<string>();
   while (!etat.journee.terminee) {
@@ -114,7 +124,9 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
       break;
     }
     const avant = etat.journee.minute;
+    const immediat = etat.journee.imprevu?.immediat === true;
     etat = appliquerSoin(etat, decision.soin, decision.options).etat;
+    if (immediat && !etat.journee.imprevu && decision.soin !== 'coucher') reponsesImmediates += 1;
     soins += 1;
     if (decision.soin === 'sieste') siestes += 1;
     soinsDonnes.add(decision.soin);
@@ -138,6 +150,10 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
       objetsDisponibles: affaires.jouets.length + affaires.livres.length,
       abandonnee,
       colisDeMamie: ouverture.journee.journal.some((vignette) => vignette.evenement === 'colisDeMamie'),
+      imprevus: etat.journee.journal.filter(estUnImprevu).length,
+      reponsesImmediates,
+      doudouPerdu: etat.journee.journal.filter((vignette) => vignette.evenement === 'doudouPerdu').length,
+      reveilNocturne: ouverture.journee.journal.some((vignette) => vignette.evenement === 'reveilNocturne'),
     },
     etat,
   ];

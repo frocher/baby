@@ -10,12 +10,14 @@ import {
   type DoudouId,
   type JouetOuLivreId,
 } from './objets';
-import type { Case, Consommable, Coucher, Epanouissement, EtatPartie, Evenement, Expression, Jauges } from './etat';
+import type { Case, Consommable, Coucher, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
+import { IDS_DES_IMPREVUS, repondreALImprevu, tirerUnImprevu, type EffetSurLImprevu } from './imprevus';
 import {
+  ACCELERATION_D_UN_IMPREVU,
   BAISSE_PAR_MINUTE,
   BONUS_DE_TENUE_ADAPTEE,
   BONUS_DES_CHAUSSURES,
@@ -138,7 +140,7 @@ type PartieDeCase = 'bulle' | 'voixOff';
 /** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
 type SujetDeCase = SoinId | 'coucherForce' | Evenement;
 
-const EVENEMENTS: readonly Evenement[] = ['colisDeMamie'];
+const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne'];
 
 function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
   return `case.${sujet}.${partie}.${variante + 1}`;
@@ -152,7 +154,11 @@ export function clesDeTexteDesCases(): string[] {
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
     ),
   );
-  return [...desSoins, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
+  const duDoudouPerdu = Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => [
+    `case.doudouPerdu.boude.${i + 1}`,
+    `case.doudouRetrouve.voixOff.${i + 1}`,
+  ]).flat();
+  return [...desSoins, ...duDoudouPerdu, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
 }
 
 export interface ResultatSoin {
@@ -179,7 +185,11 @@ export interface ChoixDuSoin {
 }
 
 function doudousDuSoin(etat: EtatPartie, soin: SoinId): DoudouId[] {
-  return SOINS[soin].doudou ? objetsSortis(etat).filter(estDoudou) : [];
+  if (!SOINS[soin].doudou) return [];
+  const doudous = objetsSortis(etat).filter(estDoudou);
+  // Doudou perdu : le Câlin ne propose plus les doudous déjà essayés en vain.
+  const cherche = soin === 'calin' && etat.journee.imprevu?.id === 'doudouPerdu';
+  return cherche ? doudous.filter((doudou) => !etat.doudousEcartes.includes(doudou)) : doudous;
 }
 
 /** Le doudou pris si le Parent ne choisit pas : le premier possédé. */
@@ -351,10 +361,17 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const objetDuSoin = SOINS[soin].lassant ? options.objet : doudou;
   const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
   const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
-  const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue);
+  const reponse = repondreALImprevu(etat, soin, SOINS[soin].doudou ? doudou : undefined);
+  // Le Coucher efface l'Imprévu dès qu'il commence.
+  const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue, termineLaJournee ? undefined : reponse.acceleree);
   const expression = expressionDuBebe(jauges);
   const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
-  const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }), ...(objetDuSoin && { objet: objetDuSoin }), scene: sceneDuSoin(etat, soin, jauges) };
+  const caseDuSoin: Case = {
+    ...avecLeDoudouPerdu(tiree, reponse),
+    ...(aliment && { aliment }),
+    ...(objetDuSoin && { objet: objetDuSoin }),
+    scene: sceneDuSoin(etat, soin, jauges),
+  };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
@@ -364,12 +381,14 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       : calibrage.gains;
   const gainsAvecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
   const gains = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
-  const epanouissement = faireEpanouir(etat.epanouissement, gains, facteur);
+  const epanouissement = faireEpanouir(faireEpanouir(etat.epanouissement, gains, facteur), reponse.bonus, 1);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
   const minute = etat.journee.minute + duree;
   let apres: EtatPartie = {
     ...etat,
+    ...(reponse.doudouRetrouve && { doudouPrefere: reponse.doudouRetrouve }),
+    ...(reponse.doudouEcarte && { doudousEcartes: [...etat.doudousEcartes, reponse.doudouEcarte] }),
     hasard,
     mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
     jauges,
@@ -377,16 +396,23 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     lassitude,
     stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },
     journee: {
-      ...etat.journee,
+      ...sansImprevu(etat.journee),
       minute,
       terminee: termineLaJournee,
       coucher: termineLaJournee ? qualiteDuCoucher(etat.journee.journal) : null,
       journal: [...etat.journee.journal, caseDuSoin],
+      // Un Imprévu encore en attente s'efface au Coucher.
+      ...(reponse.imprevu && !termineLaJournee && { imprevu: reponse.imprevu }),
     },
   };
   const [avecPremiereFois, caseDePremiereFois] = franchirUnePremiereFois(apres);
   apres = avecPremiereFois;
   const cases = caseDePremiereFois ? [caseDuSoin, caseDePremiereFois] : [caseDuSoin];
+  if (minute < FIN_JOURNEE) {
+    const [avecImprevu, caseDImprevu] = tirerUnImprevu(apres, { soin, objet: options.objet });
+    apres = avecImprevu;
+    if (caseDImprevu) cases.push(caseDImprevu);
+  }
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
     const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
@@ -395,10 +421,20 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     apres = {
       ...apres,
       hasard: hasardApres,
-      journee: { ...apres.journee, terminee: true, coucher: 'force', journal: [...apres.journee.journal, caseDuCoucher] },
+      journee: { ...sansImprevu(apres.journee), terminee: true, coucher: 'force', journal: [...apres.journee.journal, caseDuCoucher] },
     };
   }
   return { etat: apres, cases };
+}
+
+/**
+ * Doudou perdu : avec le bon doudou, la voix off raconte les retrouvailles ; avec un autre,
+ * le Bébé boude dans sa bulle. La variante tirée pour le Câlin est gardée.
+ */
+function avecLeDoudouPerdu(vignette: Case, reponse: EffetSurLImprevu): Case {
+  if (reponse.doudouRetrouve) return { ...vignette, voixOff: vignette.voixOff.replace(/^case\.calin\./, 'case.doudouRetrouve.') };
+  if (reponse.doudouEcarte) return { ...vignette, bulle: vignette.bulle.replace(/^case\.calin\.bulle\./, 'case.doudouPerdu.boude.') };
+  return vignette;
 }
 
 /** Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme. */
@@ -423,6 +459,11 @@ export function tirerCase(
   ];
 }
 
+function sansImprevu(journee: Journee): Journee {
+  const { imprevu: _efface, ...reste } = journee;
+  return reste;
+}
+
 function qualiteDuCoucher(journal: readonly Case[]): Coucher {
   const soinsDuSoir = journal.some(
     (c) => c.soin !== undefined && c.minute >= DEBUT_SOINS_DU_SOIR && !SOINS[c.soin].termineLaJournee,
@@ -430,8 +471,16 @@ function qualiteDuCoucher(journal: readonly Case[]): Coucher {
   return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
-function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number, fatigue: number): Jauges {
-  const baisse = (nom: keyof Jauges) => BAISSE_PAR_MINUTE[nom] * (nom === 'energie' ? fatigue : 1);
+function faireEvoluer(
+  jauges: Jauges,
+  duree: number,
+  effet: Partial<Jauges>,
+  echelle: number,
+  fatigue: number,
+  acceleree: keyof Jauges | undefined,
+): Jauges {
+  const baisse = (nom: keyof Jauges) =>
+    BAISSE_PAR_MINUTE[nom] * (nom === 'energie' ? fatigue : 1) * (nom === acceleree ? ACCELERATION_D_UN_IMPREVU : 1);
   const suivante = (nom: keyof Jauges) => borner(jauges[nom] - baisse(nom) * duree + (effet[nom] ?? 0) * echelle);
   return {
     energie: suivante('energie'),

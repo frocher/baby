@@ -21,6 +21,8 @@ import {
   choixDuSoin,
   dureeDuSoin,
   epanouissementTotal,
+  imprevuEnAttente,
+  soinsQuiRepondent,
   SOINS_DISPONIBLES,
   soinPossible,
   type EtatPartie,
@@ -72,6 +74,18 @@ class MemoireDuJour {
   }
 }
 
+/**
+ * Le geste qui répond à l'Imprévu en attente, s'il est faisable. Doudou perdu : le Parent ne sait pas
+ * quel doudou le Bébé préfère, il essaie le premier que le Câlin propose encore.
+ */
+function reponseALImprevu(etat: EtatPartie): Geste | undefined {
+  const gestes = soinsQuiRepondent(etat).map((soin): Geste => {
+    const doudou = imprevuEnAttente(etat) === 'doudouPerdu' ? choixDuSoin(etat, soin).doudous[0] : undefined;
+    return doudou ? { soin, options: { doudou } } : { soin };
+  });
+  return gestes.find((geste) => faisable(etat, geste));
+}
+
 /** Nourrir avec l'aliment le moins donné aujourd'hui, pour suivre les portions. */
 function nourrir(etat: EtatPartie): Geste {
   const aliments = choixDuSoin(etat, 'nourrir').aliments;
@@ -96,12 +110,17 @@ const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 /** Sous gardés de côté pour les consommables avant d'acheter de l'équipement. */
 const RESERVE_POUR_LE_PLEIN = 100;
 
+/** Sous qu'un Parent prévoyant ne dépense pas en refaisant le plein : de quoi faire face à un imprévu (les culottes de « Propre le jour »…). */
+const RESERVE_POUR_LES_IMPREVUS = 120;
+
 /**
- * Courses d'un Parent prévoyant : refaire le plein chaque matin, puis améliorer l'équipement
- * (l'amélioration la moins chère d'abord) s'il reste de quoi refaire le plein le lendemain.
+ * Courses d'un Parent prévoyant : refaire le plein chaque matin en gardant une réserve, puis
+ * améliorer l'équipement (l'amélioration la moins chère d'abord) s'il reste de quoi refaire le plein le lendemain.
  */
 function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
-  let courant = refaireLePlein(etat);
+  const reserve = Math.min(etat.sous, RESERVE_POUR_LES_IMPREVUS);
+  const plein = refaireLePlein({ ...etat, sous: etat.sous - reserve });
+  let courant = { ...plein, sous: plein.sous + reserve };
   for (;;) {
     const ameliorations = (Object.keys(EQUIPEMENTS) as EquipementId[])
       .filter((article) => {
@@ -166,7 +185,9 @@ export const applique: ProfilDeParent = {
       decider(etat, affaires) {
         memoire.suivre(etat);
         const { jauges } = etat;
-        const besoins: Geste[] = [];
+        // Un Imprévu passe avant tout : l'Appliqué y répond tout de suite.
+        const imprevu = reponseALImprevu(etat);
+        const besoins: Geste[] = imprevu ? [imprevu] : [];
         if (jauges.satiete < SEUIL_DE_L_APPLIQUE) besoins.push(nourrir(etat));
         if (jauges.proprete < SEUIL_DE_L_APPLIQUE) besoins.push({ soin: soinPossible(etat, 'pot') ? 'pot' : 'changer' });
         if (jauges.energie < 40) besoins.push({ soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
@@ -226,6 +247,9 @@ function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jou
   return gestes.length === 0 ? undefined : tirage.parmi(gestes);
 }
 
+/** Le Distrait remarque un Imprévu une fois sur deux (sauf si le Bébé réclame). */
+const CHANCE_QUE_LE_DISTRAIT_REMARQUE = 0.5;
+
 /** « Un peu au hasard » : le Distrait ne répond au besoin que quand le Bébé réclame, sous ce niveau. */
 const URGENCE_DU_DISTRAIT = 20;
 
@@ -252,6 +276,9 @@ export const distrait: ProfilDeParent = {
         if (reste <= 0) return ABANDONNER;
         if (reste === 1 && !abandon) return memoire.noter(COUCHER);
         const urgence = Math.min(...Object.values(etat.jauges)) < URGENCE_DU_DISTRAIT;
+        // Un Imprévu, il le remarque une fois sur deux, ou quand le Bébé réclame.
+        const imprevu = reponseALImprevu(etat);
+        if (imprevu && (urgence || tirage.chance(CHANCE_QUE_LE_DISTRAIT_REMARQUE))) return memoire.noter(imprevu);
         const geste = urgence
           ? gestesParBesoin(etat, jouet).find((candidat) => faisable(etat, candidat))
           : gesteAuHasard(etat, tirage, affaires, jouet);
@@ -263,7 +290,8 @@ export const distrait: ProfilDeParent = {
 
 /**
  * Négligent : 4 à 6 Soins, toujours les mêmes, dans le même ordre, avec le même jouet.
- * Il oublie toujours le même besoin (satiété, propreté ou amusement : l'énergie remonte chaque nuit).
+ * Il oublie toujours le même besoin (satiété, propreté ou amusement : l'énergie remonte chaque nuit)
+ * et ne répond jamais aux Imprévus : seule sa routine les résout, par hasard.
  */
 export const negligent: ProfilDeParent = {
   nom: 'Négligent',
@@ -327,6 +355,9 @@ export const optimiseur: ProfilDeParent = {
       faireLesCourses: coursesPrevoyantes,
       decider(etat, affaires) {
         memoire.suivre(etat);
+        // Il connaît le bonus d'une réponse immédiate : un Imprévu passe avant tout.
+        const imprevu = reponseALImprevu(etat);
+        if (imprevu) return memoire.noter(imprevu);
         const avant = epanouissementTotal(etat.epanouissement);
         let meilleur: { geste: Geste; score: number } | undefined;
         const gestes = gestesEnvisageables(etat, memoire.moinsUtilise(affaires.jouets), memoire.moinsUtilise(affaires.livres));

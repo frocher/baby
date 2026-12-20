@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { auditer } from './accessibilite';
-import { faireNaitre } from './naissance';
+import { faireNaitre, fixerLaGraine } from './naissance';
 
 /** Une Journée de soins ordinaires, puis le Coucher. */
 async function journeeOrdinaire(page: Page) {
@@ -10,6 +10,8 @@ async function journeeOrdinaire(page: Page) {
 }
 
 test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avance', async ({ page }) => {
+  // Une graine sans Imprévu au Câlin du quatrième jour ni doudou perdu (#31).
+  await fixerLaGraine(page);
   await page.clock.setFixedTime(new Date('2026-12-20T09:00:00'));
   await page.goto('./');
   await faireNaitre(page, 'Lou', 'fille');

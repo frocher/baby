@@ -3,7 +3,7 @@
  * le manifeste de l'interface la relie à ses fichiers. La clé est figée dans la Case
  * à sa création : l'Album la montrera telle qu'elle était ce jour-là.
  */
-import { stadeDuBebe } from './age';
+import { stadeDuBebe, type Stade } from './age';
 import { bienEtre } from './epanouissement';
 import type { EtatPartie, Jauges } from './etat';
 import { JOURNEES_PAR_SAISON, SEMAINES_PAR_JOURNEE, SEUIL_GROGNON } from './regles';
@@ -43,6 +43,11 @@ export function sceneDuSoin(etat: EtatPartie, soin: SoinId, jauges: Jauges, grog
   if (soin === 'balade') return `balade.${saisonDuBebe(etat)}.${stade}`;
   const variante = SOINS_GROGNONS.includes(soin) && (grognon || bienEtre(jauges) < SEUIL_GROGNON);
   return variante ? `${soin}.${stade}.grognon` : `${soin}.${stade}`;
+}
+
+/** La scène d'une Case d'Événement, en portrait 3:4 (Case haute). */
+export function sceneDEvenement(evenement: string, stade: Stade): string {
+  return `evenement.${evenement}.${stade}`;
 }
 
 /** Les Cases hors Soin illustrées en 16:9. */

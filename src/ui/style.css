@@ -754,6 +754,21 @@ button.lien {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
+/* Imprévu en attente (#31) : l'annonce au-dessus de la grille, le Soin qui y répond cerclé de pointillés. */
+.imprevu-en-attente:empty {
+  display: none;
+}
+
+.imprevu-en-attente {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.grille-soins button.soin-imprevu {
+  border: 3px dashed var(--accent);
+}
+
 /* Navigation entre écrans : des boutons, mêmes styles que les onglets */
 .navigation button {
   min-height: 3.5rem;

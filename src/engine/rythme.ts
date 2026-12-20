@@ -1,6 +1,7 @@
 import { colisDeMamie } from './boutique';
 import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
+import { passerLaNuit } from './imprevus';
 import { avecLaMeteo } from './meteo';
 import { sceneSpeciale } from './scenes';
 import {
@@ -52,7 +53,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
   const ageSemaines = etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE;
-  return colisDeMamie(avecLaMeteo({
+  return colisDeMamie(passerLaNuit(avecLaMeteo({
     ...etat,
     sous: etat.sous + ALLOCATION,
     jauges: { ...etat.jauges, energie },
@@ -68,7 +69,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
       meteo: null,
       ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
     },
-  }));
+  })));
 }
 
 /** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */

@@ -87,7 +87,7 @@ export const CIBLES: readonly Cible[] = [
     max: 0.65,
     unite: '%',
     attendue: '#40',
-    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Même un Coucher raté à 70 de malus (réveil à 20 % d'énergie) laisse le Distrait à 65,3 %. Il manque la baisse accélérée pendant un Imprévu sans réponse (#31) et le réveil nocturne",
+    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Les Imprévus (#31) n'y changent presque rien (−1 point) : le Distrait n'en vit que 0,7 par Journée, en résout la moitié, et la baisse accélérée (×4, même ×8 testé) ne joue que pendant ses quelques Soins suivants. Il faudrait que les heures sans Soin comptent aussi (Journée abandonnée ou couchée tôt)",
   },
   {
     famille: 'Bien-être',
@@ -97,7 +97,7 @@ export const CIBLES: readonly Cible[] = [
     max: 0.45,
     unite: '%',
     attendue: '#40',
-    raison: 'même cause que pour le Distrait : sa Journée tient en 2 heures, ses Jauges ont peu le temps de baisser (Imprévus #31)',
+    raison: "même cause que pour le Distrait : sa Journée tient en 2 heures, ses Jauges ont peu le temps de baisser ; il vit 0,5 Imprévu par Journée (Imprévus #31 livrés, effet −1 point)",
   },
 
   // Jauge à 0 %
@@ -125,7 +125,9 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.colisDeMamie, max: 0, unite: '%' },
   { famille: 'Économie', nom: 'Colis de Mamie : au plus 5 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.colisDeMamie, max: 0.05, unite: '%' },
   { famille: 'Économie', nom: "l'Appliqué achète un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon, environ la moitié en super", attendue: '#34', raison: 'la Rentrée (#34) et les jouets, livres et doudous (#30)' },
-  { famille: 'Événements', nom: '1 à 2 Imprévus par Journée, réveil nocturne, doudou perdu', attendue: '#31' },
+  { famille: 'Événements', nom: "l'Appliqué vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('applique').moyennes.imprevus, min: 1, max: 2 },
+  { famille: 'Événements', nom: 'réveil nocturne au plus une Journée sur 5', mesurer: (s) => s.de('applique').parts.reveilNocturne, max: 0.2, unite: '%' },
+  { famille: 'Événements', nom: "2 à 4 « doudou perdu » par enfance chez l'Appliqué", mesurer: (s) => s.de('applique').moyennes.doudouPerduParEnfance, min: 2, max: 4 },
 ];
 
 /** La cible passe-t-elle avec cette valeur ? */

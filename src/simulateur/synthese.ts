@@ -21,9 +21,13 @@ export interface Synthese {
     epanouissementParJournee: number;
     /** À 36 mois. */
     epanouissementFinal: number;
+    /** Imprévus par Journée (toutes les Journées). */
+    imprevus: number;
+    /** « Doudou perdu » par enfance. */
+    doudouPerduParEnfance: number;
   };
-  /** Part des Journées (0 à 1). */
-  parts: { jaugeAZero: number; abandonnees: number; colisDeMamie: number };
+  /** Part des Journées (0 à 1), et des enfances où le Doudou préféré a été découvert. */
+  parts: { jaugeAZero: number; abandonnees: number; colisDeMamie: number; reveilNocturne: number; doudouDecouvert: number };
   /** Siestes moyennes par Journée non abandonnée, à chaque Stade. */
   siestesParStade: Partial<Record<Stade, number>>;
 }
@@ -57,11 +61,15 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
       bienEtre: moyenneDes((j) => j.bienEtreMoyen, journees),
       epanouissementParJournee: moyenneDes((j) => j.epanouissement, journees),
       epanouissementFinal: moyenne(enfances.map((enfance) => epanouissementTotal(enfance.etatFinal.epanouissement))),
+      imprevus: moyenneDes((j) => j.imprevus, journees),
+      doudouPerduParEnfance: moyenne(enfances.map((enfance) => enfance.journees.reduce((total, j) => total + j.doudouPerdu, 0))),
     },
     parts: {
       jaugeAZero: part(journees, (j) => j.jaugeAZero),
       abandonnees: part(journees, (j) => j.abandonnee),
       colisDeMamie: part(journees, (j) => j.colisDeMamie),
+      reveilNocturne: part(journees, (j) => j.reveilNocturne),
+      doudouDecouvert: part(enfances, (enfance) => enfance.etatFinal.doudouPrefere !== null),
     },
     siestesParStade: Object.fromEntries(
       stades.map((stade) => [stade, moyenneDes((j) => j.siestes, completes.filter((j) => j.stade === stade))]),

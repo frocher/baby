@@ -37,6 +37,17 @@ describe('Rapport', () => {
 describe('Profils de Parent', () => {
   const graines = [1, 2, 3, 4, 5];
   const journeesDe = (profil: ProfilDeParent) => graines.flatMap((graine) => simulerEnfance(profil, graine).journees);
+  const partDesReponsesImmediates = (profil: ProfilDeParent) => {
+    const journees = journeesDe(profil);
+    const somme = (mesure: (j: (typeof journees)[number]) => number) => journees.reduce((total, j) => total + mesure(j), 0);
+    return somme((j) => j.reponsesImmediates) / somme((j) => j.imprevus);
+  };
+
+  it("l'Appliqué et l'Optimiseur répondent aux Imprévus dès qu'ils arrivent, le Distrait seulement de temps en temps", () => {
+    expect(partDesReponsesImmediates(PROFILS.applique)).toBeGreaterThan(0.9);
+    expect(partDesReponsesImmediates(PROFILS.optimiseur)).toBeGreaterThan(0.9);
+    expect(partDesReponsesImmediates(PROFILS.distrait)).toBeLessThan(0.75);
+  });
 
   it("l'Appliqué ne laisse jamais une Journée en plan et finit par un Coucher", () => {
     const journees = journeesDe(PROFILS.applique);
