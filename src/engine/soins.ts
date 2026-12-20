@@ -1,3 +1,4 @@
+import { stadeDuBebe } from './age';
 import { qualiteDeLEmplacement, type Emplacement } from './boutique';
 import type { Case, Consommable, Coucher, EtatPartie, Evenement, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
@@ -11,6 +12,7 @@ import {
   DEBUT_SOINS_DU_SOIR,
   EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
+  FATIGUE_PAR_STADE,
   FIN_JOURNEE,
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
@@ -260,7 +262,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const aliment = soin === 'nourrir' ? (options.aliment ?? alimentParDefaut(etat)) : undefined;
   const consommable = consommableDuSoin(etat, soin, options);
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
-  const jauges = faireEvoluer(etat.jauges, duree, effetEquipe(etat, soin), echelle);
+  const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
+  const jauges = faireEvoluer(etat.jauges, duree, effetEquipe(etat, soin), echelle, fatigue);
   const expression = expressionDuBebe(jauges);
   const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
   const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }), scene: sceneDuSoin(etat, soin, jauges) };
@@ -337,9 +340,9 @@ function qualiteDuCoucher(journal: readonly Case[]): Coucher {
   return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
-function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number): Jauges {
-  const suivante = (nom: keyof Jauges) =>
-    borner(jauges[nom] - BAISSE_PAR_MINUTE[nom] * duree + (effet[nom] ?? 0) * echelle);
+function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number, fatigue: number): Jauges {
+  const baisse = (nom: keyof Jauges) => BAISSE_PAR_MINUTE[nom] * (nom === 'energie' ? fatigue : 1);
+  const suivante = (nom: keyof Jauges) => borner(jauges[nom] - baisse(nom) * duree + (effet[nom] ?? 0) * echelle);
   return {
     energie: suivante('energie'),
     satiete: suivante('satiete'),
