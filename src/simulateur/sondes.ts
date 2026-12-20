@@ -18,7 +18,8 @@ const NEUF = { objet: 'miroirDEveil' };
 
 /** Gain d'un jouet déjà utilisé, rapporté au gain d'un jouet neuf dans le même état du Bébé. */
 function gainRelatif(etat: EtatPartie): number {
-  return gain(etat, 'jouer', LASSE) / gain(etat, 'jouer', NEUF);
+  // Arrondi au milliardième : « au plus la moitié » ne doit pas échouer sur une erreur d'arrondi flottant.
+  return Math.round((gain(etat, 'jouer', LASSE) / gain(etat, 'jouer', NEUF)) * 1e9) / 1e9;
 }
 
 /** Coucher le Bébé, puis ouvrir la Journée suivante. */

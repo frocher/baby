@@ -7,7 +7,9 @@ import {
   ageDuBebe,
   epanouissementTotal,
   EQUIPEMENTS,
+  JOUETS_ET_LIVRES,
   type EquipementId,
+  type JouetOuLivreId,
   type EtatPartie,
   type Jauges,
 } from '../engine';
@@ -81,7 +83,8 @@ describe('Profils de Parent', () => {
 
     for (const enfance of enfances) {
       expect(enfance.journees.every((journee) => journee.soins >= 4 && journee.soins <= 7)).toBe(true);
-      const jaugesOubliees = (Object.keys(enfance.etatFinal.jauges) as (keyof Jauges)[]).filter(
+      // L'énergie, rendue chaque matin, n'est pas une Jauge qu'il puisse oublier.
+      const jaugesOubliees = (['satiete', 'proprete', 'amusement'] as (keyof Jauges)[]).filter(
         (jauge) => enfance.etatFinal.jauges[jauge] <= 0,
       );
       expect(jaugesOubliees).toHaveLength(1);
@@ -111,6 +114,7 @@ describe('Cibles', () => {
     for (const cible of CIBLES) {
       expect(cible.attendue !== undefined || cible.mesurer !== undefined).toBe(true);
       if (cible.attendue) expect(cible.attendue).toMatch(/^#\d+$/);
+      if (cible.contradictoire) expect(cible.mesurer).toBeDefined();
     }
   });
 
@@ -125,9 +129,9 @@ describe('Cibles', () => {
 });
 
 describe('Courses', () => {
-  it('un Parent qui dépense tout en équipement sans racheter de consommables reçoit des Colis de Mamie', () => {
+  it('un Parent qui dépense tout en équipement, jouets et livres sans racheter de consommables reçoit des Colis de Mamie', () => {
     const toutEnEquipement = (etat: EtatPartie) =>
-      (Object.keys(EQUIPEMENTS) as EquipementId[]).reduce(
+      ([...Object.keys(EQUIPEMENTS), ...Object.keys(JOUETS_ET_LIVRES)] as (EquipementId | JouetOuLivreId)[]).reduce(
         (courant, article) => (achatPossible(courant, article) ? acheter(courant, article) : courant),
         etat,
       );

@@ -4,6 +4,7 @@ import {
   appliquerSoin,
   besoinParJournee,
   CHAUSSURES_DE_MARCHE,
+  estJouetOuLivre,
   consommablesARacheter,
   JOUETS_ET_LIVRES,
   saisonDuBebe,
@@ -12,9 +13,12 @@ import {
   type JouetOuLivreId,
   EQUIPEMENTS,
   enVente,
+  possede,
   prix,
+  stadeDuBebe,
   qualiteDeLEmplacement,
   refaireLePlein,
+  type Emplacement,
   type EquipementId,
   type Qualite,
   bienEtre,
@@ -113,43 +117,74 @@ const RESERVE_POUR_LE_PLEIN = 100;
 /** Sous qu'un Parent prévoyant ne dépense pas en refaisant le plein : de quoi faire face à un imprévu (les culottes de « Propre le jour »…). */
 const RESERVE_POUR_LES_IMPREVUS = 120;
 
+/** Jouets et livres qu'un Parent prévoyant garde sous la main pour varier, même quand il épargne. */
+const JOUETS_ET_LIVRES_POUR_VARIER = 6;
+
+/** Les améliorations d'équipement en vente, jusqu'à la Qualité donnée, la moins chère d'abord. */
+function ameliorations(etat: EtatPartie, jusqua: Qualite): EquipementId[] {
+  return (Object.keys(EQUIPEMENTS) as EquipementId[])
+    .filter((article) => {
+      const { emplacement, qualite } = EQUIPEMENTS[article];
+      const actuelle = qualiteDeLEmplacement(etat, emplacement);
+      const meilleure = actuelle === undefined || QUALITES.indexOf(qualite) > QUALITES.indexOf(actuelle);
+      return meilleure && QUALITES.indexOf(qualite) <= QUALITES.indexOf(jusqua) && enVente(etat, article) && !possede(etat, article);
+    })
+    .sort((a, b) => rangDuTempsGagne(a) - rangDuTempsGagne(b) || prix(etat, a) - prix(etat, b));
+}
+
+/** Les emplacements dont le super fait gagner le plus de minutes par Journée d'abord (Balade, Nourrir, Bain…). */
+const EMPLACEMENTS_PAR_TEMPS_GAGNE: readonly Emplacement[] = ['poussette', 'repas', 'baignoire', 'couchage', 'tableALanger', 'pot'];
+
+/** Le rang d'un article super par minutes gagnées ; avant le super, seul le prix compte. */
+function rangDuTempsGagne(article: EquipementId): number {
+  const { emplacement, qualite } = EQUIPEMENTS[article];
+  return qualite === 'super' ? EMPLACEMENTS_PAR_TEMPS_GAGNE.indexOf(emplacement) : 0;
+}
+
+/** Les jouets et livres en vente qu'il n'a pas encore : les meilleurs d'abord, ceux du Stade du Bébé avant les anciens. */
+function jouetsEtLivresSouhaites(etat: EtatPartie): JouetOuLivreId[] {
+  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const rang = (objet: JouetOuLivreId) => QUALITES.indexOf(JOUETS_ET_LIVRES[objet].qualite) + (JOUETS_ET_LIVRES[objet].stade === stade ? 3 : 0);
+  return (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[])
+    .filter((objet) => enVente(etat, objet) && !possede(etat, objet))
+    .sort((a, b) => rang(b) - rang(a) || prix(etat, a) - prix(etat, b));
+}
+
 /**
- * Courses d'un Parent prévoyant : refaire le plein chaque matin en gardant une réserve, puis
- * améliorer l'équipement (l'amélioration la moins chère d'abord) s'il reste de quoi refaire le plein le lendemain.
+ * Courses d'un Parent prévoyant : refaire le plein chaque matin en gardant une réserve, puis, par
+ * ordre de priorité, l'équipement jusqu'à « bon » (des Jauges qui remontent mieux), les bons jouets
+ * et livres (les meilleurs d'abord), l'équipement super, les jouets et livres simples, enfin la
+ * tenue de la saison et les chaussures.
+ * Il épargne pour la priorité du moment plutôt que de dépenser au fil de l'eau, sauf s'il n'a pas
+ * assez de jouets et de livres pour varier. Il garde toujours de quoi refaire le plein.
  */
 function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
   const reserve = Math.min(etat.sous, RESERVE_POUR_LES_IMPREVUS);
   const plein = refaireLePlein({ ...etat, sous: etat.sous - reserve });
   let courant = { ...plein, sous: plein.sous + reserve };
   for (;;) {
-    const ameliorations = (Object.keys(EQUIPEMENTS) as EquipementId[])
-      .filter((article) => {
-        const { emplacement, qualite } = EQUIPEMENTS[article];
-        const actuelle = qualiteDeLEmplacement(courant, emplacement);
-        const meilleure = actuelle === undefined || QUALITES.indexOf(qualite) > QUALITES.indexOf(actuelle);
-        return meilleure && enVente(courant, article) && achatPossible(courant, article);
-      })
-      .filter((article) => courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN)
-      .sort((a, b) => prix(courant, a) - prix(courant, b));
-    const article = ameliorations[0] ?? objetDuBebeAAcheter(courant);
+    const abordable = (article: Article) => achatPossible(courant, article) && courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN;
+    const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(courant)}-`) && enVente(courant, tenue));
+    const jouetsEtLivres = jouetsEtLivresSouhaites(courant);
+    const deQualite = (objet: JouetOuLivreId) => JOUETS_ET_LIVRES[objet].qualite !== 'simple';
+    const souhaits: Article[] = [
+      ...ameliorations(courant, 'bon'),
+      ...jouetsEtLivres.filter(deQualite),
+      ...ameliorations(courant, 'super'),
+      ...jouetsEtLivres.filter((objet) => !deQualite(objet)),
+      ...[...(tenueDeSaison ? [tenueDeSaison] : []), CHAUSSURES_DE_MARCHE].filter((a) => enVente(courant, a) && !possede(courant, a)),
+    ];
+    const pourVarier = courant.objets.filter(estJouetOuLivre).length < JOUETS_ET_LIVRES_POUR_VARIER;
+    const premier = souhaits[0];
+    const article =
+      premier !== undefined && abordable(premier)
+        ? premier
+        : pourVarier
+          ? jouetsEtLivresSouhaites(courant).filter(abordable).sort((a, b) => prix(courant, a) - prix(courant, b))[0]
+          : undefined;
     if (article === undefined) return courant;
     courant = acheter(courant, article);
   }
-}
-
-/**
- * Une fois l'équipement à jour : un jouet ou un livre (le moins cher d'abord), sinon la tenue
- * de la saison et les chaussures de marche, en gardant de quoi refaire le plein.
- */
-function objetDuBebeAAcheter(etat: EtatPartie): Article | undefined {
-  const abordable = (article: Article) =>
-    enVente(etat, article) && achatPossible(etat, article) && etat.sous - prix(etat, article) >= RESERVE_POUR_LE_PLEIN;
-  const moinsCher = (articles: readonly Article[]) => articles.filter(abordable).sort((a, b) => prix(etat, a) - prix(etat, b))[0];
-  const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(etat)}-`) && enVente(etat, tenue));
-  return (
-    moinsCher(Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]) ??
-    moinsCher([...(tenueDeSaison ? [tenueDeSaison] : []), CHAUSSURES_DE_MARCHE])
-  );
 }
 
 /** Courses du Distrait : il ne refait le plein que quand Mamie le lui rappelle. */
@@ -190,16 +225,20 @@ export const applique: ProfilDeParent = {
         const besoins: Geste[] = imprevu ? [imprevu] : [];
         if (jauges.satiete < SEUIL_DE_L_APPLIQUE) besoins.push(nourrir(etat));
         if (jauges.proprete < SEUIL_DE_L_APPLIQUE) besoins.push({ soin: soinPossible(etat, 'pot') ? 'pot' : 'changer' });
-        if (jauges.energie < 40) besoins.push({ soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
-        if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
         const soir = etat.journee.minute >= 18 * 60;
+        // Fatigué le soir, le Bébé va au lit (après un câlin du soir) plutôt qu'à la sieste.
+        const soinDuSoirDonne = etat.journee.journal.some((c) => c.soin !== undefined && c.minute >= 18 * 60);
+        if (jauges.energie < 40)
+          besoins.push(soir ? (soinDuSoirDonne ? COUCHER : { soin: 'calin' }) : { soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
+        if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
         // Les histoires longues dès qu'elles sont débloquées.
         const histoire = avecObjet('histoire', memoire.moinsUtilise(affaires.livres), choixDuSoin(etat, 'histoire').histoireLongue ? { histoireLongue: true } : {});
         const eveil: Geste[] = soir
           ? [{ soin: 'bain' }, histoire, { soin: 'calin' }]
           : [
               histoire,
-              avecObjet('jouer', memoire.moinsUtilise(affaires.jouets), { duree: 30 }),
+              // Le grand Bébé joue plus longtemps.
+              avecObjet('jouer', memoire.moinsUtilise(affaires.jouets), { duree: etat.bebe.ageSemaines >= 78 ? 60 : 30 }),
               { soin: 'balade' },
               { soin: 'calin' },
             ];
@@ -306,10 +345,12 @@ export const negligent: ProfilDeParent = {
         memoire.suivre(etat);
         if (memoire.gestes === 0) soinsDuJour = tirage.entre(4, 6);
         if (memoire.gestes >= soinsDuJour - 1) return memoire.noter(COUCHER);
-        const jauge = routine[memoire.gestes % routine.length] ?? 'satiete';
-        const soin = SOIN_DE_LA_JAUGE[jauge];
-        const geste = soin === 'jouer' ? avecObjet('jouer', affaires.jouets[0]) : { soin };
-        return memoire.noter(faisable(etat, geste) ? geste : COUCHER);
+        // Sa routine, dans l'ordre ; si le Soin du moment est impossible (plus de culottes…), il passe au suivant.
+        const gestes = tourner(routine, memoire.gestes).map((jauge): Geste => {
+          const soin = SOIN_DE_LA_JAUGE[jauge];
+          return soin === 'jouer' ? avecObjet('jouer', affaires.jouets[0]) : { soin };
+        });
+        return memoire.noter(gestes.find((geste) => faisable(etat, geste)) ?? COUCHER);
       },
     };
   },
