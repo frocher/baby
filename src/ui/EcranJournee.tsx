@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  ageDuBebe,
   bienEtre,
   epanouissementTotal,
   type Bebe,
@@ -8,6 +9,7 @@ import {
   type EtatPartie,
   type Jauges,
 } from '../engine';
+import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { valeursHeure } from './heure';
@@ -41,7 +43,7 @@ function EnTete({ partie }: { partie: EtatPartie }) {
           <FormattedMessage
             id="journee.repere"
             values={{
-              age: <FormattedMessage id="bebe.age" values={{ semaines: bebe.ageSemaines, sexe: bebe.sexe }} />,
+              age: <FormattedMessage id="bebe.age" values={{ ...ageDuBebe(bebe.ageSemaines), sexe: bebe.sexe }} />,
               heure: (
                 <time data-testid="heure-bebe">
                   <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />
@@ -72,6 +74,7 @@ function EnTete({ partie }: { partie: EtatPartie }) {
         {' · '}
         <FormattedMessage id="epanouissement.total" values={{ total: Math.round(epanouissementTotal(partie.epanouissement)) }} />
       </p>
+      <BoutonSon />
     </header>
   );
 }

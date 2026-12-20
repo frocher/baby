@@ -1,11 +1,12 @@
-import type { Case, EtatPartie, Jauges } from './etat';
+import type { Case, Coucher, EtatPartie, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
-import { tirerEntier } from './hasard';
+import { tirerEntier, type Hasard } from './hasard';
 import {
   AGE_DES_ALIMENTS,
   BAISSE_PAR_MINUTE,
   BONUS_DE_PORTION,
   CALIBRAGE_DES_SOINS,
+  DEBUT_SOINS_DU_SOIR,
   FACTEURS_DE_LASSITUDE,
   FIN_JOURNEE,
   PORTIONS_PAR_AGE,
@@ -84,13 +85,17 @@ const VARIANTES_DE_TEXTE = 3;
 
 type PartieDeCase = 'bulle' | 'voixOff';
 
-function cleDeTexte(soin: SoinId, partie: PartieDeCase, variante: number): string {
-  return `case.${soin}.${partie}.${variante + 1}`;
+/** Ce que raconte une Case : un Soin, ou le Coucher forcé (le Bébé s'endort seul). */
+type SujetDeCase = SoinId | 'coucherForce';
+
+function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
+  return `case.${sujet}.${partie}.${variante + 1}`;
 }
 
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
-  return SOINS_DISPONIBLES.flatMap((soin) =>
+  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce'];
+  return sujets.flatMap((soin) =>
     (['bulle', 'voixOff'] as const).flatMap((partie) =>
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
     ),
@@ -180,20 +185,12 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const calibrage = CALIBRAGE_DES_SOINS[soin];
   const duree = dureeDuSoin(etat, soin, options);
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
-  const [bulle, apresBulle] = tirerEntier(etat.hasard, VARIANTES_DE_TEXTE);
-  const [voixOff, hasard] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
   const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
-  const nouvelleCase: Case = {
-    minute: etat.journee.minute,
-    soin,
-    bulle: cleDeTexte(soin, 'bulle', bulle),
-    voixOff: cleDeTexte(soin, 'voixOff', voixOff),
-    expression: expressionDuBebe(jauges),
-    ...(aliment && { aliment }),
-  };
-  const cases = [nouvelleCase];
+  const expression = expressionDuBebe(jauges);
+  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, soin, expression);
+  const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }) };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
@@ -204,22 +201,60 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const epanouissement = faireEpanouir(etat.epanouissement, gains, facteur);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
-  return {
-    etat: {
-      ...etat,
-      hasard,
-      jauges,
-      epanouissement,
-      lassitude,
-      journee: {
-        ...etat.journee,
-        minute: etat.journee.minute + duree,
-        terminee: termineLaJournee,
-        journal: [...etat.journee.journal, ...cases],
-      },
+  const minute = etat.journee.minute + duree;
+  const cases = [caseDuSoin];
+  let apres: EtatPartie = {
+    ...etat,
+    hasard,
+    jauges,
+    epanouissement,
+    lassitude,
+    journee: {
+      ...etat.journee,
+      minute,
+      terminee: termineLaJournee,
+      coucher: termineLaJournee ? qualiteDuCoucher(etat.journee.journal) : null,
+      journal: [...etat.journee.journal, caseDuSoin],
     },
-    cases,
   };
+  if (!termineLaJournee && minute >= FIN_JOURNEE) {
+    // À 20 h, le Bébé s'endort seul.
+    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucher', 'coucherForce', expression);
+    cases.push(caseDuCoucher);
+    apres = {
+      ...apres,
+      hasard: hasardApres,
+      journee: { ...apres.journee, terminee: true, coucher: 'force', journal: [...apres.journee.journal, caseDuCoucher] },
+    };
+  }
+  return { etat: apres, cases };
+}
+
+/** Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme. */
+function tirerCase(
+  hasard: Hasard,
+  minute: number,
+  soin: SoinId,
+  sujet: SujetDeCase,
+  expression: Expression,
+): [Case, Hasard] {
+  const [bulle, apresBulle] = tirerEntier(hasard, VARIANTES_DE_TEXTE);
+  const [voixOff, apresVoixOff] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
+  return [
+    {
+      minute,
+      soin,
+      bulle: cleDeTexte(sujet, 'bulle', bulle),
+      voixOff: cleDeTexte(sujet, 'voixOff', voixOff),
+      expression,
+    },
+    apresVoixOff,
+  ];
+}
+
+function qualiteDuCoucher(journal: readonly Case[]): Coucher {
+  const soinsDuSoir = journal.some((c) => c.minute >= DEBUT_SOINS_DU_SOIR && !SOINS[c.soin].termineLaJournee);
+  return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
 function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number): Jauges {

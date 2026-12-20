@@ -6,7 +6,7 @@ export function naitre(choix: ChoixDeNaissance, graine: number): EtatPartie {
   return {
     version: 1,
     bebe: { prenom: choix.prenom, sexe: choix.sexe, ageSemaines: 0 },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [] },
+    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null },
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard: semer(graine),
     deblocages: [],

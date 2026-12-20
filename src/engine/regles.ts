@@ -9,6 +9,16 @@ import type { Aliment, SoinId } from './soins';
 export const DEBUT_JOURNEE = 8 * 60;
 export const FIN_JOURNEE = 20 * 60;
 
+/** Chaque Journée jouée fait vieillir le Bébé de 2 semaines (fixé par la spec, pas par le calibrage). */
+export const SEMAINES_PAR_JOURNEE = 2;
+
+/** Un Soin (autre que le Coucher) commencé à partir de cette heure du Bébé compte comme soin du soir. */
+export const DEBUT_SOINS_DU_SOIR = 18 * 60;
+
+/** Énergie du Bébé au réveil, et ce qu'il en perd après un Coucher bâclé ou forcé. */
+export const ENERGIE_AU_REVEIL = 90;
+export const MALUS_COUCHER_RATE = 25;
+
 export const JAUGES_DE_NAISSANCE: Jauges = {
   energie: 80,
   satiete: 70,
@@ -49,7 +59,7 @@ export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
   balade: { duree: 60, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
   sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
-  // Le rituel du soir ; la nuit et ses effets sur la Journée suivante viennent avec #27.
+  // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
   coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
 };
 
@@ -80,6 +90,9 @@ export const SEUIL_DE_RALENTISSEMENT = 1000;
  * La 3ᵉ utilisation dans la Journée rapporte au plus la moitié.
  */
 export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];
+
+/** Chaque nuit, la Lassitude de chaque objet est multipliée par ce facteur (arrondi par défaut) : effacée en 2 Journées environ. */
+export const OUBLI_DE_LA_LASSITUDE = 0.5;
 
 /** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait. */
 export const AGE_DES_ALIMENTS = 26;

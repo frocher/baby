@@ -17,7 +17,7 @@ describe('Catalogue fr', () => {
   });
 
   it.each(['fille', 'garcon'])('formate chaque message pour un Bébé %s', (sexe) => {
-    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12 };
+    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12 };
     for (const [cle, message] of Object.entries(messages)) {
       const texte = new IntlMessageFormat(message, 'fr').format(valeurs);
       expect(texte, cle).not.toMatch(/[{}]/);
@@ -29,5 +29,15 @@ describe('Catalogue fr', () => {
 
     expect(message.format({ prenom: 'Lou', sexe: 'fille' })).toBe('Lou est née !');
     expect(message.format({ prenom: 'Noé', sexe: 'garcon' })).toBe('Noé est né !');
+  });
+
+  it.each([
+    [{ mois: 0, semaines: 0, sexe: 'fille' }, 'nouveau-née'],
+    [{ mois: 0, semaines: 2, sexe: 'garcon' }, '2 semaines'],
+    [{ mois: 1, semaines: 1, sexe: 'fille' }, '1 mois et 1 semaine'],
+    [{ mois: 4, semaines: 2, sexe: 'fille' }, '4 mois et 2 semaines'],
+    [{ mois: 6, semaines: 0, sexe: 'garcon' }, '6 mois'],
+  ])('dit l\'âge du Bébé (%o)', (age, attendu) => {
+    expect(new IntlMessageFormat(messages['bebe.age'] ?? '', 'fr').format(age)).toBe(attendu);
   });
 });

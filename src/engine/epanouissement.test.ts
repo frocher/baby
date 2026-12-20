@@ -6,12 +6,14 @@ import {
   epanouissementTotal,
   expressionDuBebe,
   naitre,
+  ouvrir,
   SOINS_DISPONIBLES,
   soinPossible,
   soinSansOption,
   type Aliment,
   type EtatPartie,
   type Jauges,
+  type MomentLocal,
   type OptionsDeSoin,
   type SoinId,
 } from './index';
@@ -126,6 +128,29 @@ describe('Lassitude', () => {
     expect(gain(etat, 'histoire', { objet: 'imagier' })).toBeLessThanOrEqual(
       gain(etat, 'histoire', { objet: 'comptines' }) / 2 + ARRONDI,
     );
+  });
+
+  describe('au fil des Journées', () => {
+    const jour = (n: number): MomentLocal => ({ annee: 2026, mois: 12, jour: n, heure: 9, minute: 0 });
+    /** Lou joue 3 fois aux cubes le 1ᵉʳ jour, puis la partie est rouverte `nuits` jours plus tard. */
+    const apresNuits = (nuits: number) => {
+      let etat = ouvrir(avecJauges(partout(80)), jour(1));
+      for (let i = 0; i < 3; i++) etat = appliquerSoin(etat, 'jouer', { objet: 'cubes' }).etat;
+      for (let n = 1; n <= nuits; n++) etat = avecJauges(partout(80), ouvrir(etat, jour(1 + n)));
+      return appliquerSoin(etat, 'jouer', { objet: 'cubes' }).etat;
+    };
+
+    it('le lendemain, la Lassitude ne s\'est pas encore effacée', () => {
+      const etat = apresNuits(1);
+
+      expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeLessThan(gain(etat, 'jouer', { objet: 'hochet' }));
+    });
+
+    it('elle s\'efface en 2 Journées', () => {
+      const etat = apresNuits(2);
+
+      expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'hochet' }));
+    });
   });
 
   it('ne touche pas les Soins sans jouet ni livre', () => {
