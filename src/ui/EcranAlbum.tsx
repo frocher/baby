@@ -6,6 +6,7 @@ import { ApercuBebe } from './apparence/ApercuBebe';
 
 export function EcranAlbum({ partie }: { partie: EtatPartie }) {
   const visiter = useJeu((s) => s.visiter);
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
   const [replique, setReplique] = useState<string>();
   const { bebe } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
@@ -21,7 +22,7 @@ export function EcranAlbum({ partie }: { partie: EtatPartie }) {
       <h1>
         <FormattedMessage id="album.titre" values={valeurs} />
       </h1>
-      {replique && (
+      {replique && guidageMamie && (
         <p className="mamie-replique" role="status">
           <FormattedMessage id={replique} values={valeurs} />
         </p>

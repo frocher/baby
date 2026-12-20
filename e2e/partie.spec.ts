@@ -115,7 +115,7 @@ test('Naissance : dé, « Surprends-moi », aperçu recoloré, puis Album et gui
   const guidage = page.getByLabel('Guidage de Mamie');
   await guidage.click();
   await expect(guidage).not.toBeChecked();
-  await page.getByRole('button', { name: 'Journée' }).click();
+  await page.getByRole('button', { name: 'Retour à la Journée' }).click();
   await expect(page.locator('[data-conseille]')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('[data-conseille]')).toHaveCount(0);

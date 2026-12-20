@@ -23,6 +23,7 @@ import { valeursHeure } from './heure';
 export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFait?: () => void }) {
   const soigner = useJeu((s) => s.soigner);
   const [soinChoisi, setSoinChoisi] = useState<SoinId>();
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
 
   function faire(soin: SoinId, options: OptionsDeSoin = {}) {
     setSoinChoisi(undefined);
@@ -41,7 +42,7 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
       />
     );
   }
-  const conseil = soinConseille(partie);
+  const conseil = guidageMamie ? soinConseille(partie) : undefined;
   return (
     <>
       {/* Le guidage de Mamie, en voix off, pour les premiers Soins. */}

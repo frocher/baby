@@ -48,16 +48,21 @@ function Jeu() {
       </p>
     );
   }
-  const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
+  if (ecran === 'reglages') return <EcranReglages fermer={() => setEcran('journee')} />;
   if (!partie) {
-    return accueilTermine ? <EcranNaissance /> : <EcranAccueil onTermine={() => setAccueilTermine(true)} />;
+    return accueilTermine ? (
+      <EcranNaissance />
+    ) : (
+      <EcranAccueil onTermine={() => setAccueilTermine(true)} ouvrirReglages={() => setEcran('reglages')} />
+    );
   }
-  return (
+  const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
+  return ecran === 'album' ? (
     <>
-      {ecran === 'journee' && <EcranJournee partie={partie} navigation={navigation} />}
-      {ecran !== 'journee' && navigation}
-      {ecran === 'album' && <EcranAlbum partie={partie} />}
-      {ecran === 'reglages' && <EcranReglages partie={partie} />}
+      {navigation}
+      <EcranAlbum partie={partie} />
     </>
+  ) : (
+    <EcranJournee partie={partie} navigation={navigation} />
   );
 }

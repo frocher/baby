@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, ouvrir, reglerGuidage, soinConseille, visiter, type EtatPartie, type Jauges, type SoinId } from './index';
+import { appliquerSoin, naitre, ouvrir, soinConseille, visiter, type EtatPartie, type Jauges, type SoinId } from './index';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42, '2026-12-20');
 
@@ -59,13 +59,6 @@ describe('Guidage de Mamie', () => {
     expect(soinConseille(ouvrir(premiere, lendemain))).toBeUndefined();
   });
 
-  it('se tait quand le guidage est désactivé dans les Réglages, et reprend si on le réactive', () => {
-    const sansGuidage = reglerGuidage(nouveauNe(), false);
-    expect(soinConseille(sansGuidage)).toBeUndefined();
-
-    expect(soinConseille(reglerGuidage(sansGuidage, true))).toBeDefined();
-  });
-
   it.each(['boutique', 'album', 'evenement'] as const)('revient une seule fois à la première visite : %s', (lieu) => {
     const premiere = visiter(nouveauNe(), lieu);
     expect(premiere.replique).toBe(`mamie.premiereVisite.${lieu}`);
@@ -79,9 +72,4 @@ describe('Guidage de Mamie', () => {
     expect(visiter(apresAlbum, 'boutique').replique).toBe('mamie.premiereVisite.boutique');
   });
 
-  it('ne dit rien aux premières visites si le guidage est désactivé', () => {
-    const sansGuidage = reglerGuidage(nouveauNe(), false);
-
-    expect(visiter(sansGuidage, 'album').replique).toBeUndefined();
-  });
 });

@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import { APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, SOINS_DISPONIBLES, YEUX, type EtatPartie, type SoinId } from '../engine';
+
+/**
+ * Schéma zod de l'instantané (ADR 0003), validé au chargement et à l'import.
+ *
+ * Ajouter un champ à `EtatPartie` : l'ajouter ici aussi, avec `.default(valeur)` pour que les
+ * sauvegardes existantes se chargent sans migration (pas de changement de `version`).
+ * La vérification `SchemaEgalAuType` en bas du fichier fait échouer `npm run typecheck` si on l'oublie
+ * (champ facultatif compris : zod effacerait sinon le champ à chaque chargement).
+ * Une migration (`migrations.ts`) n'est nécessaire que pour un changement non additif
+ * (renommage, changement de sens), et seulement une fois le jeu publié.
+ */
+const pourcentage = z.number().min(0).max(100);
+
+const schemaCase = z.object({
+  minute: z.number(),
+  // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
+  soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]),
+  bulle: z.string(),
+  voixOff: z.string(),
+  expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
+  aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
+});
+
+export const schemaPartie = z.object({
+  version: z.literal(1),
+  bebe: z.object({
+    prenom: z.string().min(1),
+    sexe: z.enum(['fille', 'garcon']),
+    ageSemaines: z.number().int().min(0),
+  }),
+  journee: z.object({
+    minute: z.number(),
+    terminee: z.boolean(),
+    journal: z.array(schemaCase),
+    jour: z.string().nullable().default(null),
+    coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
+    ouverture: z.object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string() }).optional(),
+  }),
+  jauges: z.object({
+    energie: pourcentage,
+    satiete: pourcentage,
+    proprete: pourcentage,
+    amusement: pourcentage,
+  }),
+  hasard: z.number().int(),
+  deblocages: z.array(z.enum(['pot', 'histoireLongue', 'nourrirSeul', 'seLaveLesMains'])).default([]),
+  epanouissement: z
+    .object({
+      alimentation: z.number().min(0),
+      hygiene: z.number().min(0),
+      curiosite: z.number().min(0),
+      langage: z.number().min(0),
+      motricite: z.number().min(0),
+    })
+    .default({ alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 }),
+  lassitude: z.record(z.string(), z.number().min(0)).default({}),
+  naissance: z
+    .object({
+      apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
+      date: z.string().optional(),
+      cri: z.string(),
+    })
+    .default({ apparence: APPARENCE_PAR_DEFAUT, cri: 'naissance.cri.1' }),
+  // Une partie d'avant #35 a déjà passé sa première Journée : pas de guidage.
+  mamie: z
+    .object({
+      premiereJournee: z.boolean(),
+      soinsDonnes: z.number().int().min(0),
+      lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
+    })
+    .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
+});
+
+/** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */
+type Egaux<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+const SchemaEgalAuType: Egaux<z.output<typeof schemaPartie>, EtatPartie> = true;
+void SchemaEgalAuType;

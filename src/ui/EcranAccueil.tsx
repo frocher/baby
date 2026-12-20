@@ -5,9 +5,8 @@ import { FormattedMessage } from 'react-intl';
  * Premier lancement : l'écran-titre, puis la Case d'ouverture qui précède la Naissance.
  * Affiché seulement tant qu'aucune partie n'est sauvegardée.
  */
-export function EcranAccueil({ onTermine }: { onTermine: () => void }) {
+export function EcranAccueil({ onTermine, ouvrirReglages }: { onTermine: () => void; ouvrirReglages: () => void }) {
   const [etape, setEtape] = useState<'titre' | 'ouverture'>('titre');
-  const [importDemande, setImportDemande] = useState(false);
 
   if (etape === 'ouverture') {
     return (
@@ -40,15 +39,10 @@ export function EcranAccueil({ onTermine }: { onTermine: () => void }) {
       <button type="button" className="principal" onClick={() => setEtape('ouverture')}>
         <FormattedMessage id="accueil.commencer" />
       </button>
-      {/* L'import lui-même arrive avec l'export de sauvegarde (#37). */}
-      <button type="button" className="lien" onClick={() => setImportDemande(true)}>
-        <FormattedMessage id="accueil.sauvegarde" />
+      {/* Lien discret vers l'import, dans les Réglages (au premier lancement seulement). */}
+      <button type="button" className="lien" onClick={ouvrirReglages}>
+        <FormattedMessage id="sauvegarde.dejaUneSauvegarde" />
       </button>
-      {importDemande && (
-        <p role="status">
-          <FormattedMessage id="accueil.sauvegarde.bientot" />
-        </p>
-      )}
     </main>
   );
 }

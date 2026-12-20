@@ -23,7 +23,7 @@ describe('Catalogue fr', () => {
   });
 
   it.each(['fille', 'garcon'])('formate chaque message pour un Bébé %s', (sexe) => {
-    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026' };
+    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026', actuel: 'Max' };
     for (const [cle, message] of Object.entries(messages)) {
       const texte = new IntlMessageFormat(message, 'fr').format(valeurs);
       expect(texte, cle).not.toMatch(/[{}]/);

@@ -13,6 +13,7 @@ import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { valeursHeure } from './heure';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -99,6 +100,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           </p>
         </article>
       )}
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -115,6 +117,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }
