@@ -249,7 +249,7 @@ export function tirerUnImprevu(etat: EtatPartie, fait: SoinTermine): [EtatPartie
     return tirage < cumul;
   });
   if (id === undefined) return [{ ...etat, hasard: apresTirage }, undefined];
-  const [tiree, hasard] = tirerCase(apresTirage, etat.journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
+  const [tiree, hasard] = tirerCase(etat, apresTirage, etat.journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
   const vignette: Case = { ...tiree, scene: sceneDEvenement(id, stadeDuBebe(etat.bebe.ageSemaines)) };
   return [
     {
@@ -271,7 +271,7 @@ export function passerLaNuit(etat: EtatPartie): EtatPartie {
   const [tirage, apresTirage] = tirerEntier(etat.hasard, 1000);
   if (tirage >= CHANCE_D_UN_REVEIL_NOCTURNE * 1000) return { ...etat, hasard: apresTirage, nuitsCalmes: etat.nuitsCalmes + 1 };
   const jauges = { ...etat.jauges, energie: Math.max(0, etat.jauges.energie - MALUS_DU_REVEIL_NOCTURNE) };
-  const [tiree, hasard] = tirerCase(apresTirage, etat.journee.minute, 'reveilNocturne', expressionDuBebe(jauges), {
+  const [tiree, hasard] = tirerCase(etat, apresTirage, etat.journee.minute, 'reveilNocturne', expressionDuBebe(jauges), {
     evenement: 'reveilNocturne',
   });
   const vignette: Case = { ...tiree, scene: sceneDEvenement('reveilNocturne', stadeDuBebe(etat.bebe.ageSemaines)) };

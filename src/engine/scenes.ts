@@ -13,7 +13,7 @@ export const SAISONS = ['printemps', 'ete', 'automne', 'hiver'] as const;
 export type Saison = (typeof SAISONS)[number];
 
 /** Les Soins qui ont une variante « grognon », montrée quand le Bien-être est bas. */
-const SOINS_GROGNONS: readonly SoinId[] = ['nourrir', 'changer', 'calin', 'coucher'];
+export const SOINS_GROGNONS: readonly SoinId[] = ['nourrir', 'changer', 'calin', 'coucher'];
 
 /** Mois (1 à 12) → saison, dans l'hémisphère nord. */
 function saisonDuMois(mois: number): Saison {

@@ -4,6 +4,7 @@ import { ageDuBebe } from './age';
 import { passerLaNuit } from './imprevus';
 import { avecLaMeteo } from './meteo';
 import { sceneSpeciale } from './scenes';
+import { varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 import {
   ALLOCATION,
   ANNIVERSAIRES,
@@ -67,30 +68,35 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
       jour,
       coucher: null,
       meteo: null,
-      ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
+      ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines, varianteSansTirage(etat.hasard, VARIANTES_D_UN_EVENEMENT, SEL_DES_ANNIVERSAIRES)),
     },
   })));
 }
 
 /** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
-function ouvertureDAnniversaire(avant: number, apres: number): { ouverture?: CaseSpeciale } {
+function ouvertureDAnniversaire(avant: number, apres: number, variante: number): { ouverture?: CaseSpeciale } {
   const mois = ANNIVERSAIRES.find((m) => ageDuBebe(avant).mois < m && ageDuBebe(apres).mois >= m);
   return mois === undefined
     ? {}
-    : { ouverture: { ...caseDAnniversaire(mois), scene: sceneSpeciale({ type: 'anniversaire', ans: mois / 12 }) } };
+    : { ouverture: { ...caseDAnniversaire(mois, variante), scene: sceneSpeciale({ type: 'anniversaire', ans: mois / 12 }) } };
 }
 
-function caseDAnniversaire(mois: number): CaseSpeciale {
+/** Sel de la variante d'un anniversaire (voir `varianteSansTirage`). */
+const SEL_DES_ANNIVERSAIRES = 0x5eed02;
+
+function caseDAnniversaire(mois: number, variante: number): CaseSpeciale {
   return {
     recitatif: `case.anniversaire.${mois}.recitatif`,
-    bulle: `case.anniversaire.${mois}.bulle`,
-    voixOff: `case.anniversaire.${mois}.voixOff`,
+    bulle: `case.anniversaire.${mois}.bulle.${variante + 1}`,
+    voixOff: `case.anniversaire.${mois}.voixOff.${variante + 1}`,
   };
 }
 
 /** Les clés de texte des Cases d'anniversaire. */
 export function clesDeTexteDesAnniversaires(): string[] {
-  return ANNIVERSAIRES.flatMap((mois) => Object.values(caseDAnniversaire(mois)));
+  return [
+    ...new Set(ANNIVERSAIRES.flatMap((mois) => Array.from({ length: VARIANTES_D_UN_EVENEMENT }, (_, i) => Object.values(caseDAnniversaire(mois, i))).flat())),
+  ];
 }
 
 /** La Lassitude s'atténue chaque nuit. */

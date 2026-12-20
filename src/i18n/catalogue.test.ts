@@ -5,6 +5,7 @@ import {
   clesDeTexteDeMamie,
   clesDeTexteDeNaissance,
   clesDeTexteDesCases,
+  clesDesScenes,
   COLORIS_DE_TENUE,
   CONSOMMABLES,
   DOMAINES,
@@ -71,6 +72,61 @@ describe('Catalogue fr', () => {
     expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });
 
+  it('décrit chaque scène pour les lecteurs d\'écran (#41)', () => {
+    expect(clesDesScenes().map((cle) => `scene.${cle}`).filter((cle) => !(cle in messages))).toEqual([]);
+  });
+
+  it('ne garde aucun texte de Case que le moteur ne sait plus émettre (#41)', () => {
+    const emises = new Set([...clesDeTexteDesCases(), ...clesDeTexteDeMamie(), ...clesDeTexteDeNaissance()]);
+    const recitatifs = /^case\.(recitatif|recitatifAvecObjet|anniversaire\.\d+\.recitatif)$/;
+    const orphelines = Object.keys(messages).filter(
+      (cle) => (cle.startsWith('case.') || cle.startsWith('mamie.trousseau.')) && !recitatifs.test(cle) && !emises.has(cle),
+    );
+
+    expect(orphelines.filter((cle) => cle !== 'mamie.trousseau.recitatif')).toEqual([]);
+  });
+
+  /**
+   * Convention des variantes (#41) : toute famille `….<bulle|voixOff|boude>.<n>` du catalogue est
+   * numérotée de 1 à n sans trou, avec au moins 3 variantes (Événements, Cases spéciales), et au moins 6
+   * pour un Soin. Elle englobe d\'office les textes des tickets suivants (Rentrée, Bulletin…).
+   */
+  it('numérote chaque famille de variantes sans trou, au moins 3 par Événement et 6 par Soin (#41)', () => {
+    const familles = new Map<string, number[]>();
+    for (const cle of Object.keys(messages)) {
+      const variante = /^(.+\.(?:bulle|voixOff|boude))\.(\d+)$/.exec(cle);
+      if (!variante) continue;
+      familles.set(variante[1]!, [...(familles.get(variante[1]!) ?? []), Number(variante[2])]);
+    }
+    const ecarts = [...familles].flatMap(([famille, numeros]) => {
+      const sujet = famille.split('.')[1] as (typeof SOINS_DISPONIBLES)[number];
+      const minimum = famille.startsWith('case.') && SOINS_DISPONIBLES.includes(sujet) ? 6 : 3;
+      const suite = [...numeros].sort((a, b) => a - b).every((n, i) => n === i + 1);
+      return suite && numeros.length >= minimum ? [] : [`${famille} : ${numeros.length} variante(s)`];
+    });
+
+    expect(familles.size).toBeGreaterThan(100);
+    expect(ecarts).toEqual([]);
+  });
+
+  it.each(['fille', 'garcon'])(
+    'formate chaque texte de Case, de Mamie et de scène avec le seul prénom et le sexe du Bébé (%s)',
+    (sexe) => {
+      const raconte = /^(case|mamie|scene|evenement|naissance\.(cri|case\.voixOff))\./;
+      for (const [cle, message] of Object.entries(messages)) {
+        if (!raconte.test(cle) || /recitatif/.test(cle)) continue;
+        expect(() => new IntlMessageFormat(message, 'fr').format({ prenom: 'Lou', sexe }), cle).not.toThrow();
+      }
+    },
+  );
+
+  it('tutoie le Parent et ne reprend rien de BabyDow (#41)', () => {
+    const vouvoiement = /\b(vous|votre|vos)\b/i;
+    const babyDow = /baby\s*dow|owlient|perle|bois des f[ée]es/i;
+
+    expect(Object.entries(messages).filter(([, texte]) => vouvoiement.test(texte) || babyDow.test(texte))).toEqual([]);
+  });
+
   it('nomme chaque Soin', () => {
     expect(SOINS_DISPONIBLES.filter((soin) => !(`soin.${soin}` in messages))).toEqual([]);
   });
@@ -92,7 +148,7 @@ describe('Catalogue fr', () => {
 
   it('accorde la confirmation de Naissance et les répliques de Mamie', () => {
     const confirmation = new IntlMessageFormat(messages['naissance.confirmation'] ?? '', 'fr');
-    const trousseau = new IntlMessageFormat(messages['mamie.trousseau.voixOff'] ?? '', 'fr');
+    const trousseau = new IntlMessageFormat(messages['mamie.trousseau.voixOff.1'] ?? '', 'fr');
 
     expect(confirmation.format({ prenom: 'Lou', sexe: 'fille' })).toBe("C'est bien Lou ?");
     expect(trousseau.format({ prenom: 'Lou', sexe: 'fille' })).not.toBe(trousseau.format({ prenom: 'Lou', sexe: 'garcon' }));
