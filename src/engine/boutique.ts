@@ -1,6 +1,7 @@
 import { stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
+import { estDebloque, type DeblocageParAge } from './premieresFois';
 import { tirerCase, type Deblocage } from './soins';
 import {
   BAINS_PAR_JOURNEE,
@@ -21,10 +22,8 @@ export type Qualite = 'simple' | 'bon' | 'super';
 export interface Equipement {
   emplacement: Emplacement;
   qualite: Qualite;
-  /** En vente à partir de ce Stade. */
-  desStade?: Stade;
-  /** En vente après la Première fois qui donne ce déblocage. */
-  deblocage?: Deblocage;
+  /** En vente après la Première fois qui donne ce déblocage, ou à partir de l'âge qui le donne (le lit). */
+  deblocage?: Deblocage | DeblocageParAge;
 }
 
 /** Le catalogue de l'équipement (spec, section 7.1). L'ordre est celui de la Boutique. */
@@ -32,9 +31,9 @@ export const EQUIPEMENTS = {
   berceau: { emplacement: 'couchage', qualite: 'simple' },
   berceauABarreaux: { emplacement: 'couchage', qualite: 'bon' },
   berceauCododo: { emplacement: 'couchage', qualite: 'super' },
-  litSimple: { emplacement: 'couchage', qualite: 'simple', desStade: '18-36' },
-  litABarrieres: { emplacement: 'couchage', qualite: 'bon', desStade: '18-36' },
-  litCabane: { emplacement: 'couchage', qualite: 'super', desStade: '18-36' },
+  litSimple: { emplacement: 'couchage', qualite: 'simple', deblocage: 'lit' },
+  litABarrieres: { emplacement: 'couchage', qualite: 'bon', deblocage: 'lit' },
+  litCabane: { emplacement: 'couchage', qualite: 'super', deblocage: 'lit' },
   matelasALanger: { emplacement: 'tableALanger', qualite: 'simple' },
   tableDeChange: { emplacement: 'tableALanger', qualite: 'bon' },
   tableALangerEquipee: { emplacement: 'tableALanger', qualite: 'super' },
@@ -116,11 +115,8 @@ export function prix(etat: EtatPartie, article: Article): number {
  */
 export function enVente(etat: EtatPartie, article: Article): boolean {
   if (!estEquipement(article)) return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
-  const equipement: Equipement = EQUIPEMENTS[article];
-  const stadeAtteint =
-    equipement.desStade === undefined ||
-    rangDuStade(stadeDuBebe(etat.bebe.ageSemaines)) >= rangDuStade(equipement.desStade);
-  return stadeAtteint && (equipement.deblocage === undefined || etat.deblocages.includes(equipement.deblocage));
+  const { deblocage }: Equipement = EQUIPEMENTS[article];
+  return deblocage === undefined || estDebloque(etat, deblocage);
 }
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */

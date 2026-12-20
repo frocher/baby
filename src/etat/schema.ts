@@ -112,7 +112,8 @@ export const schemaPartie = z.object({
       lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
     })
     .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
-  // Une partie d'avant la Boutique (#29) commence placards vides : le colis de Mamie la dépannera.
+  // Une partie d'avant la Boutique (#29) a des placards vides : Changer et Nourrir attendent
+  // l'Allocation ou le colis de Mamie de la Journée suivante (pas de migration avant publication).
   stock: z
     .object({
       couches: z.number().int().min(0),
