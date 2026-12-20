@@ -25,6 +25,7 @@ export function rapport(syntheses: readonly Synthese[]): string {
     ['Bien-être moyen', (s) => `${nombre(s.moyennes.bienEtre)} %`],
     ['Journées avec une Jauge à 0 %', (s) => pourcent(s.parts.jaugeAZero)],
     ['Journées abandonnées', (s) => pourcent(s.parts.abandonnees)],
+    ['Journées avec un Colis de Mamie', (s) => pourcent(s.parts.colisDeMamie)],
     ['Épanouissement par Journée', (s) => nombre(s.moyennes.epanouissementParJournee)],
     ['Épanouissement à 36 mois', (s) => nombre(s.moyennes.epanouissementFinal, 0)],
   ];

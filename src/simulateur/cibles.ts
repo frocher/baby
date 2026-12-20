@@ -117,7 +117,10 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super gagne au plus 10 % de plus qu'avec le Trousseau", attendue: '#34' },
   { famille: 'Premières fois', nom: "l'Appliqué et le Distrait les atteignent toutes, le Négligent au moins 13 sur 15, aux âges visés", attendue: '#33' },
   { famille: 'Mentions', nom: 'répartition des Mentions par profil', attendue: '#34' },
-  { famille: 'Économie', nom: "objets super, équipement à la Rentrée, Colis de Mamie", attendue: '#29' },
+  { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Appliqué", mesurer: (s) => s.de('applique').parts.colisDeMamie, max: 0, unite: '%' },
+  { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.colisDeMamie, max: 0, unite: '%' },
+  { famille: 'Économie', nom: 'Colis de Mamie : au plus 5 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.colisDeMamie, max: 0.05, unite: '%' },
+  { famille: 'Économie', nom: "l'Appliqué achète un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon, environ la moitié en super", attendue: '#34', raison: 'la Rentrée (#34) et les jouets, livres et doudous (#30)' },
   { famille: 'Événements', nom: '1 à 2 Imprévus par Journée, réveil nocturne, doudou perdu', attendue: '#31' },
 ];
 

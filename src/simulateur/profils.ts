@@ -1,5 +1,16 @@
 import {
+  achatPossible,
+  acheter,
   appliquerSoin,
+  besoinParJournee,
+  consommablesARacheter,
+  EQUIPEMENTS,
+  enVente,
+  prix,
+  qualiteDeLEmplacement,
+  refaireLePlein,
+  type EquipementId,
+  type Qualite,
   bienEtre,
   choixDuSoin,
   dureeDuSoin,
@@ -74,6 +85,50 @@ function avecObjet(soin: 'jouer' | 'histoire', objet: string | undefined, option
   return { soin, options: objet ? { ...options, objet } : options };
 }
 
+const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
+
+/** Sous gardés de côté pour les consommables avant d'acheter de l'équipement. */
+const RESERVE_POUR_LE_PLEIN = 100;
+
+/**
+ * Courses d'un Parent prévoyant : refaire le plein chaque matin, puis améliorer l'équipement
+ * (l'amélioration la moins chère d'abord) s'il reste de quoi refaire le plein le lendemain.
+ */
+function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
+  let courant = refaireLePlein(etat);
+  for (;;) {
+    const ameliorations = (Object.keys(EQUIPEMENTS) as EquipementId[])
+      .filter((article) => {
+        const { emplacement, qualite } = EQUIPEMENTS[article];
+        const actuelle = qualiteDeLEmplacement(courant, emplacement);
+        const meilleure = actuelle === undefined || QUALITES.indexOf(qualite) > QUALITES.indexOf(actuelle);
+        return meilleure && enVente(courant, article) && achatPossible(courant, article);
+      })
+      .filter((article) => courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN)
+      .sort((a, b) => prix(courant, a) - prix(courant, b));
+    const article = ameliorations[0];
+    if (article === undefined) return courant;
+    courant = acheter(courant, article);
+  }
+}
+
+/** Courses du Distrait : il ne refait le plein que quand Mamie le lui rappelle. */
+function coursesSurRappel(etat: EtatPartie): EtatPartie {
+  return consommablesARacheter(etat).length > 0 ? refaireLePlein(etat) : etat;
+}
+
+/** Courses du Négligent : « que le nécessaire », un lot de ce qui ne suffira pas pour la Journée. */
+function coursesDuStrictNecessaire(etat: EtatPartie): EtatPartie {
+  return consommablesARacheter(etat).reduce(
+    (courant, consommable) =>
+      courant.stock[consommable] < besoinParJournee(courant.bebe.ageSemaines, consommable) &&
+      achatPossible(courant, consommable)
+        ? acheter(courant, consommable)
+        : courant,
+    etat,
+  );
+}
+
 /** « Jauges hautes » : l'Appliqué répond à un besoin dès que sa Jauge passe sous ce niveau (la sieste, sous 40 %). */
 const SEUIL_DE_L_APPLIQUE = 65;
 
@@ -86,6 +141,7 @@ export const applique: ProfilDeParent = {
   adopter(): Parent {
     const memoire = new MemoireDuJour();
     return {
+      faireLesCourses: coursesPrevoyantes,
       decider(etat, affaires) {
         memoire.suivre(etat);
         const { jauges } = etat;
@@ -163,6 +219,7 @@ export const distrait: ProfilDeParent = {
     let soinsDuJour = 0;
     let abandon = false;
     return {
+      faireLesCourses: coursesSurRappel,
       decider(etat, affaires) {
         memoire.suivre(etat);
         if (memoire.gestes === 0) {
@@ -195,6 +252,7 @@ export const negligent: ProfilDeParent = {
     const routine = (['satiete', 'proprete', 'amusement'] as const).filter((jauge) => jauge !== oubliee);
     let soinsDuJour = 0;
     return {
+      faireLesCourses: coursesDuStrictNecessaire,
       decider(etat, affaires) {
         memoire.suivre(etat);
         if (memoire.gestes === 0) soinsDuJour = tirage.entre(4, 6);
@@ -245,6 +303,7 @@ export const optimiseur: ProfilDeParent = {
   adopter(): Parent {
     const memoire = new MemoireDuJour();
     return {
+      faireLesCourses: coursesPrevoyantes,
       decider(etat, affaires) {
         memoire.suivre(etat);
         const avant = epanouissementTotal(etat.epanouissement);
@@ -283,6 +342,7 @@ export function repetitif(geste: Geste): ProfilDeParent {
     nom: `Répétitif (${geste.soin}${objet ? ` avec ${objet}` : ''})`,
     adopter(): Parent {
       return {
+        faireLesCourses: coursesPrevoyantes,
         decider: (etat) => (faisable(etat, geste) ? geste : COUCHER),
       };
     },

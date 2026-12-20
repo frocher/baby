@@ -1,7 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ageDuBebe, epanouissementTotal, type Jauges } from '../engine';
+import {
+  achatPossible,
+  acheter,
+  ageDuBebe,
+  epanouissementTotal,
+  EQUIPEMENTS,
+  type EquipementId,
+  type EtatPartie,
+  type Jauges,
+} from '../engine';
 import { atteinte, CIBLES, part, PROFILS, rapport, simulerEnfance, simulerProfil, type ProfilDeParent } from './index';
 
 describe('Simulateur', () => {
@@ -89,5 +98,22 @@ describe('Cibles', () => {
       .flatMap((fichier) => [...readFileSync(join(dossier, fichier), 'utf8').matchAll(/from\s+'(\.\.\/[^']+)'/g)].map(([, module]) => module));
 
     expect(new Set(importsDuMoteur)).toEqual(new Set(['../engine']));
+  });
+});
+
+describe('Courses', () => {
+  it('un Parent qui dépense tout en équipement sans racheter de consommables reçoit des Colis de Mamie', () => {
+    const toutEnEquipement = (etat: EtatPartie) =>
+      (Object.keys(EQUIPEMENTS) as EquipementId[]).reduce(
+        (courant, article) => (achatPossible(courant, article) ? acheter(courant, article) : courant),
+        etat,
+      );
+    const depensier: ProfilDeParent = {
+      nom: 'Dépensier',
+      adopter: (tirage) => ({ ...PROFILS.applique.adopter(tirage), faireLesCourses: toutEnEquipement }),
+    };
+
+    expect(simulerEnfance(depensier, 1).journees.some((journee) => journee.colisDeMamie)).toBe(true);
+    expect(simulerEnfance(PROFILS.applique, 1).journees.some((journee) => journee.colisDeMamie)).toBe(false);
   });
 });

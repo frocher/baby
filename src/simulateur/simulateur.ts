@@ -27,6 +27,8 @@ export type Decision = Geste | typeof ABANDONNER;
 
 /** Un Parent pendant une enfance : il peut garder une mémoire (Jauge oubliée, plan du jour…). */
 export interface Parent {
+  /** Les achats du matin à la Boutique (sans consommer de temps), avant le premier Soin. */
+  faireLesCourses(etat: EtatPartie): EtatPartie;
   /** Le prochain geste de la Journée en cours. */
   decider(etat: EtatPartie, affaires: Affaires): Decision;
 }
@@ -56,6 +58,8 @@ export interface BilanDeJournee {
   /** Jouets et livres différents utilisés. */
   objetsDistincts: number;
   abandonnee: boolean;
+  /** Mamie a dû déposer un colis : un consommable essentiel manquait, faute de Sous. */
+  colisDeMamie: boolean;
 }
 
 export interface Enfance {
@@ -89,8 +93,9 @@ export function simulerEnfance(profil: ProfilDeParent, graine: number): Enfance 
   return { journees, etatFinal: etat };
 }
 
-function jouerJournee(parent: Parent, depart: EtatPartie): [BilanDeJournee, EtatPartie] {
-  const affaires = affairesDuStade(depart.bebe.ageSemaines);
+function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, EtatPartie] {
+  const affaires = affairesDuStade(ouverture.bebe.ageSemaines);
+  const depart = parent.faireLesCourses(ouverture);
   let etat = depart;
   let soins = 0;
   let siestes = 0;
@@ -129,6 +134,7 @@ function jouerJournee(parent: Parent, depart: EtatPartie): [BilanDeJournee, Etat
       soinsDistincts: soinsDonnes.size,
       objetsDistincts: objets.size,
       abandonnee,
+      colisDeMamie: ouverture.journee.journal.some((vignette) => vignette.evenement === 'colisDeMamie'),
     },
     etat,
   ];

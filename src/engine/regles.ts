@@ -44,8 +44,8 @@ export const BAISSE_PAR_MINUTE: Jauges = {
 export const FATIGUE_PAR_STADE: Record<Stade, number> = {
   '0-6': 4,
   '6-12': 2.3,
-  '12-18': 1.6,
-  '18-36': 1,
+  '12-18': 1.8,
+  '18-36': 1.3,
 };
 
 export interface CalibrageSoin {

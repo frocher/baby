@@ -23,7 +23,7 @@ export interface Synthese {
     epanouissementFinal: number;
   };
   /** Part des Journées (0 à 1). */
-  parts: { jaugeAZero: number; abandonnees: number };
+  parts: { jaugeAZero: number; abandonnees: number; colisDeMamie: number };
   /** Siestes moyennes par Journée non abandonnée, à chaque Stade. */
   siestesParStade: Partial<Record<Stade, number>>;
 }
@@ -61,6 +61,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
     parts: {
       jaugeAZero: part(journees, (j) => j.jaugeAZero),
       abandonnees: part(journees, (j) => j.abandonnee),
+      colisDeMamie: part(journees, (j) => j.colisDeMamie),
     },
     siestesParStade: Object.fromEntries(
       stades.map((stade) => [stade, moyenneDes((j) => j.siestes, completes.filter((j) => j.stade === stade))]),
