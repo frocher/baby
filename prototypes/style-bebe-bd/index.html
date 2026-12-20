@@ -1,0 +1,610 @@
+<!doctype html>
+<!--
+  PROTOTYPE JETABLE — ticket « Style graphique du bébé » (frocher/baby#6), réouverture.
+  Question : la direction « BD humoristique semi-réaliste » tient-elle ?
+    - bébé encré, tête ≈ 1/4 du corps (plus grosse aux premiers Stades), expressions très jouées ;
+    - couches corps / tenue / cheveux / visage dessinées en GRIS NEUTRES puis recolorées
+      au runtime par gradient map (filtre SVG feComponentTransfer), comme prévu avec Nano Banana ;
+    - Journal en planche de BD : chaque Soin ou Événement devient une case avec bulle.
+  Trois mises en page radicalement différentes du Journal, via ?variant=A|B|C (← / → ou barre du bas).
+  L'« Atelier » (bouton en haut à droite) règle Stade, couleurs, coiffure et montre les couches.
+  Le dessin est un croquis vectoriel fait main : le rendu final viendra des images générées.
+  Ouvrir ce fichier dans un navigateur. Rien n'est sauvegardé. Ce code n'ira jamais en production.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE — Bébé en BD semi-réaliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink: #1c1410; --paper: #fbf7ee; }
+  body { margin: 0; min-height: 100vh; padding-bottom: 90px; font: 15px/1.35 system-ui, sans-serif; color: var(--ink); background: #efe9dc; }
+  svg { display: block; width: 100%; height: 100%; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- Case de BD (commune aux trois variantes) ---------- */
+  .case { position: relative; border: 3px solid var(--ink); background: #fff; overflow: hidden; min-height: 170px; }
+  .case .art { position: absolute; inset: 22px 0 0 0; display: flex; justify-content: center; }
+  .case .art svg { width: auto; height: 100%; }
+  .case .sol { position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: rgba(0,0,0,.06); border-top: 1.5px solid rgba(28,20,16,.35); }
+  .recit { position: absolute; top: 0; left: 0; z-index: 3; background: #fde58a; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink);
+    font: 15px/1 'Patrick Hand', cursive; padding: 4px 8px; text-transform: uppercase; letter-spacing: .3px; }
+  .recit.evt { background: #f7a08b; }
+  .bulle { position: absolute; z-index: 3; background: #fff; border: 2.5px solid var(--ink); border-radius: 50% / 45%;
+    font: 17px/1.05 'Patrick Hand', cursive; padding: 8px 12px; text-align: center; max-width: 55%; }
+  .bulle::after { content: ''; position: absolute; width: 14px; height: 14px; background: #fff; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); }
+  .bulle.bebe { right: 6%; top: 26%; }
+  .bulle.bebe::after { left: 14px; bottom: -9px; transform: rotate(45deg) skew(12deg, 12deg); }
+  .bulle.parent { left: 4%; bottom: 6%; border-radius: 6px; font-size: 15px; background: #fff; max-width: 48%; }
+  .bulle.parent::after { display: none; }
+  .bulle.parent::before { content: '— '; }
+  .bulle.cri { border-radius: 0; clip-path: polygon(0 10%, 12% 0, 25% 8%, 40% 0, 55% 9%, 70% 0, 85% 8%, 100% 0, 95% 30%, 100% 55%, 94% 75%, 100% 100%, 80% 92%, 60% 100%, 45% 92%, 28% 100%, 12% 92%, 0 100%, 5% 70%, 0 45%);
+    padding: 16px 18px; font-family: 'Bangers', cursive; font-size: 20px; background: #fff; letter-spacing: .5px; }
+  .bulle.cri::after { display: none; }
+  .ono { position: absolute; z-index: 2; left: 6%; top: 24%; font: 34px/1 'Bangers', cursive; color: #ffcf3a; -webkit-text-stroke: 2px var(--ink); transform: rotate(-12deg); letter-spacing: 1px; }
+  .case.nouvelle { animation: pop .35s ease-out; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+  .soins { display: flex; flex-wrap: wrap; gap: 6px; }
+  .soins button { border: 2px solid var(--ink); background: #fff; border-radius: 6px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--ink); }
+  .soins button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .soins button.evt { background: #f7a08b; }
+  .jauges { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .jauges span b { display: inline-block; width: 46px; height: 8px; border: 1.5px solid var(--ink); border-radius: 4px; vertical-align: middle; margin-left: 3px;
+    background: linear-gradient(90deg, #7cc08a var(--v), transparent var(--v)); }
+
+  /* ---------- Variante A : bandeau ---------- */
+  .vA { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  .vA header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .vA header h1 { margin: 0; font: 34px/1 'Bangers', cursive; letter-spacing: 1px; }
+  .vA .heure { font: 28px/1 'Patrick Hand', cursive; }
+  .vA .scene { display: grid; grid-template-columns: 1fr 230px; gap: 14px; }
+  .vA .scene .case { height: 430px; }
+  .vA .bande { display: flex; gap: 10px; overflow-x: auto; padding: 14px 2px 8px; scroll-behavior: smooth; }
+  .vA .bande .case { flex: 0 0 230px; height: 190px; }
+  .vA .soins { flex-direction: column; }
+  .vA .soins button { text-align: left; }
+  @media (max-width: 760px) { .vA .scene { grid-template-columns: 1fr; } .vA .scene .case { height: 330px; } .vA .soins { flex-direction: row; } }
+
+  /* ---------- Variante B : planche ---------- */
+  .vB { background: var(--paper); max-width: 900px; margin: 18px auto; padding: 22px 22px 26px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .vB .titre { text-align: center; margin-bottom: 14px; }
+  .vB .titre h1 { margin: 0; font: 44px/1 'Bangers', cursive; letter-spacing: 2px; }
+  .vB .titre p { margin: 4px 0 0; font: 18px 'Patrick Hand', cursive; }
+  .vB .planche { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 210px; gap: 10px; grid-auto-flow: dense; }
+  .vB .planche .large { grid-column: span 2; }
+  .vB .planche .haute { grid-row: span 2; }
+  .vB .planche .case.derniere { box-shadow: 0 0 0 4px #fde58a; }
+  .vB .marge { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 640px) { .vB .planche { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; } }
+
+  /* ---------- Variante C : carnet ---------- */
+  .vC { max-width: 1050px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+  .vC .gauche .case { height: 440px; margin-bottom: 12px; border-radius: 4px; }
+  .vC .droite { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.08); max-height: 620px; overflow: auto; }
+  .vC .droite h2 { margin: 0 0 8px; font: 22px 'Patrick Hand', cursive; }
+  .vC .ligne { display: grid; grid-template-columns: 48px 52px 1fr; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ddd; }
+  .vC .ligne .h { font: 600 13px system-ui; opacity: .6; }
+  .vC .ligne .av { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); overflow: hidden; background: #f4efe6; }
+  .vC .ligne .t b { display: block; font-size: 14px; }
+  .vC .ligne .t span { font: 17px 'Patrick Hand', cursive; }
+  .vC .ligne.evt .t b { color: #c2412b; }
+  .vC .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .vC .top h1 { margin: 0; font: 26px 'Patrick Hand', cursive; }
+  @media (max-width: 760px) { .vC { grid-template-columns: 1fr; } }
+
+  /* ---------- Atelier (outil du prototype, pas du design évalué) ---------- */
+  #atelier-btn { position: fixed; top: 12px; right: 12px; z-index: 10; background: #111; color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font: 600 14px system-ui; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  #atelier { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100%; z-index: 9; background: #fafafa; box-shadow: -8px 0 30px rgba(0,0,0,.25);
+    overflow-y: auto; padding: 54px 16px 90px; transform: translateX(105%); transition: transform .25s; font: 14px/1.3 system-ui; }
+  #atelier.ouvert { transform: none; }
+  #atelier h2 { font-size: 16px; margin: 0 0 6px; }
+  #atelier label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  #atelier .opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  #atelier .opts button { border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 4px 8px; }
+  #atelier .opts button.on { background: #222; color: #fff; border-color: #222; }
+  #atelier .opts button.sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  #atelier .opts button.sw.on { outline: 3px solid #222; outline-offset: 1px; }
+  #atelier .apercu { height: 300px; background: #fff; border: 1px solid #ddd; border-radius: 10px; }
+  #atelier .couches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #atelier .couches figure { margin: 0; text-align: center; font-size: 11px; }
+  #atelier .couches .c { height: 110px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+  #atelier .note { font-size: 12px; opacity: .7; }
+  #atelier .frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  #atelier .frise div { height: 130px; background: #fff; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; }
+  #atelier .frise div.on { outline: 3px solid #222; }
+
+  #proto-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+    background: #111; color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 11; white-space: nowrap; }
+  #proto-bar button { background: #333; color: #fff; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; }
+  #proto-bar small { font-weight: 400; opacity: .6; }
+</style>
+</head>
+<body>
+<!-- Filtres de gradient map : une table par couche, mise à jour quand on change une couleur. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filtres"></defs></svg>
+
+<main id="main"></main>
+<button id="atelier-btn">Atelier ▸</button>
+<aside id="atelier"></aside>
+<div id="proto-bar">
+  <button id="prev" aria-label="Variante précédente">←</button>
+  <span id="label"></span>
+  <button id="next" aria-label="Variante suivante">→</button>
+  <small>prototype</small>
+</div>
+
+<script>
+// ======================= Palettes (gradient map) =======================
+// Chaque couche est dessinée en 5 gris : #000 encre, #404040 ombre, #808080 base, #bfbfbf lumière, #fff blanc.
+// La table remplace chaque gris par une couleur : [encre, ombre, base, lumière, blanc].
+const INK = '#1c1410';
+const PEAU = {
+  claire:      [INK, '#d89a7c', '#f4cdb2', '#fde6d4', '#fff6ee'],
+  mate:        [INK, '#ad7350', '#d59f79', '#ebc29f', '#fbe6d2'],
+  foncée:      [INK, '#663b26', '#8d5638', '#b07552', '#d9a88a'],
+  'très foncée': [INK, '#3f2417', '#5d3520', '#7d4c31', '#a87457'],
+};
+const CHEVEUX = {
+  blond:  [INK, '#b48535', '#dcb766', '#f1d796', '#fbefcf'],
+  châtain:[INK, '#5a381f', '#86572f', '#ab7a4b', '#d2a77a'],
+  brun:   [INK, '#22160f', '#3a281c', '#5a4131', '#80654f'],
+  roux:   [INK, '#933a17', '#cb6530', '#e8905a', '#f6c09a'],
+  noir:   [INK, '#0c0c0c', '#222222', '#3c3c3c', '#666666'],
+};
+const YEUX = {
+  marron: [INK, '#3d2413', '#6b4423', '#9a6a3e', '#ffffff'],
+  bleu:   [INK, '#244d7d', '#3f78b5', '#86b2df', '#ffffff'],
+  vert:   [INK, '#2f5a2c', '#4f8a4a', '#8fbf86', '#ffffff'],
+  gris:   [INK, '#4c5660', '#7d8a94', '#b4bec6', '#ffffff'],
+};
+const TENUE = {
+  rose:     [INK, '#ad5666', '#e597a3', '#f6c9cf', '#fbf8f2'],
+  bleu:     [INK, '#335d8c', '#6f9fd0', '#b6d3ee', '#fbf8f2'],
+  moutarde: [INK, '#9a701a', '#d9a940', '#f0d48f', '#fbf8f2'],
+  sauge:    [INK, '#506e4f', '#8fb08b', '#c6dbc2', '#fbf8f2'],
+  rouge:    [INK, '#8e2b2b', '#cc4c4c', '#ee9a9a', '#fbf8f2'],
+};
+const STADES = ['0-6 mois', '6-12 mois', '12-18 mois', '18-36 mois'];
+const AGE_TITRE = ['4 mois', '9 mois', '15 mois', '2 ans'];
+const EXPRS = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'];
+const COIFFURES = ['courts', 'boucles', 'couettes'];
+
+const state = {
+  variant: new URLSearchParams(location.search).get('variant') || 'A',
+  stade: 2, peau: 'claire', cheveux: 'châtain', yeux: 'bleu', tenue: 'moutarde', coiffure: 'couettes',
+  recolor: true, exprAtelier: 'content', atelier: false,
+};
+
+function rgb(h) { return [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)); }
+function majFiltres() {
+  const f = (id, stops) => {
+    const c = stops.map(rgb);
+    return `<filter id="${id}" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="${c.map(x => x[0]).join(' ')}"/>
+        <feFuncG type="table" tableValues="${c.map(x => x[1]).join(' ')}"/>
+        <feFuncB type="table" tableValues="${c.map(x => x[2]).join(' ')}"/>
+      </feComponentTransfer></filter>`;
+  };
+  document.getElementById('filtres').innerHTML =
+    f('gm-corps', PEAU[state.peau]) + f('gm-cheveux', CHEVEUX[state.cheveux]) +
+    f('gm-visage', YEUX[state.yeux]) + f('gm-tenue', TENUE[state.tenue]);
+}
+
+// ======================= Dessin du bébé =======================
+const G = ['#000', '#404040', '#808080', '#bfbfbf', '#fff'];
+const P = (d, fill = G[2], sw = 2.4, extra = '') =>
+  `<path d="${d}" fill="${fill}" stroke="#000" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const T = (d, sw = 1.6, col = INK) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C = (x, y, r, fill = G[2], sw = 2.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#000" stroke-width="${sw}"/>`;
+const E = (x, y, rx, ry, fill = G[2], sw = 2.2) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="#000" stroke-width="${sw}"/>`;
+const mx = d => d.replace(/(-?\d+\.?\d*),/g, (m, x) => `${200 - parseFloat(x)},`); // symétrie gauche/droite (x → 200-x)
+let uid = 0;
+
+// Géométrie par Stade : tête (cx, cy, rx, ry) et parties du corps.
+const GEO = [
+  { cx: 100, cy: 98, rx: 33, ry: 35 },  // 0-6 mois, calé dans un transat
+  { cx: 100, cy: 88, rx: 30, ry: 32 },  // 6-12 mois, assis
+  { cx: 100, cy: 70, rx: 27, ry: 30 },  // 12-18 mois, debout mal assuré
+  { cx: 100, cy: 42, rx: 24, ry: 28 },  // 18-36 mois, debout (tête ≈ 1/4 du corps)
+];
+
+function teteForme({ cx, cy, rx, ry }) {
+  return `M${cx - rx},${cy} C${cx - rx},${cy - ry * 1.3} ${cx + rx},${cy - ry * 1.3} ${cx + rx},${cy}
+    C${cx + rx * 1.06},${cy + ry * .55} ${cx + rx * .55},${cy + ry} ${cx},${cy + ry * .98}
+    C${cx - rx * .55},${cy + ry} ${cx - rx * 1.06},${cy + ry * .55} ${cx - rx},${cy} Z`;
+}
+
+function corpsTete(g) {
+  const { cx, cy, rx, ry } = g;
+  const oreille = s => P(`M${cx + s * rx * .97},${cy - ry * .05} C${cx + s * rx * 1.3},${cy - ry * .15} ${cx + s * rx * 1.32},${cy + ry * .35} ${cx + s * rx * .95},${cy + ry * .3}`, G[2], 2.2)
+    + T(`M${cx + s * rx * 1.02},${cy + ry * .02} C${cx + s * rx * 1.15},${cy + ry * .05} ${cx + s * rx * 1.15},${cy + ry * .2} ${cx + s * rx * 1.02},${cy + ry * .22}`, 1.1);
+  return oreille(-1) + oreille(1) + P(teteForme(g), G[2], 2.6)
+    // ombre propre (côté droit) et lumière sur le front : c'est la gradient map qui les colore
+    + `<path d="M${cx + rx * .5},${cy - ry * .85} C${cx + rx * 1.02},${cy - ry * .3} ${cx + rx * .98},${cy + ry * .5} ${cx + rx * .3},${cy + ry * .93} C${cx + rx * .78},${cy + ry * .4} ${cx + rx * .82},${cy - ry * .3} ${cx + rx * .5},${cy - ry * .85} Z" fill="${G[1]}" opacity=".55"/>`
+    + `<ellipse cx="${cx - rx * .35}" cy="${cy - ry * .55}" rx="${rx * .28}" ry="${ry * .14}" fill="${G[3]}" opacity=".7" transform="rotate(-20 ${cx - rx * .35} ${cy - ry * .55})"/>`
+    // nez
+    + T(`M${cx - rx * .08},${cy + ry * .42} C${cx - rx * .02},${cy + ry * .5} ${cx + rx * .1},${cy + ry * .48} ${cx + rx * .12},${cy + ry * .4}`, 1.5);
+}
+
+function bouche(g, expr) {
+  const { cx, cy, rx, ry } = g, my = cy + ry * .64, w = rx * .3, R = '#7a2a2a', L = '#e07a7a';
+  const ouv = d => `<path d="${d}" fill="${R}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+  switch (expr) {
+    case 'content': return ouv(`M${cx - w},${my} C${cx - w * .6},${my + w * 1.1} ${cx + w * .6},${my + w * 1.1} ${cx + w},${my} C${cx + w * .4},${my + w * .25} ${cx - w * .4},${my + w * .25} ${cx - w},${my} Z`)
+      + T(`M${cx - w * 1.25},${my - 2} C${cx - w * 1.1},${my} ${cx - w * 1.05},${my + 1} ${cx - w},${my}`, 1.2) + T(`M${cx + w * 1.25},${my - 2} C${cx + w * 1.1},${my} ${cx + w * 1.05},${my + 1} ${cx + w},${my}`, 1.2);
+    case 'rigole': return ouv(`M${cx - w * 1.4},${my - 3} C${cx - w},${my + w * 2} ${cx + w},${my + w * 2} ${cx + w * 1.4},${my - 3} Z`)
+      + `<path d="M${cx - w * .7},${my + w * 1.05} C${cx - w * .3},${my + w * .6} ${cx + w * .3},${my + w * .6} ${cx + w * .7},${my + w * 1.05} C${cx + w * .3},${my + w * 1.45} ${cx - w * .3},${my + w * 1.45} ${cx - w * .7},${my + w * 1.05} Z" fill="${L}"/>`;
+    case 'pleure': return ouv(`M${cx - w * 1.3},${my + 3} C${cx - w},${my - w * .7} ${cx + w},${my - w * .7} ${cx + w * 1.3},${my + 3} C${cx + w * 1.15},${my + w * 1.9} ${cx - w * 1.15},${my + w * 1.9} ${cx - w * 1.3},${my + 3} Z`)
+      + `<ellipse cx="${cx}" cy="${my + w * 1.15}" rx="${w * .6}" ry="${w * .32}" fill="${L}"/>`;
+    case 'dort': return `<ellipse cx="${cx + 1}" cy="${my + 2}" rx="${w * .35}" ry="${w * .3}" fill="${R}" stroke="${INK}" stroke-width="1.5"/>`;
+    case 'boude': return T(`M${cx - w * .8},${my + 4} C${cx - w * .4},${my - 2} ${cx + w * .4},${my - 2} ${cx + w * .8},${my + 4}`, 2.2)
+      + `<path d="M${cx - w * .5},${my + 3} C${cx - w * .3},${my + 8} ${cx + w * .3},${my + 8} ${cx + w * .5},${my + 3}" fill="${L}" stroke="${INK}" stroke-width="1.4"/>`;
+    case 'surpris': return `<ellipse cx="${cx}" cy="${my + 3}" rx="${w * .5}" ry="${w * .7}" fill="${R}" stroke="${INK}" stroke-width="2"/>`;
+  }
+  return '';
+}
+
+// Yeux : la seule partie recolorée de la couche visage (iris) ; le reste de l'expression est à l'encre.
+function yeux(g, expr) {
+  const { cx, cy, rx, ry } = g, ey = cy + ry * .14, ew = rx * .19, eh = ry * .15;
+  let s = '';
+  [-1, 1].forEach(side => {
+    const ex = cx + side * rx * .38;
+    if (['rigole', 'pleure', 'dort'].includes(expr)) return; // yeux fermés : dessinés à l'encre dans expressionEncre
+    const k = expr === 'surpris' ? 1.25 : 1;
+    const w = ew * k, h = eh * k;
+    let forme = `M${ex - w},${ey} C${ex - w * .5},${ey - h * 1.25} ${ex + w * .5},${ey - h * 1.25} ${ex + w},${ey} C${ex + w * .5},${ey + h * 1.05} ${ex - w * .5},${ey + h * 1.05} ${ex - w},${ey} Z`;
+    if (expr === 'boude') { // paupière lourde, inclinée vers le nez
+      const hi = side === -1 ? [ey - h * .1, ey + h * .25] : [ey + h * .25, ey - h * .1];
+      forme = `M${ex - w},${hi[0]} L${ex + w},${hi[1]} C${ex + w * .5},${ey + h * 1.05} ${ex - w * .5},${ey + h * 1.05} ${ex - w},${hi[0]} Z`;
+    }
+    const id = 'oeil' + (uid++);
+    const ir = expr === 'surpris' ? h * .55 : h * .92;
+    const dx = expr === 'boude' ? -side * w * .25 : 0;
+    s += `<clipPath id="${id}"><path d="${forme}"/></clipPath>`
+      + `<path d="${forme}" fill="${G[4]}"/>`
+      + `<g clip-path="url(#${id})">
+          <circle cx="${ex + dx}" cy="${ey + h * .1}" r="${ir}" fill="${G[2]}"/>
+          <circle cx="${ex + dx}" cy="${ey + h * .1}" r="${ir}" fill="none" stroke="${G[1]}" stroke-width="1.2"/>
+          <circle cx="${ex + dx}" cy="${ey + h * .1}" r="${ir * .45}" fill="#000"/>
+          <circle cx="${ex + dx + ir * .35}" cy="${ey - ir * .3}" r="${ir * .28}" fill="${G[4]}"/></g>`
+      + `<path d="${forme}" fill="none" stroke="#000" stroke-width="1.3"/>`
+      // paupière supérieure, plus épaisse : c'est elle qui « encre » le regard
+      + T(expr === 'boude' ? `M${ex - w * 1.1},${side === -1 ? ey - h * .15 : ey + h * .3} L${ex + w * 1.1},${side === -1 ? ey + h * .3 : ey - h * .15}`
+          : `M${ex - w * 1.12},${ey + 1} C${ex - w * .55},${ey - h * 1.4} ${ex + w * .55},${ey - h * 1.4} ${ex + w * 1.1},${ey - h * .1}`, 2.8, '#000');
+  });
+  return s;
+}
+
+function expressionEncre(g, expr) {
+  const { cx, cy, rx, ry } = g, ey = cy + ry * .14, ew = rx * .19, eh = ry * .15, by = ey - eh * 2.3;
+  let s = '';
+  [-1, 1].forEach(side => {
+    const ex = cx + side * rx * .38, si = ex - side * ew; // si : bout intérieur (côté nez)
+    const so = ex + side * ew * 1.1;
+    // sourcils
+    const sourcil = {
+      content: `M${si},${by + 1} C${ex},${by - 3} ${so},${by - 1} ${so},${by + 2}`,
+      rigole: `M${si},${by - 1} C${ex},${by - 5} ${so},${by - 3} ${so},${by}`,
+      pleure: `M${si},${by - 5} C${ex},${by - 2} ${so},${by + 2} ${so},${by + 4}`,
+      dort: `M${si},${by + 3} C${ex},${by + 1} ${so},${by + 2} ${so},${by + 4}`,
+      boude: `M${si},${by + 7} C${ex},${by + 2} ${so},${by - 1} ${so},${by - 2}`,
+      surpris: `M${si},${by - 4} C${ex},${by - 10} ${so},${by - 8} ${so},${by - 3}`,
+    }[expr];
+    s += T(sourcil, expr === 'boude' ? 3 : 2.2);
+    // yeux fermés
+    if (expr === 'rigole') s += T(`M${ex - ew},${ey + 2} C${ex - ew * .4},${ey - eh * 1.6} ${ex + ew * .4},${ey - eh * 1.6} ${ex + ew},${ey + 2}`, 2.6);
+    if (expr === 'pleure') s += T(`M${ex + side * ew},${ey - eh * 1.1} L${ex - side * ew * .9},${ey} L${ex + side * ew},${ey + eh * 1.1}`, 2.6);
+    if (expr === 'dort') s += T(`M${ex - ew},${ey} C${ex - ew * .4},${ey + eh * 1.3} ${ex + ew * .4},${ey + eh * 1.3} ${ex + ew},${ey}`, 2.4)
+      + T(`M${ex - ew * .3},${ey + eh * .9} l-2,4 M${ex + ew * .2},${ey + eh * .95} l1,4.5 M${ex + side * ew * .8},${ey + eh * .5} l${side * 3},3`, 1.1);
+    if (expr === 'content') s += T(`M${ex - ew * .8},${ey + eh * 1.5} C${ex - ew * .3},${ey + eh * 1.9} ${ex + ew * .3},${ey + eh * 1.9} ${ex + ew * .8},${ey + eh * 1.5}`, 1);
+  });
+  // joues
+  const rose = expr === 'pleure' || expr === 'boude' ? .55 : .35;
+  s += [-1, 1].map(sd => `<ellipse cx="${cx + sd * rx * .6}" cy="${cy + ry * .47}" rx="${rx * .19}" ry="${ry * .11}" fill="#ef7f7f" opacity="${rose}"/>`).join('');
+  s += bouche(g, expr);
+  return s;
+}
+
+// Effets BD (larmes, Zzz, vapeur…), à l'encre et en couleurs fixes : jamais recolorés.
+function effets(g, expr) {
+  const { cx, cy, rx, ry } = g, top = cy - ry;
+  switch (expr) {
+    case 'pleure': return [-1, 1].map(sd => {
+      const x = cx + sd * rx * .45, y = cy + ry * .2;
+      return `<path d="M${x},${y} C${x + sd * 14},${y + 10} ${x + sd * 30},${y + 4} ${x + sd * 42},${y + 14}" fill="none" stroke="#7ec3f0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M${x + sd * 44},${y + 16} c${sd * 2},4 ${sd * -4},8 ${sd * -5},3 z" fill="#7ec3f0" stroke="${INK}" stroke-width="1"/>`;
+    }).join('') + T(`M${cx - rx * 1.25},${top + 6} l-8,-6 M${cx - rx * 1.3},${top + 16} l-10,-1 M${cx + rx * 1.25},${top + 6} l8,-6 M${cx + rx * 1.3},${top + 16} l10,-1`, 2);
+    case 'rigole': return T(`M${cx - rx * 1.25},${cy - 4} l-9,-4 M${cx - rx * 1.25},${cy + 6} l-10,2 M${cx + rx * 1.25},${cy - 4} l9,-4 M${cx + rx * 1.25},${cy + 6} l10,2`, 2)
+      + `<path d="M${cx + rx * .52},${cy + ry * .25} c3,5 -2,9 -4,5 z" fill="#7ec3f0" stroke="${INK}" stroke-width="1"/>`;
+    case 'dort': return `<text x="${cx + rx * .9}" y="${top + 4}" font-family="Bangers, cursive" font-size="${rx * .55}" fill="${INK}">Z</text>
+      <text x="${cx + rx * 1.3}" y="${top - 10}" font-family="Bangers, cursive" font-size="${rx * .42}" fill="${INK}">z</text>
+      <circle cx="${cx + rx * .3}" cy="${cy + ry * .72}" r="${rx * .1}" fill="#dff3ff" stroke="${INK}" stroke-width="1"/>`;
+    case 'boude': return [-1, 1].map(sd => `<path d="M${cx + sd * rx * 1.15},${top + 6} c${sd * 6},-4 ${sd * 6},-12 ${sd * 12},-12 c${sd * 2},-6 ${sd * 10},-6 ${sd * 12},0 c${sd * 6},1 ${sd * 5},9 0,10 z" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`).join('');
+    case 'surpris': return `<text x="${cx + rx * .85}" y="${top + 2}" font-family="Bangers, cursive" font-size="${rx * .9}" fill="#e2412b" stroke="${INK}" stroke-width="1.2">!</text>`
+      + T(`M${cx - rx * .9},${top - 2} l-6,-8 M${cx - rx * .5},${top - 8} l-2,-9 M${cx + rx * .5},${top - 8} l2,-9`, 1.8);
+  }
+  return '';
+}
+
+function cheveux(g, stade, coif) {
+  const { cx, cy, rx, ry } = g, top = cy - ry * .97;
+  if (stade === 0) return P(`M${cx - 6},${top + 3} C${cx - 12},${top - 9} ${cx + 4},${top - 16} ${cx + 6},${top - 6} C${cx + 3},${top - 10} ${cx - 4},${top - 8} ${cx - 1},${top + 1}`, G[2], 1.6)
+    + T(`M${cx + 6},${top + 2} c4,-7 9,-6 10,-3 M${cx - 14},${top + 4} c-2,-6 -7,-7 -9,-4`, 1.3);
+  if (stade === 1) return P(`M${cx - rx * .7},${top + ry * .35} C${cx - rx * .6},${top - 4} ${cx + rx * .6},${top - 4} ${cx + rx * .7},${top + ry * .35}
+      L${cx + rx * .4},${top + ry * .22} L${cx + rx * .15},${top + ry * .32} L${cx - rx * .1},${top + ry * .2} L${cx - rx * .35},${top + ry * .3} Z`, G[2], 1.8)
+    + P(`M${cx - 2},${top + 2} C${cx - 8},${top - 14} ${cx + 10},${top - 18} ${cx + 8},${top - 6}`, 'none', 2);
+  const cap = `M${cx - rx * 1.03},${cy - ry * .02} C${cx - rx * 1.12},${cy - ry * 1.38} ${cx + rx * 1.12},${cy - ry * 1.38} ${cx + rx * 1.03},${cy - ry * .02}`;
+  const reflet = `<path d="M${cx - rx * .55},${cy - ry * .78} C${cx - rx * .2},${cy - ry * .95} ${cx + rx * .2},${cy - ry * .95} ${cx + rx * .5},${cy - ry * .8}" fill="none" stroke="${G[3]}" stroke-width="3" stroke-linecap="round"/>`;
+  const meches = T(`M${cx - rx * .2},${cy - ry * .9} c-2,6 -6,10 -12,12 M${cx + rx * .25},${cy - ry * .85} c3,6 8,10 12,10`, 1.2, '#000');
+  if (coif === 'courts') return P(`${cap} L${cx + rx * .85},${cy - ry * .3} L${cx + rx * .6},${cy - ry * .5} L${cx + rx * .42},${cy - ry * .32} L${cx + rx * .1},${cy - ry * .55}
+      L${cx - rx * .2},${cy - ry * .36} L${cx - rx * .5},${cy - ry * .55} L${cx - rx * .8},${cy - ry * .32} Z`, G[2], 2.4) + reflet + meches;
+  if (coif === 'boucles') {
+    let s = '';
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI * (1.02 + i * .096);
+      s += C(cx + Math.cos(a) * rx * 1.02, cy - ry * .1 + Math.sin(a) * ry * 1.02, rx * .24, G[2], 1.8);
+    }
+    return P(`${cap} C${cx + rx * .7},${cy - ry * .45} ${cx - rx * .7},${cy - ry * .45} ${cx - rx * 1.03},${cy - ry * .02} Z`, G[2], 2) + s
+      + T(`M${cx - rx * .2},${cy - ry * .95} c4,-4 8,0 4,4 M${cx + rx * .4},${cy - ry * .85} c4,-4 8,0 4,4`, 1.2, '#000') + reflet;
+  }
+  // couettes : raie au milieu, deux couettes et des élastiques (couleur fixe)
+  const couette = sd => {
+    const x = cx + sd * rx * 1.12, y = cy - ry * .45;
+    return P(`M${x - sd * 4},${y - 6} C${x + sd * 22},${y - 22} ${x + sd * 30},${y + 6} ${x + sd * 18},${y + 22} C${x + sd * 14},${y + 10} ${x + sd * 6},${y + 4} ${x - sd * 2},${y + 6} Z`, G[2], 2.2)
+      + T(`M${x + sd * 8},${y - 6} c${sd * 8},4 ${sd * 10},12 ${sd * 8},18`, 1.1, '#000');
+  };
+  return couette(-1) + couette(1)
+    + P(`${cap} C${cx + rx * .8},${cy - ry * .3} ${cx + rx * .3},${cy - ry * .55} ${cx},${cy - ry * .7} C${cx - rx * .3},${cy - ry * .55} ${cx - rx * .8},${cy - ry * .3} ${cx - rx * 1.03},${cy - ry * .02} Z`, G[2], 2.4)
+    + T(`M${cx},${cy - ry * .72} L${cx},${cy - ry * .98}`, 1.4, '#000') + reflet;
+}
+function elastiques(g, stade, coif) {
+  if (stade < 2 || coif !== 'couettes') return '';
+  const { cx, cy, rx, ry } = g;
+  return [-1, 1].map(sd => `<circle cx="${cx + sd * rx * 1.1}" cy="${cy - ry * .48}" r="4" fill="#e2412b" stroke="${INK}" stroke-width="1.4"/>`).join('');
+}
+
+// Corps et tenue par Stade. Le corps (peau) = cou, bras, mains, jambes, pieds ; la tenue = tout le tissu.
+function silhouette(stade) {
+  const sym = d => d + ' ' + mx(d);
+  if (stade === 0) return {
+    decor: `<path d="M38,126 C38,88 162,88 162,126 L168,230 L32,230 Z" fill="#ece4d6" stroke="${INK}" stroke-width="2.4"/>`
+      + T('M48,140 C70,150 130,150 152,140', 1.2) + T('M40,226 L160,226', 1.2),
+    tenue: P('M68,138 C61,165 61,192 70,206 L130,206 C139,192 139,165 132,138 C120,126 80,126 68,138 Z')
+      + `<path d="M118,140 C132,160 132,190 124,204 L130,206 C139,192 139,165 132,138 Z" fill="${G[1]}" opacity=".5"/>`
+      + P('M73,198 C58,201 50,213 56,224 L84,224 C87,214 88,207 90,204 Z') + P(mx('M73,198 C58,201 50,213 56,224 L84,224 C87,214 88,207 90,204 Z'))
+      + P('M70,143 C59,159 61,174 74,180 L83,171 C75,167 73,157 79,149 Z') + P(mx('M70,143 C59,159 61,174 74,180 L83,171 C75,167 73,157 79,149 Z'))
+      + [150, 162, 174, 186].map(y => C(100, y, 2.2, G[4], 1.2)).join('') + T('M100,140 L100,196', 1, '#000'),
+    corps: C(82, 173, 6.5) + C(118, 173, 6.5),
+  };
+  if (stade === 1) {
+    const jambe = 'M76,186 C62,194 52,204 45,213 L54,223 C64,214 76,206 88,198 Z', bras = 'M70,134 C62,150 60,166 64,178 L75,178 C73,166 75,152 80,140 Z';
+    return {
+      decor: `<ellipse cx="100" cy="222" rx="80" ry="10" fill="rgba(0,0,0,.08)"/>`,
+      corps: P(jambe) + P(mx(jambe)) + E(46, 219, 10, 7) + E(154, 219, 10, 7) + P(bras) + P(mx(bras)) + C(69, 182, 7) + C(131, 182, 7)
+        + T('M58,206 c2,-2 5,-2 6,0 M142,206 c-2,-2 -5,-2 -6,0', 1.1), // plis de bourrelet
+      tenue: P('M70,128 C65,150 63,176 70,198 L130,198 C137,176 135,150 130,128 C120,118 80,118 70,128 Z')
+        + `<path d="M120,130 C132,150 132,180 126,196 L130,198 C137,176 135,150 130,128 Z" fill="${G[1]}" opacity=".5"/>`
+        + P('M70,128 C61,134 61,147 66,152 L81,146 Z') + P(mx('M70,128 C61,134 61,147 66,152 L81,146 Z'))
+        + P('M80,186 C88,198 112,198 120,186', G[3], 1.6) + T('M86,140 c6,8 4,18 -2,26 M114,150 c-4,8 -3,16 2,22', 1.1, '#000'),
+    };
+  }
+  if (stade === 2) {
+    const jambe = 'M76,170 C72,190 72,206 74,219 L91,219 C93,205 93,190 93,174 Z', bras = 'M60,108 C52,116 46,126 42,136 L51,140 C55,130 61,121 69,114 Z';
+    return {
+      decor: `<ellipse cx="100" cy="228" rx="60" ry="7" fill="rgba(0,0,0,.1)"/>`,
+      corps: P(jambe) + P(mx(jambe)) + E(80, 224, 14, 6) + E(120, 224, 14, 6) + P(bras) + P(mx(bras)) + C(45, 141, 7.5) + C(155, 141, 7.5)
+        + P('M92,96 L108,96 L108,106 L92,106 Z', G[1], 0),
+      tenue: P('M72,104 C76,97 124,97 128,104 L131,152 L69,152 Z') + `<path d="M116,104 L128,104 L131,152 L120,152 Z" fill="${G[1]}" opacity=".5"/>`
+        + P('M72,104 C63,107 57,113 56,119 L67,122 L76,114 Z') + P(mx('M72,104 C63,107 57,113 56,119 L67,122 L76,114 Z'))
+        + P('M67,146 L133,146 C133,170 120,180 113,180 L87,180 C80,180 67,170 67,146 Z', G[4], 2.4) // couche
+        + T('M78,160 c6,6 14,8 22,8 c8,0 16,-2 22,-8', 1, '#000') + T('M90,112 c-2,10 0,20 4,26', 1, '#000'),
+    };
+  }
+  // stade 3 : 18-36 mois, debout, t-shirt + salopette
+  const bras = 'M66,104 C60,120 58,136 60,148 L70,148 C70,135 72,121 77,108 Z';
+  return {
+    decor: `<ellipse cx="100" cy="229" rx="55" ry="6" fill="rgba(0,0,0,.1)"/>`,
+    corps: P('M92,66 L108,66 L108,80 L92,80 Z') + P(bras) + P(mx(bras)) + C(65, 152, 7) + C(135, 152, 7)
+      + P('M78,203 L93,203 L93,216 L78,216 Z') + P('M107,203 L122,203 L122,216 L107,216 Z'),
+    tenue: P('M76,82 C80,74 120,74 124,82 L127,132 L73,132 Z', G[3]) // t-shirt (ton clair)
+      + P('M76,82 L63,103 L75,110 L82,96 Z', G[3]) + P(mx('M76,82 L63,103 L75,110 L82,96 Z'), G[3])
+      + P('M72,126 L128,126 L131,206 L104,206 L100,162 L96,206 L69,206 Z') // salopette (ton de base)
+      + P('M84,98 L116,98 L116,128 L84,128 Z') + T('M84,99 L80,80 M116,99 L120,80', 3, '#000') + T('M84,99 L80,80 M116,99 L120,80', 1.4, G[2])
+      + C(86, 101, 2, G[4], 1) + C(114, 101, 2, G[4], 1) + P('M93,106 L107,106 L107,116 L93,116 Z', G[1], 1.2)
+      + `<path d="M112,128 L128,126 L131,206 L118,206 Z" fill="${G[1]}" opacity=".45"/>`
+      + T('M88,150 c2,10 2,22 0,34 M112,150 c-2,10 -2,22 0,34 M100,168 c-1,6 -2,10 -4,14', 1.1, '#000')
+      + P('M73,212 C73,206 95,206 96,213 L97,224 L70,224 Z', G[1]) + P(mx('M73,212 C73,206 95,206 96,213 L97,224 L70,224 Z'), G[1]), // chaussures
+  };
+}
+
+// opts : { stade, expr, coif, only: 'corps'|'tenue'|'cheveux'|'visage'|null, neutre, vue: 'pied'|'tete' }
+function bebe(o = {}) {
+  const stade = o.stade ?? state.stade, expr = o.expr ?? 'content', coif = o.coif ?? state.coiffure;
+  const neutre = o.neutre ?? !state.recolor, only = o.only;
+  const g = GEO[stade], sil = silhouette(stade);
+  const couche = (nom, contenu) => (!only || only === nom)
+    ? `<g ${neutre ? '' : `filter="url(#gm-${nom})"`}>${contenu}</g>` : '';
+  const vb = o.vue === 'tete' ? `${g.cx - g.rx * 1.5} ${g.cy - g.ry * 1.5} ${g.rx * 3} ${g.ry * 3}` : '0 0 200 240';
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+    ${only ? '' : sil.decor}
+    ${couche('tenue', sil.tenue)}
+    ${couche('corps', sil.corps + corpsTete(g))}
+    ${couche('visage', yeux(g, expr))}
+    ${(!only || only === 'visage') ? expressionEncre(g, expr) : ''}
+    ${couche('cheveux', cheveux(g, stade, coif))}
+    ${(!only || only === 'cheveux') ? elastiques(g, stade, coif) : ''}
+    ${only ? '' : effets(g, expr)}
+  </svg>`;
+}
+
+// ======================= Journal (données de démonstration) =======================
+// bb : réplique du bébé (babil avant 12 mois, mots ensuite) ; pa : voix off du Parent ; ono : onomatopée.
+const SOINS = {
+  reveil:   { nom: 'Réveil', min: 15, expr: 'content', bb: ['Aaaheu !', 'Ba-ba-ba !', 'Coucou !', 'C\'est le matin !'], bg: '#fff3d6' },
+  nourrir:  { nom: 'Nourrir', min: 20, expr: 'content', bb: ['Glou… glou…', 'Mmm-mmm !', 'Encore ompote !', 'Moi tout seul !'], pa: 'Doucement, personne ne va te le voler.', ono: 'GLOUP', bg: '#fdf0d5' },
+  changer:  { nom: 'Changer', min: 10, expr: 'surpris', bb: ['Heu ?', 'Ah ?', 'Caca !', 'C\'est pas moi.'], pa: 'On respire par la bouche, on respire par la bouche…', bg: '#eef6ea' },
+  bain:     { nom: 'Bain', min: 25, expr: 'rigole', bb: ['Hiii !', 'Hi hi hi !', 'Plouf !', 'Encore plouf !'], ono: 'SPLASH', bg: '#dff1fb' },
+  sieste:   { nom: 'Sieste', min: 90, expr: 'dort', bb: [], pa: 'Enfin. Silence. Café.', bg: '#e3e3f3' },
+  calin:    { nom: 'Câlin', min: 10, expr: 'content', bb: ['Mmmh.', 'Heu-heu.', 'Câlin !', 'Je t\'aime gros comme ça.'], pa: 'Mon petit bout.', bg: '#fbe4e6' },
+  histoire: { nom: 'Histoire', min: 15, expr: 'surpris', bb: ['Ooh !', 'Oooh !', 'Le loup !', 'Encore le loup !'], pa: '…et le loup souffla, souffla…', bg: '#f1e8fb' },
+  jouer:    { nom: 'Jouer', min: 30, expr: 'rigole', bb: ['Ah-ah !', 'Ta-taaa !', 'Encooore !', 'Je l\'ai fait tomber !'], ono: 'BADABOUM', bg: '#fff0e0' },
+  coucher:  { nom: 'Coucher', min: 0, expr: 'boude', bb: ['Nnnn !', 'Na !', 'Pas dodo !', 'Pas fatigué du tout !'], pa: 'Si, dodo.', bg: '#d9deef' },
+};
+const EVTS = {
+  couche:  { nom: 'Couche sale', evt: true, expr: 'pleure', bb: ['OUIIIN !', 'OUIIIN !', 'OUIIIN !', 'Ça pique !'], ono: 'PFRRRT', bg: '#f4ead2' },
+  doudou:  { nom: 'Doudou perdu', evt: true, expr: 'pleure', bb: ['OUAAAH !', 'Dou-dou !', 'DOUDOUUU !', 'Où il est Doudou ?!'], bg: '#f6e0dc' },
+  colere:  { nom: 'Grosse colère', evt: true, expr: 'boude', bb: ['Grrr !', 'Grrr !', 'NON !', 'C\'est MOI qui décide !'], pa: 'Respire. Tu es l\'adulte.', bg: '#f8dcd2' },
+};
+const journal = [];
+let minutes = 8 * 60;
+const jauges = { énergie: 90, satiété: 50, propreté: 80, amusement: 60 };
+const EFFETS = { nourrir: { satiété: 35 }, changer: { propreté: 60 }, bain: { propreté: 30, amusement: 15 }, sieste: { énergie: 40 }, calin: { amusement: 10 },
+  histoire: { amusement: 15, énergie: -5 }, jouer: { amusement: 30, énergie: -15 }, couche: { propreté: -60 }, doudou: { amusement: -20 }, colere: { énergie: -10 } };
+function ajouter(cle) {
+  const d = SOINS[cle] || EVTS[cle];
+  journal.push({ cle, d, h: minutes, nouvelle: true });
+  minutes += d.min ?? 5;
+  Object.entries(EFFETS[cle] || {}).forEach(([k, v]) => jauges[k] = Math.max(0, Math.min(100, jauges[k] + v)));
+  Object.keys(jauges).forEach(k => jauges[k] = Math.max(0, jauges[k] - 3));
+}
+['reveil', 'nourrir', 'couche', 'changer', 'jouer', 'sieste'].forEach(ajouter);
+journal.forEach(e => e.nouvelle = false);
+
+const hh = m => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
+function caseHTML(e, cls = '') {
+  const d = e.d, bb = d.bb[state.stade];
+  const cri = d.expr === 'pleure' || (d.expr === 'boude' && bb && bb.includes('!'));
+  return `<div class="case ${cls} ${e.nouvelle ? 'nouvelle' : ''}" style="background:${d.bg}">
+    <div class="recit ${d.evt ? 'evt' : ''}">${hh(e.h)} · ${d.nom}</div>
+    <div class="sol"></div>
+    <div class="art">${bebe({ expr: d.expr })}</div>
+    ${d.ono ? `<div class="ono">${d.ono}</div>` : ''}
+    ${bb ? `<div class="bulle bebe ${cri ? 'cri' : ''}">${bb}</div>` : ''}
+    ${d.pa ? `<div class="bulle parent">${d.pa}</div>` : ''}
+  </div>`;
+}
+const soinsHTML = () => `<div class="soins">${Object.entries(SOINS).filter(([k]) => k !== 'reveil').map(([k, d]) => `<button data-soin="${k}">${d.nom} <small>${d.min ? d.min + ' min' : ''}</small></button>`).join('')}
+  <button class="evt" data-soin="evt">⚡ Événement</button></div>`;
+const jaugesHTML = () => `<div class="jauges">${Object.entries(jauges).map(([k, v]) => `<span>${k}<b style="--v:${v}%"></b></span>`).join('')}</div>`;
+
+// ======================= Variantes =======================
+const VARIANTS = {
+  A: { nom: 'Bandeau', rendu: () => {
+    const der = journal[journal.length - 1];
+    return `<div class="vA">
+      <header><h1>Petit Bout · ${AGE_TITRE[state.stade]}</h1><span class="heure">${hh(minutes)}</span>${jaugesHTML()}</header>
+      <div class="scene">${caseHTML(der)}${soinsHTML()}</div>
+      <div class="bande" id="bande">${journal.slice(0, -1).map(e => caseHTML(e)).join('')}</div>
+    </div>`;
+  }, apres: () => { const b = document.getElementById('bande'); b.scrollLeft = b.scrollWidth; } },
+
+  B: { nom: 'Planche', rendu: () => {
+    // mise en page « dense » : une case sur quatre s'étale, les cases à cris prennent de la hauteur
+    const cases = journal.map((e, i) => {
+      let cls = i % 4 === 0 ? 'large' : '';
+      if (e.d.evt) cls = 'haute';
+      if (i === journal.length - 1) cls += ' derniere';
+      return caseHTML(e, cls);
+    }).join('');
+    const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'];
+    return `<div class="vB">
+      <div class="titre"><h1>Petit Bout</h1><p>Journée du ${jours[state.stade]} — ${AGE_TITRE[state.stade]} — il est ${hh(minutes)}</p></div>
+      <div class="planche">${cases}</div>
+      <div class="marge">${soinsHTML()}${jaugesHTML()}</div>
+    </div>`;
+  }, apres: () => { const d = document.querySelector('.derniere'); d && d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } },
+
+  C: { nom: 'Carnet', rendu: () => {
+    const der = journal[journal.length - 1];
+    return `<div class="vC">
+      <div class="gauche">
+        <div class="top"><h1>Petit Bout, ${AGE_TITRE[state.stade]}</h1><b>${hh(minutes)}</b></div>
+        ${caseHTML(der)}${soinsHTML()}<div style="margin-top:10px">${jaugesHTML()}</div>
+      </div>
+      <div class="droite"><h2>Journal</h2>
+        ${journal.slice().reverse().map(e => `<div class="ligne ${e.d.evt ? 'evt' : ''}">
+          <span class="h">${hh(e.h)}</span>
+          <span class="av">${bebe({ expr: e.d.expr, vue: 'tete' })}</span>
+          <span class="t"><b>${e.d.nom}</b><span>${e.d.bb[state.stade] || e.d.pa || ''}</span></span></div>`).join('')}
+      </div>
+    </div>`;
+  } },
+};
+const KEYS = Object.keys(VARIANTS);
+
+// ======================= Atelier =======================
+function atelierHTML() {
+  const btns = (k, vals, lbl = v => v) => vals.map(v => `<button data-k="${k}" data-v="${v}" class="${state[k] == v ? 'on' : ''}">${lbl(v)}</button>`).join('');
+  const sw = (k, pal) => Object.entries(pal).map(([n, s]) => `<button class="sw ${state[k] === n ? 'on' : ''}" data-k="${k}" data-v="${n}" title="${n}" style="background:linear-gradient(135deg, ${s[3]}, ${s[2]} 50%, ${s[1]})"></button>`).join('');
+  return `<h2>Atelier du bébé</h2>
+    <p class="note">Réglages communs aux trois variantes. Tout le Journal suit.</p>
+    <div class="apercu">${bebe({ expr: state.exprAtelier })}</div>
+    <label>Expression (aperçu)</label><div class="opts">${btns('exprAtelier', EXPRS)}</div>
+    <label>Stade</label><div class="frise">${STADES.map((s, i) => `<div data-stade="${i}" class="${i === state.stade ? 'on' : ''}" title="${s}">${bebe({ stade: i, expr: state.exprAtelier })}</div>`).join('')}</div>
+    <label>Peau</label><div class="opts">${sw('peau', PEAU)}</div>
+    <label>Cheveux</label><div class="opts">${sw('cheveux', CHEVEUX)}</div>
+    <label>Coiffure <small>(dès 12 mois)</small></label><div class="opts">${btns('coiffure', COIFFURES)}</div>
+    <label>Yeux</label><div class="opts">${sw('yeux', YEUX)}</div>
+    <label>Tenue</label><div class="opts">${sw('tenue', TENUE)}</div>
+    <label>Recoloration par gradient map</label><div class="opts">${btns('recolor', [true, false], v => v ? 'activée' : 'gris neutres (sources)')}</div>
+    <label>Les 4 couches (en haut : source neutre ; en bas : recolorée)</label>
+    <div class="couches">${['corps', 'tenue', 'cheveux', 'visage'].map(c => `<figure>
+      <div class="c">${bebe({ only: c, expr: state.exprAtelier, neutre: true })}</div>
+      <div class="c">${bebe({ only: c, expr: state.exprAtelier, neutre: false })}</div>${c}</figure>`).join('')}</div>
+    <p class="note">Chaque couche n'existe qu'en gris : une table de 5 couleurs (encre, ombre, base, lumière, blanc) la recolore au runtime.
+      Les effets BD (larmes, Zzz, vapeur), la bouche et les joues restent en couleurs fixes.</p>`;
+}
+
+// ======================= Rendu et barre =======================
+function render() {
+  majFiltres();
+  uid = 0;
+  const V = VARIANTS[state.variant] || VARIANTS.A;
+  document.getElementById('main').innerHTML = V.rendu();
+  V.apres && V.apres();
+  journal.forEach(e => e.nouvelle = false);
+  const at = document.getElementById('atelier');
+  at.classList.toggle('ouvert', state.atelier);
+  at.innerHTML = state.atelier ? atelierHTML() : '';
+  document.getElementById('label').textContent = `${state.variant} (${V.nom})`;
+  document.getElementById('atelier-btn').textContent = state.atelier ? 'Fermer ✕' : 'Atelier ▸';
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-soin]');
+  if (s) {
+    let k = s.dataset.soin;
+    if (k === 'evt') { const ks = Object.keys(EVTS); k = ks[Math.floor(Math.random() * ks.length)]; }
+    ajouter(k); return render();
+  }
+  const st = e.target.closest('[data-stade]');
+  if (st) { state.stade = +st.dataset.stade; return render(); }
+  const b = e.target.closest('#atelier [data-k]');
+  if (b) { const v = b.dataset.v; state[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; return render(); }
+});
+document.getElementById('atelier-btn').onclick = () => { state.atelier = !state.atelier; render(); };
+function go(d) {
+  const i = (KEYS.indexOf(state.variant) + d + KEYS.length) % KEYS.length;
+  state.variant = KEYS[i];
+  const u = new URL(location.href); u.searchParams.set('variant', state.variant);
+  history.replaceState(null, '', u);
+  render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, [contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+render();
+document.fonts && document.fonts.ready.then(render);
+</script>
+</body>
+</html>
