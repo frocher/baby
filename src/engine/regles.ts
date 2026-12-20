@@ -4,6 +4,7 @@
  * les cibles de calibrage passent (spec, section 16).
  */
 import type { Epanouissement, Jauges } from './etat';
+import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
@@ -94,8 +95,11 @@ export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];
 /** Chaque nuit, la Lassitude de chaque objet est multipliée par ce facteur (arrondi par défaut) : effacée en 2 Journées environ. */
 export const OUBLI_DE_LA_LASSITUDE = 0.5;
 
-/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait. */
+/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait (6 mois, fixé par la spec). */
 export const AGE_DES_ALIMENTS = 26;
+
+/** Âge (en semaines) à partir duquel le lit remplace le berceau (18 mois, fixé par la spec). */
+export const AGE_DU_LIT = 78;
 
 /**
  * Portions recommandées par catégorie et par Journée, selon l'âge (en semaines, par tranche).
@@ -110,6 +114,45 @@ export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial
 
 /** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
 export const BONUS_DE_PORTION = 1.5;
+
+/** Âges (en mois) des anniversaires : une Case offerte ouvre la Journée qui les franchit (fixé par la spec). */
+export const ANNIVERSAIRES = [12, 24] as const;
+
+/** Une Première fois est « en avance ! » si elle arrive au plus tant de semaines après son âge minimum (fixé par la spec). */
+export const AVANCE_EN_SEMAINES = 2;
+
+/** Prime de Sous versée à chaque Première fois. */
+export const PRIME_DE_PREMIERE_FOIS = 50;
+
+/** Seuil d'Épanouissement (du Domaine de la Première fois, ou total) à atteindre, en plus de l'âge minimum. */
+export const SEUILS_DES_PREMIERES_FOIS: Record<PremiereFoisId, number> = {
+  premierSourire: 20,
+  premierRire: 100,
+  attrapeUnObjet: 30,
+  premiereDent: 60,
+  premierBabillage: 40,
+  seTientAssis: 60,
+  quatrePattes: 90,
+  premierMot: 90,
+  premiersPas: 150,
+  premierBisou: 900,
+  mangeSeul: 250,
+  premierGribouillage: 200,
+  seLaveLesMains: 250,
+  premierePhrase: 250,
+  propreLeJour: 400,
+};
+
+/** Repères de la courbe de croissance de l'Album (taille en cm selon l'âge en semaines). Chiffres réinventés, sans effet sur le jeu. */
+export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] = [
+  { ageSemaines: 0, taille: 50 },
+  { ageSemaines: 13, taille: 61 },
+  { ageSemaines: 26, taille: 67 },
+  { ageSemaines: 52, taille: 75 },
+  { ageSemaines: 78, taille: 82 },
+  { ageSemaines: 104, taille: 87 },
+  { ageSemaines: 156, taille: 96 },
+];
 
 /** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
 export const SOINS_GUIDES_PAR_MAMIE = 4;

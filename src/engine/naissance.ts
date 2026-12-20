@@ -40,6 +40,9 @@ export function naitre(choix: ChoixDeNaissance, graine: number, date?: string): 
     mamie: { premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
     deblocages: [],
     lassitude: {},
+    sous: 0,
+    premieresFois: [],
+    doudouPrefere: null,
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
   };
 }

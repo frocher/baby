@@ -79,6 +79,17 @@ describe('Scènes des Cases spéciales', () => {
     expect(sceneSpeciale({ type: 'anniversaire', ans: 2 })).toBe('anniversaire.2');
   });
 
+  it('illustre la grande Case d\'une Première fois', () => {
+    const etat = nouveauNe();
+    const epanoui: EtatPartie = {
+      ...etat,
+      bebe: { ...etat.bebe, ageSemaines: 6 },
+      epanouissement: { alimentation: 5000, hygiene: 5000, curiosite: 5000, langage: 5000, motricite: 5000 },
+    };
+
+    expect(appliquerSoin(epanoui, 'calin').cases[1]?.scene).toBe('premiereFois.premierSourire');
+  });
+
   it('illustre le Trousseau qui ouvre la première Journée', () => {
     expect(nouveauNe().journee.ouverture?.scene).toBe('trousseau');
   });

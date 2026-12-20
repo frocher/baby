@@ -25,6 +25,6 @@ export function presentationDeLaCase(
     large: (rang + 1) % RYTHME_DES_CASES_LARGES === 0,
     derniere: rang === nombreDeCases - 1,
     bulle: vignette.expression === 'content' ? 'parole' : 'cri',
-    ...(ONOMATOPEES.includes(vignette.soin) && { onomatopee: `onomatopee.${vignette.soin}` }),
+    ...(vignette.soin && ONOMATOPEES.includes(vignette.soin) && { onomatopee: `onomatopee.${vignette.soin}` }),
   };
 }

@@ -4,7 +4,9 @@ import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  PRIME_DE_PREMIERE_FOIS,
   stadeDuBebe,
+  type Bebe,
   type Case,
   type EtatPartie,
   type Jauges,
@@ -12,6 +14,7 @@ import {
 import { BoutonSon } from './BoutonSon';
 import { expressionDuFilet } from './cases/filet';
 import { Illustration } from './cases/Illustration';
+import { formatDeLaScene } from './cases/manifeste';
 import { presentationDeLaCase } from './cases/presentation';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
@@ -135,13 +138,21 @@ function Planche({ partie }: { partie: EtatPartie }) {
 }
 
 function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; partie: EtatPartie }) {
-  const intl = useIntl();
   const { bebe } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const premiereFois = vignette.premiereFois !== undefined;
+  const format = vignette.scene ? formatDeLaScene(vignette.scene) : premiereFois ? 'paysage' : 'carre';
   const { large, derniere, bulle, onomatopee } = presentationDeLaCase(vignette, rang, partie.journee.journal.length);
-  const classes = ['case', 'case-illustree', 'format-carre', large && 'case-large', derniere && 'case-derniere'];
+  const classes = [
+    'case',
+    'case-illustree',
+    `format-${format}`,
+    premiereFois && 'case-grande case-premiere-fois',
+    large && format === 'carre' && 'case-large',
+    derniere && 'case-derniere',
+  ];
   return (
-    <li className={classes.filter(Boolean).join(' ')} data-testid="case" data-scene={vignette.scene} data-format="carre">
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case" data-scene={vignette.scene} data-format={format}>
       <Illustration
         scene={vignette.scene}
         apparence={partie.naissance.apparence}
@@ -150,15 +161,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
         expression={expressionDuFilet(vignette)}
       />
       <div className="texte-case">
-        <p className="recitatif">
-          <FormattedMessage
-            id="case.recitatif"
-            values={{
-              heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-              soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
-            }}
-          />
-        </p>
+        <RecitatifDeCase vignette={vignette} bebe={bebe} />
         {vignette.expression !== 'content' && (
           <p className={`expression expression-${vignette.expression}`}>
             <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
@@ -177,6 +180,36 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
         </p>
       </div>
     </li>
+  );
+}
+
+/** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
+export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
+  const intl = useIntl();
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  if (vignette.premiereFois) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage
+          id="premiereFois.annonce"
+          values={{ titre: intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs) }}
+        />{' '}
+        <span className="prime">
+          <FormattedMessage id="premiereFois.prime" values={{ sous: PRIME_DE_PREMIERE_FOIS }} />
+        </span>
+      </p>
+    );
+  }
+  return (
+    <p className="recitatif">
+      <FormattedMessage
+        id="case.recitatif"
+        values={{
+          heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
+          soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
+        }}
+      />
+    </p>
   );
 }
 
