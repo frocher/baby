@@ -83,7 +83,7 @@ export const CIBLES: readonly Cible[] = [
     max: 0.65,
     unite: '%',
     attendue: '#40',
-    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Il manque les Imprévus et leur baisse accélérée quand on n'y répond pas (#31), le réveil nocturne",
+    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Même un Coucher raté à 70 de malus (réveil à 20 % d'énergie) laisse le Distrait à 65,3 %. Il manque la baisse accélérée pendant un Imprévu sans réponse (#31) et le réveil nocturne",
   },
   {
     famille: 'Bien-être',
