@@ -3,9 +3,9 @@
  * avec la bonne expression, sur un fond uni de la couleur du Stade. Module pur.
  */
 import type { Case, Stade } from '../../engine';
+import type { ExpressionDeCalque } from '../apparence/recoloration';
 
-/** Les 6 expressions des calques du Bébé (spec §12.2). */
-export type ExpressionDeCalque = 'content' | 'rigole' | 'pleure' | 'dort' | 'boude' | 'surpris';
+export type { ExpressionDeCalque };
 
 export function expressionDuFilet(vignette: Pick<Case, 'soin' | 'expression' | 'scene'>): ExpressionDeCalque {
   if (vignette.expression === 'pleurs') return 'pleure';

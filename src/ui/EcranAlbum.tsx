@@ -52,6 +52,7 @@ export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieres
 /** Le contenu de l'Album : Case de naissance, Premières fois, courbe de croissance, Doudou préféré. */
 export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
   const { bebe } = souvenirs;
+  const intl = useIntl();
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   const titreDoudou = useId();
   return (
@@ -65,7 +66,7 @@ export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
             <FormattedMessage id="album.doudou" />
           </h2>
           <p>
-            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: souvenirs.doudouPrefereDecouvert }} />
+            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: intl.formatMessage({ id: `objet.${souvenirs.doudouPrefereDecouvert}` }) }} />
           </p>
         </section>
       )}
@@ -81,9 +82,7 @@ export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 
     <article className="case case-naissance format-paysage" data-testid="case-naissance" data-format="paysage">
       <Illustration
         scene={sceneSpeciale({ type: 'naissance' })}
-        apparence={naissance.apparence}
-        bebe={bebe}
-        stade={stadeDuBebe(0)}
+        portrait={{ bebe, apparence: naissance.apparence, stade: stadeDuBebe(0) }}
         expression="content"
         libelleDuFilet="naissance.apercu"
       />
@@ -149,9 +148,7 @@ function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisV
         <RecitatifDeCase vignette={vecue.case} bebe={bebe} />
         <Illustration
           scene={vecue.case.scene}
-          apparence={apparence}
-          bebe={bebe}
-          stade={stadeDuBebe(vecue.ageSemaines)}
+          portrait={{ bebe, apparence, stade: stadeDuBebe(vecue.ageSemaines) }}
           expression="content"
         />
       <p className="age-premiere-fois">

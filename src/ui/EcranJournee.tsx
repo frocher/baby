@@ -6,17 +6,14 @@ import {
   epanouissementTotal,
   estUnImprevu,
   PRIME_DE_PREMIERE_FOIS,
-  stadeDuBebe,
   type Bebe,
   type Case,
   type EtatPartie,
   type Jauges,
-  stadeDe,
 } from '../engine';
-import { colorisPorte } from './apparence/palettes';
 import { BoutonSon } from './BoutonSon';
 import { expressionDuFilet } from './cases/filet';
-import { Illustration } from './cases/Illustration';
+import { Illustration, portraitDe } from './cases/Illustration';
 import { formatDeLaScene } from './cases/manifeste';
 import { presentationDeLaCase } from './cases/presentation';
 import { recitatifDeLaCase, texteDeLaCase } from './cases/texte';
@@ -139,10 +136,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
               </p>
               <Illustration
                 scene={journee.ouverture.scene}
-                apparence={partie.naissance.apparence}
-                coloris={colorisPorte(partie)}
-                bebe={bebe}
-                stade={stadeDe(partie)}
+                portrait={portraitDe(partie)}
                 expression="content"
               />
               <p className="bulle">
@@ -220,10 +214,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
         <RecitatifDeCase vignette={vignette} bebe={bebe} />
         <Illustration
           scene={vignette.scene}
-          apparence={partie.naissance.apparence}
-          coloris={colorisPorte(partie)}
-          bebe={bebe}
-          stade={stadeDuBebe(bebe.ageSemaines)}
+          portrait={portraitDe(partie)}
           expression={expressionDuFilet(vignette)}
         />
         {vignette.expression !== 'content' && (
