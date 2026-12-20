@@ -76,6 +76,7 @@ Détail : [« Rythme du temps et durée des soins »](https://github.com/frocher
 | Coucher | 30 (rituel du soir) | 20 | termine la Journée |
 
 - Un Soin ne descend **jamais sous la moitié** de sa durée de base.
+- Jouer, la Sieste ou l'histoire longue **plus longtemps** : l'Épanouissement gagné croît comme la durée (jouer une heure vaut quatre jeux d'un quart d'heure), l'effet sur les Jauges moins vite. Enchaîner des Soins courts n'est donc pas plus rentable que prendre son temps.
 - La plupart des Soins consomment des objets ou demandent un équipement : réapprovisionner fait partie de la boucle.
 - **Déblocages** de Soins et d'options par Première fois ou par âge (voir [section 5](#5-progression)).
 - **Seul accélérateur** : les Soins raccourcis (Premières fois, équipement super). Pas de Journée bonus ni de « rythme libre ».
@@ -200,7 +201,7 @@ Détail : [« Monnaie, objets et boutique »](https://github.com/frocher/baby/is
   - **Allocation** : **100 Sous** à chaque nouvelle Journée ;
   - **prime de Première fois** ;
   - **prime de Rentrée**, plus forte selon la Mention.
-- **Repères** : une Journée de consommables coûte environ 70 Sous. Objets durables : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super ; **+25 % par Stade**.
+- **Repères** : une Journée de consommables coûte environ 70 Sous. Objets durables : environ 1 Allocation en simple, 2 à 3 en bon, 4 à 6 en super (4 pour un jouet ou un livre, 6 pour l'équipement) ; **+25 % par Stade**.
 - **Colis de Mamie** : si un consommable essentiel (couches, lait, aliments) manque au début d'une Journée et que le Parent n'a pas de quoi le racheter, Mamie dépose un colis de dépannage, mis en scène par une Case. On n'est jamais bloqué.
 - **Météo** légère par Journée, qui suit les saisons du Bébé (une saison ≈ 6 Journées). Une tenue adaptée donne un bonus à la Balade ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade. Une tenue est **adaptée** quand sa saison convient à la Météo du jour : neige → hiver ; pluie → automne ou hiver ; soleil → été ou printemps (hiver par un soleil d'hiver) ; nuages → la saison du Bébé. Le Bébé porte une tenue adaptée à sa taille s'il en possède une.
 - **Ni usure, ni péremption, ni revente, ni destruction.** On peut **ranger** un objet.

@@ -52,10 +52,10 @@ export const BAISSE_PENDANT_LE_SOMMEIL = 0.5;
  * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
  */
 export const FATIGUE_PAR_STADE: Record<Stade, number> = {
-  '0-6': 4.4,
-  '6-12': 2.7,
-  '12-18': 2.2,
-  '18-36': 1.7,
+  '0-6': 4.75,
+  '6-12': 3.0,
+  '12-18': 2.4,
+  '18-36': 1.78,
 };
 
 export interface CalibrageSoin {
@@ -82,21 +82,22 @@ export interface CalibrageSoin {
  */
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   calin: { duree: 10, effet: { amusement: 10 }, gains: { langage: 1.98 } },
-  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.3 } },
-  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.45 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.9 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.9 } },
   nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 14.46 } },
-  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 4.02, curiosite: 1.61 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2.05, curiosite: 1.61 } },
-  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.56, motricite: 1.5 } },
-  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 5.06, motricite: 2.7 } },
+  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3.65, curiosite: 1.45 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 1.55, curiosite: 1.3 } },
+  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.85, motricite: 1.45 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 4.95, motricite: 2.65 } },
   sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 4 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
   coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1.98 } },
 };
 
 /**
- * Quand le Parent choisit une durée plus longue (Jouer, Sieste, histoire longue),
- * l'effet croît moins vite que la durée : effet × (durée / durée de base) ^ exposant.
+ * Quand le Parent choisit une durée plus longue (Jouer, Sieste, histoire longue), l'effet sur les
+ * Jauges croît moins vite que la durée : effet × (durée / durée de base) ^ exposant. L'Épanouissement,
+ * lui, croît comme la durée : jouer une heure vaut quatre jeux d'un quart d'heure.
  */
 export const RENDEMENT_DE_LA_DUREE = 0.75;
 
@@ -121,7 +122,7 @@ export const FREIN_JAUGE_VIDE = 0.25;
  * d'une Jauge vide : un Bébé épuisé n'apprend presque plus. Sans lui, l'Optimiseur laissait
  * l'énergie filer jusqu'à 0 % dans un tiers de ses Journées plutôt que de prendre une Sieste.
  */
-export const SEUIL_DU_FREIN = 30;
+export const SEUIL_DU_FREIN = 25;
 
 /**
  * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
@@ -193,8 +194,11 @@ export const JOURNEES_DU_PLEIN = 5;
 /** Mamie rappelle de refaire le plein quand il reste moins de Journées que ce seuil. */
 export const SEUIL_DU_RAPPEL = 2;
 
-/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super. */
-export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 500 };
+/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 6 en super. */
+export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 600 };
+
+/** Prix d'un jouet ou d'un livre selon sa Qualité : le super, plus petit qu'un meuble, coûte un peu moins. */
+export const PRIX_DES_JOUETS_ET_LIVRES: Record<Qualite, number> = { simple: 100, bon: 250, super: 400 };
 
 /**
  * Ce que l'équipement fait aux Jauges que le Soin fait remonter (facteur sur ses effets positifs).
@@ -329,7 +333,7 @@ export const BONUS_DE_LA_MARCHE = 1.3;
 export const BONUS_DES_MORCEAUX = 1.2;
 
 /** Imprévus (#31) : tant qu'un Imprévu attend sa réponse, la baisse de sa Jauge est multipliée par ce facteur. */
-export const ACCELERATION_D_UN_IMPREVU = 4;
+export const ACCELERATION_D_UN_IMPREVU = 2;
 
 /** Imprévus (#31) : Épanouissement gagné dans le Domaine lié quand le Soin suivant y répond. */
 export const BONUS_DE_REPONSE_IMMEDIATE = 3.6;
@@ -372,11 +376,11 @@ export const MALUS_DU_REVEIL_NOCTURNE = 8;
 
 /**
  * Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la
- * Personnalité. L'effet reste discret (±5 %) : les Domaines de l'Appliqué étant équilibrés, il
+ * Personnalité. L'effet reste discret (±3,5 %) : les Domaines de l'Appliqué étant équilibrés, il
  * suffit à placer le favorisé en tête et le freiné en dernier dans ~70 % des enfances ; plus fort,
- * la Personnalité deviendrait lisible presque à coup sûr (≈ 80 % dès ±6 %).
+ * la Personnalité deviendrait lisible presque à coup sûr (≈ 90 % dès ±5 %).
  */
-export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.05, freine: 0.95 } as const;
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.035, freine: 0.965 } as const;
 
 /**
  * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes
@@ -406,8 +410,8 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<Stade, number>> = {
 
 /**
  * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
- * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 860 ; ses
- * enfances vont de ≈ 8 750 à 8 980, l'Optimiseur dépasse 9 800) ; « Plein de curiosité » sous tout
+ * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 970 ; ses
+ * enfances vont de ≈ 8 900 à 9 150, l'Optimiseur en moyenne à ≈ 9 370) ; « Plein de curiosité » sous tout
  * l'Appliqué et au-dessus de tout le Distrait (≈ 3 200 à 3 560) ; « Bien dans ses chaussons » sous le
  * Distrait et au-dessus du Négligent (≈ 340 à 830). En dessous : « À son rythme ».
  * Les enfances de l'Appliqué étant très groupées, le seuil le plus haut est sensible : à recaler
@@ -416,7 +420,7 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<Stade, number>> = {
 export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
   bienDansSesChaussons: 2000,
   pleinDeCuriosite: 6000,
-  pretAConquerirLeMonde: 8862,
+  pretAConquerirLeMonde: 8974,
 };
 
 /** La prime de Rentrée, plus forte selon la Mention. */

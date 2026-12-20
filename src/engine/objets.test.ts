@@ -118,12 +118,12 @@ describe('Jouets et livres', () => {
     expect(() => acheter(apres, jouet!)).toThrow(AchatImpossible);
   });
 
-  it('le prix suit la Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super', () => {
+  it('le prix suit la Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 4 en super', () => {
     const parQualite = (qualite: string) => catalogue.find(([, o]) => o.qualite === qualite && o.stade === '0-6')![0];
 
     expect(prix(riche(), parQualite('simple'))).toBe(100);
     expect(prix(riche(), parQualite('bon'))).toBe(250);
-    expect(prix(riche(), parQualite('super'))).toBe(500);
+    expect(prix(riche(), parQualite('super'))).toBe(400);
   });
 });
 

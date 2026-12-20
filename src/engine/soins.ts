@@ -481,12 +481,13 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     return { etat: rentree, cases: [caseDeRentree] };
   }
   const duree = dureeDuSoin(etat, soin, options);
-  const echelle = echelleDeLaDuree(soin, duree, options);
+  const echelle = echelleDeLaDuree(soin, duree, options, RENDEMENT_DE_LA_DUREE);
   const doudou = options.doudou ?? doudouParDefaut(etat, soin);
   const reponse = repondreALImprevu(etat, soin, SOINS[soin].doudou ? doudou : undefined);
   const jauges = jaugesApresLeSoin(etat, soin, duree, echelle, doudou, reponse);
   const [caseDuSoin, hasard] = tirerLaCaseDuSoin(etat, soin, options, doudou, jauges, reponse);
-  const progres = progresDuSoin(etat, soin, options, echelle, jauges);
+  // L'Épanouissement croît comme la durée choisie : enchaîner des Soins courts n'est pas plus rentable.
+  const progres = progresDuSoin(etat, soin, options, echelleDeLaDuree(soin, duree, options, 1), jauges);
   const consommable = consommableDuSoin(etat, soin, options);
   const minute = etat.journee.minute + duree;
   const apresLeSoin: EtatPartie = {
@@ -515,10 +516,10 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   return finirLaJourneeA20Heures(etat, apresLesEvenements, cases, jauges);
 }
 
-/** Jouer, la Sieste ou l'histoire longue plus longtemps : l'effet croît moins vite que la durée. */
-function echelleDeLaDuree(soin: SoinId, duree: number, options: OptionsDeSoin): number {
+/** Jouer, la Sieste ou l'histoire longue plus longtemps : effet ou gain × (durée / durée de base) ^ rendement. */
+function echelleDeLaDuree(soin: SoinId, duree: number, options: OptionsDeSoin, rendement: number): number {
   const choisie = options.duree !== undefined || options.histoireLongue;
-  return choisie ? Math.pow(duree / CALIBRAGE_DES_SOINS[soin].duree, RENDEMENT_DE_LA_DUREE) : 1;
+  return choisie ? Math.pow(duree / CALIBRAGE_DES_SOINS[soin].duree, rendement) : 1;
 }
 
 /**

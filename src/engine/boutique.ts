@@ -30,6 +30,7 @@ import {
   LOTS,
   PORTIONS_PAR_AGE,
   PRIX_DE_L_EQUIPEMENT,
+  PRIX_DES_JOUETS_ET_LIVRES,
   PRIX_D_UN_DOUDOU,
   PRIX_D_UNE_TENUE,
   PRIX_DES_CHAUSSURES,
@@ -98,7 +99,7 @@ export function estObjetDurable(article: Article): article is ArticleDurable {
 
 function prixDeBase(article: Article): number {
   if (estEquipement(article)) return PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite];
-  if (estJouetOuLivre(article)) return PRIX_DE_L_EQUIPEMENT[JOUETS_ET_LIVRES[article].qualite];
+  if (estJouetOuLivre(article)) return PRIX_DES_JOUETS_ET_LIVRES[JOUETS_ET_LIVRES[article].qualite];
   if (estDoudou(article)) return PRIX_D_UN_DOUDOU;
   if (estTenue(article)) return PRIX_D_UNE_TENUE;
   if (article === CHAUSSURES_DE_MARCHE) return PRIX_DES_CHAUSSURES;

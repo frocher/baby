@@ -95,6 +95,14 @@ describe('Épanouissement', () => {
     expect(gainAvecLaPropreteA(0)).toBeLessThan(gainAvecLaPropreteA(10));
   });
 
+  it("jouer une heure rapporte autant que quatre jeux d'un quart d'heure : enchaîner des Soins courts n'est pas plus rentable", () => {
+    const etat = avecJauges(partout(70));
+    const unQuartDHeure = gain(etat, 'jouer', { duree: 15, objet: 'mobileMusical' });
+    const uneHeure = gain(etat, 'jouer', { duree: 60, objet: 'mobileMusical' });
+
+    expect(uneHeure).toBeGreaterThan(3.5 * unQuartDHeure);
+  });
+
   it('un Domaine très développé progresse plus lentement', () => {
     const debutant = nouveauNe();
     const avance: EtatPartie = { ...debutant, epanouissement: { ...debutant.epanouissement, alimentation: 2000 } };

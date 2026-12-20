@@ -48,13 +48,13 @@ describe('Équipement', () => {
     for (const parQualite of qualites.values()) expect(parQualite).toEqual(new Set(['simple', 'bon', 'super']));
   });
 
-  it('coûte environ 1 Allocation en simple, 2 à 3 en bon, 5 en super, +25 % par Stade', () => {
+  it('coûte environ 1 Allocation en simple, 2 à 3 en bon, 6 en super, +25 % par Stade', () => {
     const etat = nouveauNe();
 
     expect(prix(etat, 'biberon')).toBe(100);
     expect(prix(etat, 'kitBiberons')).toBe(250);
-    expect(prix(etat, 'chauffeBiberon')).toBe(500);
-    expect(prix(aAge(etat, 26), 'chauffeBiberon')).toBe(625);
+    expect(prix(etat, 'chauffeBiberon')).toBe(600);
+    expect(prix(aAge(etat, 26), 'chauffeBiberon')).toBe(750);
   });
 
   it('s\'achète une seule fois, sans usure', () => {
