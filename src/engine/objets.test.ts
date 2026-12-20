@@ -3,6 +3,9 @@ import {
   AchatImpossible,
   appliquerSoin,
   changerDeColoris,
+  colorisPossible,
+  rangementPossible,
+  sortiePossible,
   choixDuSoin,
   journeesRestantes,
   estRange,
@@ -321,6 +324,9 @@ describe('Tenues et Coloris', () => {
     expect(apres.coloris['tenue-ete-0-6']).toBe('lavande');
     expect(apres.sous).toBe(etat.sous);
     expect(apres.journee.minute).toBe(etat.journee.minute);
+    expect(colorisPossible(etat, 'tenue-ete-0-6', 'lavande')).toBe(true);
+    expect(colorisPossible(etat, 'tenue-ete-6-12', 'lavande')).toBe(false);
+    expect(colorisPossible(etat, 'tenue-ete-0-6', 'prune')).toBe(false);
     expect(() => changerDeColoris(etat, 'tenue-ete-6-12', 'lavande')).toThrow();
   });
 
@@ -431,8 +437,13 @@ describe('Ranger un objet', () => {
     expect(tenuePortee(ranger(etat, 'tenue-ete-0-6'))).not.toBe('tenue-ete-0-6');
   });
 
-  it('on ne range que ce qu\'on possède', () => {
+  it('on ne range que ce qu\'on possède, on ne ressort que ce qui est rangé', () => {
+    expect(rangementPossible(lou(), 'culbuto')).toBe(true);
+    expect(rangementPossible(lou(), 'toboggan')).toBe(false);
     expect(() => ranger(lou(), 'toboggan')).toThrow();
+    expect(sortiePossible(lou(), 'culbuto')).toBe(false);
+    expect(sortiePossible(ranger(lou(), 'culbuto'), 'culbuto')).toBe(true);
+    expect(() => sortir(lou(), 'culbuto')).toThrow();
   });
 });
 

@@ -42,6 +42,17 @@ test('exporter la partie, puis la réimporter ici et sur un autre appareil', asy
   await page.reload();
   await expect(cases).toHaveCount(1);
 
+  // La partie d'avant l'import survit aux Soins suivants, et on peut y revenir
+  await page.getByRole('button', { name: /Câlin/ }).click();
+  await expect(cases).toHaveCount(2);
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByText(/Avant ton dernier import, tu jouais avec Lou/)).toBeVisible();
+  await auditer(page, "partie d'avant l'import");
+  await page.getByRole('button', { name: 'Revenir à la partie de Lou' }).click();
+  await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+  await expect(cases).toHaveCount(2);
+  await expect(cases.nth(1)).toContainText('Nourrir');
+
   // Sur un autre appareil : « J'ai déjà une sauvegarde »
   const autreAppareil = await browser.newContext();
   const ailleurs = await autreAppareil.newPage();

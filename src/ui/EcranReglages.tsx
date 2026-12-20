@@ -133,7 +133,28 @@ function SectionSauvegarde({ fermer }: ProprietesSection) {
         </button>
       )}
       <ImportDeSauvegarde apresImport={fermer} />
+      <PartieDAvantLImport />
     </section>
+  );
+}
+
+/** La partie qu'a remplacée le dernier import : le Parent peut y revenir (la partie importée prend sa place). */
+function PartieDAvantLImport() {
+  const intl = useIntl();
+  const avant = useJeu((s) => s.partieDAvantLImport);
+  const restaurer = useJeu((s) => s.restaurerPartieDAvantLImport);
+  if (!avant) return null;
+  const { prenom, sexe, ageSemaines } = avant.bebe;
+  const age = intl.formatMessage({ id: 'bebe.age' }, { ...ageDuBebe(ageSemaines), sexe });
+  return (
+    <div className="avant-import">
+      <p>
+        <FormattedMessage id="sauvegarde.avantImport" values={{ prenom, age }} />
+      </p>
+      <button type="button" onClick={() => void restaurer()}>
+        <FormattedMessage id="sauvegarde.restaurer" values={{ prenom }} />
+      </button>
+    </div>
   );
 }
 

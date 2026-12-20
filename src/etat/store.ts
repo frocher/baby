@@ -4,7 +4,10 @@ import {
   acheter,
   appliquerSoin,
   changerDeColoris,
+  colorisPossible,
+  rangementPossible,
   ranger,
+  sortiePossible,
   sortir,
   deviner,
   naitre,
@@ -30,7 +33,15 @@ import { graineAleatoire } from './hasard';
 import { dateLocale, maintenant } from './horloge';
 import { preparerFichierExport, type FichierExport } from './instantane';
 import { lirePreferences, type Preferences, type SuiviSauvegarde } from './preferences';
-import { chargerPartie, chargerPreferences, enregistrerPartie, enregistrerPreferences } from './sauvegarde';
+import {
+  chargerPartie,
+  chargerPartieDAvantLImport,
+  chargerPreferences,
+  enregistrerImport,
+  enregistrerPartie,
+  enregistrerPreferences,
+  restaurerPartieDAvantLImport,
+} from './sauvegarde';
 import { apresExport, apresJourneeJouee, apresRentree, journeeTerminee, reporterRappel } from './suivi';
 
 interface EtatDuJeu {
@@ -60,14 +71,16 @@ interface EtatDuJeu {
   visiter: (lieu: LieuDeMamie) => Promise<string | undefined>;
   /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
   reprendre: () => Promise<void>;
-  /** Remplace la partie par une partie importée (déjà validée) ; l'ancienne devient la copie de secours. */
+  /** Remplace la partie par une partie importée (déjà validée) ; l'ancienne est gardée à part. */
   importer: (partie: EtatPartie) => Promise<void>;
+  /** La partie qu'a remplacée le dernier import, que le Parent peut retrouver (US 94). */
+  partieDAvantLImport: EtatPartie | undefined;
+  /** Revient à la partie d'avant l'import ; la partie importée prend sa place. */
+  restaurerPartieDAvantLImport: () => Promise<void>;
   /** Prépare le fichier à télécharger et note la date de l'export. */
   exporter: () => Promise<FichierExport | undefined>;
   reporterRappelExport: () => Promise<void>;
   fermerInvitationInstallation: () => Promise<void>;
-  /** À appeler à chaque Rentrée (#34) : déclenche le rappel d'export. */
-  signalerRentree: () => Promise<void>;
   /** Modifie les réglages (son, guidage, accessibilité…) et les enregistre. */
   modifierReglages: (changements: Partial<Preferences['reglages']>) => Promise<void>;
 }
@@ -80,18 +93,30 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
    * Enregistre puis affiche : ce que le Parent voit est toujours déjà sauvegardé,
    * même s'il recharge la page aussitôt.
    */
-  async function remplacer(calculer: () => EtatPartie | undefined) {
+  async function remplacer(calculer: () => EtatPartie | undefined, enregistrer = enregistrerPartie) {
     if (enregistrementEnCours) return;
     const partie = calculer();
     if (!partie) return;
     enregistrementEnCours = true;
     try {
-      await enregistrerPartie(partie);
+      await enregistrer(partie);
       setState({ partie });
     } finally {
       enregistrementEnCours = false;
     }
   }
+
+  /** Remplace la partie en cours par ce qu'en fait `changer` ; rien si elle n'existe pas ou ne change pas. */
+  const changerLaPartie = (changer: (partie: EtatPartie) => EtatPartie | undefined) =>
+    remplacer(() => {
+      const { partie } = getState();
+      if (!partie) return undefined;
+      const apres = changer(partie);
+      return apres === partie ? undefined : apres;
+    });
+
+  /** Après une Rentrée : le rappel d'export « mets son Album à l'abri » s'affiche. */
+  const signalerRentree = () => changerSuivi(apresRentree);
 
   /** Même règle pour les préférences : enregistrer d'abord, afficher ensuite. */
   async function changerPreferences(calculer: (p: Preferences) => Preferences) {
@@ -116,11 +141,16 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     statut: 'chargement',
     partie: undefined,
     preferences: lirePreferences(undefined),
+    partieDAvantLImport: undefined,
 
     async demarrer() {
       if (getState().statut === 'pret') return;
-      const [sauvegardee, preferences] = await Promise.all([chargerPartie(), chargerPreferences()]);
-      setState({ preferences });
+      const [sauvegardee, preferences, partieDAvantLImport] = await Promise.all([
+        chargerPartie(),
+        chargerPreferences(),
+        chargerPartieDAvantLImport(),
+      ]);
+      setState({ preferences, partieDAvantLImport });
       const partie = sauvegardee && ouvrir(sauvegardee, maintenant());
       // La Journée ouverte (ou close par un Coucher forcé) est enregistrée avant d'être montrée.
       if (partie && partie !== sauvegardee) await enregistrerPartie(partie);
@@ -130,12 +160,7 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     async reprendre() {
       const avant = getState().partie;
-      await remplacer(() => {
-        const { partie } = getState();
-        if (!partie) return undefined;
-        const ouverte = ouvrir(partie, maintenant());
-        return ouverte === partie ? undefined : ouverte;
-      });
+      await changerLaPartie((partie) => ouvrir(partie, maintenant()));
       await noterJourneeJouee(avant, getState().partie);
     },
 
@@ -152,68 +177,32 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     async deviner(devinette) {
       const avant = getState().partie;
-      await remplacer(() => {
-        const { partie } = getState();
-        return partie?.rentree?.etape === 'devinette' ? deviner(partie, devinette) : undefined;
-      });
+      await changerLaPartie((partie) => (partie.rentree?.etape === 'devinette' ? deviner(partie, devinette) : undefined));
       // Le Bébé a rejoint la Famille : le rappel d'export de Rentrée s'affiche.
-      if (getState().partie !== avant) await getState().signalerRentree();
+      if (getState().partie !== avant) await signalerRentree();
     },
 
-    async ouvrirUnPaquet() {
-      await remplacer(() => {
-        const { partie } = getState();
-        const apres = partie && ouvrirUnPaquet(partie);
-        return apres === partie ? undefined : apres;
-      });
-    },
+    ouvrirUnPaquet: () => changerLaPartie(ouvrirUnPaquet),
 
-    async acheter(article, options) {
-      await remplacer(() => {
-        const { partie } = getState();
-        if (!partie) return undefined;
-        // La Boutique est ouverte même la nuit : l'achat suit l'ouverture de la Journée suivante, s'il y a lieu.
+    // La Boutique est ouverte même la nuit : l'achat suit l'ouverture de la Journée suivante, s'il y a lieu.
+    acheter: (article, options) =>
+      changerLaPartie((partie) => {
         const ouverte = ouvrir(partie, maintenant());
-        if (achatPossible(ouverte, article)) return acheter(ouverte, article, options);
-        return ouverte === partie ? undefined : ouverte;
-      });
-    },
+        return achatPossible(ouverte, article) ? acheter(ouverte, article, options) : ouverte;
+      }),
 
-    async changerDeColoris(tenue, coloris) {
-      await remplacer(() => {
-        const { partie } = getState();
-        return partie?.objets.includes(tenue) ? changerDeColoris(partie, tenue, coloris) : undefined;
-      });
-    },
+    changerDeColoris: (tenue, coloris) =>
+      changerLaPartie((partie) => (colorisPossible(partie, tenue, coloris) ? changerDeColoris(partie, tenue, coloris) : undefined)),
 
-    async ranger(objet) {
-      await remplacer(() => {
-        const { partie } = getState();
-        return partie?.objets.includes(objet) ? ranger(partie, objet) : undefined;
-      });
-    },
+    ranger: (objet) => changerLaPartie((partie) => (rangementPossible(partie, objet) ? ranger(partie, objet) : undefined)),
 
-    async sortir(objet) {
-      await remplacer(() => {
-        const { partie } = getState();
-        return partie ? sortir(partie, objet) : undefined;
-      });
-    },
+    sortir: (objet) => changerLaPartie((partie) => (sortiePossible(partie, objet) ? sortir(partie, objet) : undefined)),
 
-    async refaireLePlein() {
-      await remplacer(() => {
-        const { partie } = getState();
-        if (!partie) return undefined;
-        const apres = refaireLePlein(ouvrir(partie, maintenant()));
-        return apres === partie ? undefined : apres;
-      });
-    },
+    refaireLePlein: () => changerLaPartie((partie) => refaireLePlein(ouvrir(partie, maintenant()))),
 
     async soigner(soin, options = {}) {
       const avant = getState().partie;
-      await remplacer(() => {
-        const { partie } = getState();
-        if (!partie) return undefined;
+      await changerLaPartie((partie) => {
         // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
         const ouverte = ouvrir(partie, maintenant());
         if (ouverte !== partie) return ouverte;
@@ -224,9 +213,8 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     async visiter(lieu) {
       let replique: string | undefined;
-      await remplacer(() => {
-        const { partie } = getState();
-        if (!partie || partie.mamie.lieuxVisites.includes(lieu)) return undefined;
+      await changerLaPartie((partie) => {
+        // Le moteur décide si Mamie parle : une seule fois par lieu.
         const visite = visiter(partie, lieu);
         replique = visite.replique;
         return visite.etat;
@@ -235,8 +223,22 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     },
 
     async importer(partie) {
+      const remplacee = getState().partie;
       // Une sauvegarde d'hier reprend comme au chargement : la Journée suivante s'ouvre.
-      await remplacer(() => ouvrir(partie, maintenant()));
+      await remplacer(() => ouvrir(partie, maintenant()), enregistrerImport);
+      if (remplacee) setState({ partieDAvantLImport: remplacee });
+    },
+
+    async restaurerPartieDAvantLImport() {
+      if (enregistrementEnCours) return;
+      enregistrementEnCours = true;
+      try {
+        const importee = getState().partie;
+        const restauree = await restaurerPartieDAvantLImport();
+        if (restauree) setState({ partie: ouvrir(restauree, maintenant()), partieDAvantLImport: importee });
+      } finally {
+        enregistrementEnCours = false;
+      }
     },
 
     async exporter() {
@@ -250,7 +252,6 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     reporterRappelExport: () => changerSuivi(reporterRappel),
     fermerInvitationInstallation: () => changerSuivi((s) => ({ ...s, invitationInstallation: false })),
-    signalerRentree: () => changerSuivi(apresRentree),
     modifierReglages: (changements) =>
       changerPreferences((p) => ({ ...p, reglages: { ...p.reglages, ...changements } as Preferences['reglages'] })),
   };

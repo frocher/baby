@@ -164,9 +164,14 @@ export class ColorisImpossible extends Error {
   }
 }
 
+/** On ne change le Coloris que d'une tenue possédée, pour un Coloris disponible. */
+export function colorisPossible(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): boolean {
+  return etat.objets.includes(tenue) && colorisDeTenueDisponibles(etat).includes(coloris);
+}
+
 /** Change le Coloris d'une tenue possédée, gratuitement et sans prendre de temps. */
 export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): EtatPartie {
-  if (!etat.objets.includes(tenue) || !colorisDeTenueDisponibles(etat).includes(coloris)) throw new ColorisImpossible(tenue);
+  if (!colorisPossible(etat, tenue, coloris)) throw new ColorisImpossible(tenue);
   return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }
 
@@ -192,14 +197,25 @@ export class RangementImpossible extends Error {
   }
 }
 
+/** On ne range qu'un objet possédé et encore sorti. */
+export function rangementPossible(etat: EtatPartie, objet: ObjetId): boolean {
+  return etat.objets.includes(objet) && !estRange(etat, objet);
+}
+
+/** On ne ressort qu'un objet rangé. */
+export function sortiePossible(etat: EtatPartie, objet: ObjetId): boolean {
+  return estRange(etat, objet);
+}
+
 /** Range un objet possédé : il reste à la Famille (ni revente ni destruction), sans servir. */
 export function ranger(etat: EtatPartie, objet: ObjetId): EtatPartie {
-  if (!etat.objets.includes(objet)) throw new RangementImpossible(objet);
-  return estRange(etat, objet) ? etat : { ...etat, ranges: [...etat.ranges, objet] };
+  if (!rangementPossible(etat, objet)) throw new RangementImpossible(objet);
+  return { ...etat, ranges: [...etat.ranges, objet] };
 }
 
 /** Ressort un objet rangé. */
 export function sortir(etat: EtatPartie, objet: ObjetId): EtatPartie {
+  if (!sortiePossible(etat, objet)) throw new RangementImpossible(objet);
   return { ...etat, ranges: etat.ranges.filter((o) => o !== objet) };
 }
 
