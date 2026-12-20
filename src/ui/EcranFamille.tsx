@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { collectionComplete, estUnTresor, type EtatPartie } from '../engine';
 import { ContenuDeLAlbum } from './EcranAlbum';
 import { BulletinDeRentree } from './EcranRentree';
+import { valeursDuBebe } from './valeurs';
 
 /** La Famille : les anciens Bébés, leur Album et leur Bulletin, et les Trésors de famille. */
 export function EcranFamille({ partie }: { partie: EtatPartie }) {
@@ -22,7 +23,7 @@ export function EcranFamille({ partie }: { partie: EtatPartie }) {
       )}
       {bebes.length === 0 ? (
         <p>
-          <FormattedMessage id="famille.vide" values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+          <FormattedMessage id="famille.vide" values={valeursDuBebe(partie.bebe)} />
         </p>
       ) : (
         <ul className="famille-bebes">

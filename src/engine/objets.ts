@@ -2,11 +2,14 @@
  * Le catalogue des objets « du Bébé » (spec, section 7.1) : jouets, livres, doudous,
  * tenues et chaussures de marche. L'équipement est dans `boutique.ts`.
  */
-import { stadeDuBebe, type Stade } from './age';
-import type { Qualite } from './boutique';
+import { rangDuStade, STADES, stadeDe, type Stade } from './age';
+import type { EquipementId, Qualite } from './boutique';
+import type { TresorId } from './cadeaux';
 import type { Domaine, EtatPartie } from './etat';
+import type { Meteo } from './meteo';
 import { tirerEntier, type Hasard } from './hasard';
-import { SAISONS, saisonDuBebe, type Saison } from './scenes';
+import { SAISONS, saisonDuBebe, type Saison } from './saisons';
+import { varianteSansTirage } from './textes';
 import type { Deblocage } from './soins';
 
 export interface JouetOuLivre {
@@ -102,14 +105,28 @@ export const DOUDOU_DU_TROUSSEAU: DoudouId = 'doudouLapin';
  * Le Doudou préféré, tiré à la Naissance parmi les doudous possédés (aucun tirage s'il n'y en a qu'un).
  * `null` si le Bébé n'a pas encore de doudou.
  */
-export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard): [DoudouId | null, Hasard] {
+export function tirerLeDoudouPrefere(objets: readonly ObjetId[], hasard: Hasard): [DoudouId | null, Hasard] {
   const doudous = objets.filter(estDoudou);
   if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
   const [i, suivant] = tirerEntier(hasard, doudous.length);
   return [doudous[i]!, suivant];
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
+/** Sel du tirage du Doudou préféré à l'achat d'un doudou (voir `varianteSansTirage`). */
+const SEL_DU_DOUDOU_PREFERE = 0x5eed07;
+
+/**
+ * Le Doudou préféré après l'achat d'un doudou (spec §2) : un Bébé sans doudou adopte le premier ;
+ * tant que le préféré est caché, le nouveau le devient avec une chance sur n (n doudous possédés
+ * après l'achat), si bien qu'il reste tiré au hasard parmi tous ceux de la maison. Une fois découvert,
+ * ou pendant un « doudou perdu », il ne change plus. Sans faire avancer le hasard de la partie.
+ */
+export function doudouPrefereApresLAchat(etat: Pick<EtatPartie, 'objets' | 'doudouPrefere' | 'doudouPrefereDecouvert' | 'hasard' | 'journee'>, doudou: DoudouId): DoudouId {
+  if (etat.doudouPrefere === null) return doudou;
+  if (etat.doudouPrefereDecouvert !== null || etat.journee.imprevu?.id === 'doudouPerdu') return etat.doudouPrefere;
+  const n = etat.objets.filter(estDoudou).length + 1;
+  return varianteSansTirage(etat.hasard, n, SEL_DU_DOUDOU_PREFERE + n) === n - 1 ? doudou : etat.doudouPrefere;
+}
 
 /** Une tenue existe pour une saison et un Stade, sans Qualité. */
 export type TenueId = `tenue-${Saison}-${Stade}`;
@@ -142,20 +159,47 @@ export type ChaussuresId = typeof CHAUSSURES_DE_MARCHE;
 
 /** Une tenue d'un Stade passé est « trop petite » : elle reste dans l'armoire. */
 export function tropPetite(etat: EtatPartie, tenue: TenueId): boolean {
-  return STADES.indexOf(saisonEtStadeDeLaTenue(tenue).stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+  return rangDuStade(saisonEtStadeDeLaTenue(tenue).stade) < rangDuStade(stadeDe(etat));
 }
 
 /** Les tenues possédées à la taille du Bébé. */
 function tenuesASaTaille(etat: EtatPartie): TenueId[] {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const stade = stadeDe(etat);
   return objetsSortis(etat).filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
 }
 
-/** Ce que porte le Bébé : la tenue de la saison s'il l'a, sinon une autre tenue à sa taille. */
+/**
+ * Les tenues adaptées à la Météo du jour (spec §6) : chaude sous la neige, chaude ou de mi-saison
+ * sous la pluie, légère au soleil (sauf en hiver) ; sous les nuages, ou avant que la Journée ait sa
+ * Météo, la tenue de la saison.
+ */
+export function saisonsDesTenuesAdaptees(meteo: Meteo | null, saison: Saison): readonly Saison[] {
+  switch (meteo) {
+    case 'neige':
+      return ['hiver'];
+    case 'pluie':
+      return ['automne', 'hiver'];
+    case 'soleil':
+      return saison === 'hiver' ? ['hiver'] : ['ete', 'printemps'];
+    default:
+      return [saison];
+  }
+}
+
+function adaptees(etat: EtatPartie): readonly Saison[] {
+  return saisonsDesTenuesAdaptees(etat.journee.meteo, saisonDuBebe(etat));
+}
+
+/** Ce que porte le Bébé : une tenue adaptée à la Météo s'il en a, sinon celle de la saison, sinon une autre à sa taille. */
 export function tenuePortee(etat: EtatPartie): TenueId | undefined {
   const tenues = tenuesASaTaille(etat);
   const saison = saisonDuBebe(etat);
-  return tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ?? tenues[0];
+  const pourLaMeteo = adaptees(etat);
+  return (
+    tenues.find((t) => pourLaMeteo.includes(saisonEtStadeDeLaTenue(t).saison)) ??
+    tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ??
+    tenues[0]
+  );
 }
 
 export class ColorisImpossible extends Error {
@@ -165,24 +209,29 @@ export class ColorisImpossible extends Error {
   }
 }
 
+/** On ne change le Coloris que d'une tenue possédée, pour un Coloris disponible. */
+export function colorisPossible(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): boolean {
+  return etat.objets.includes(tenue) && colorisDeTenueDisponibles(etat).includes(coloris);
+}
+
 /** Change le Coloris d'une tenue possédée, gratuitement et sans prendre de temps. */
 export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): EtatPartie {
-  if (!etat.objets.includes(tenue) || !colorisDeTenueDisponibles(etat).includes(coloris)) throw new ColorisImpossible(tenue);
+  if (!colorisPossible(etat, tenue, coloris)) throw new ColorisImpossible(tenue);
   return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }
 
-/** La tenue portée est celle de la saison : la Balade en profite. */
+/** La tenue portée est adaptée à la Météo du jour : la Balade en profite. */
 export function tenueAdaptee(etat: EtatPartie): boolean {
   const tenue = tenuePortee(etat);
-  return tenue !== undefined && saisonEtStadeDeLaTenue(tenue).saison === saisonDuBebe(etat);
+  return tenue !== undefined && adaptees(etat).includes(saisonEtStadeDeLaTenue(tenue).saison);
 }
 
 /** Les objets possédés et sortis : un objet rangé n'est ni utilisé, ni proposé, ni porté. */
-export function objetsSortis(etat: EtatPartie): string[] {
+export function objetsSortis(etat: EtatPartie): ObjetId[] {
   return etat.objets.filter((objet) => !etat.ranges.includes(objet));
 }
 
-export function estRange(etat: EtatPartie, objet: string): boolean {
+export function estRange(etat: EtatPartie, objet: ObjetId): boolean {
   return etat.ranges.includes(objet);
 }
 
@@ -193,13 +242,27 @@ export class RangementImpossible extends Error {
   }
 }
 
+/** On ne range qu'un objet possédé et encore sorti. */
+export function rangementPossible(etat: EtatPartie, objet: ObjetId): boolean {
+  return etat.objets.includes(objet) && !estRange(etat, objet);
+}
+
+/** On ne ressort qu'un objet rangé. */
+export function sortiePossible(etat: EtatPartie, objet: ObjetId): boolean {
+  return estRange(etat, objet);
+}
+
 /** Range un objet possédé : il reste à la Famille (ni revente ni destruction), sans servir. */
-export function ranger(etat: EtatPartie, objet: string): EtatPartie {
-  if (!etat.objets.includes(objet)) throw new RangementImpossible(objet);
-  return estRange(etat, objet) ? etat : { ...etat, ranges: [...etat.ranges, objet] };
+export function ranger(etat: EtatPartie, objet: ObjetId): EtatPartie {
+  if (!rangementPossible(etat, objet)) throw new RangementImpossible(objet);
+  return { ...etat, ranges: [...etat.ranges, objet] };
 }
 
 /** Ressort un objet rangé. */
-export function sortir(etat: EtatPartie, objet: string): EtatPartie {
+export function sortir(etat: EtatPartie, objet: ObjetId): EtatPartie {
+  if (!sortiePossible(etat, objet)) throw new RangementImpossible(objet);
   return { ...etat, ranges: etat.ranges.filter((o) => o !== objet) };
 }
+
+/** Tout objet durable que la Famille peut posséder : équipement, jouets et livres, doudous, tenues, chaussures, Trésors. */
+export type ObjetId = EquipementId | JouetOuLivreId | DoudouId | TenueId | ChaussuresId | TresorId;

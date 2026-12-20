@@ -9,7 +9,7 @@ import type { Consommable, Epanouissement, Jauges } from './etat';
 import type { ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
 import type { Mention } from './rentree';
-import type { Saison } from './scenes';
+import type { Saison } from './saisons';
 import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
@@ -52,10 +52,10 @@ export const BAISSE_PENDANT_LE_SOMMEIL = 0.5;
  * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
  */
 export const FATIGUE_PAR_STADE: Record<Stade, number> = {
-  '0-6': 4.4,
-  '6-12': 2.7,
-  '12-18': 2.2,
-  '18-36': 1.7,
+  '0-6': 4.75,
+  '6-12': 3.0,
+  '12-18': 2.4,
+  '18-36': 1.78,
 };
 
 export interface CalibrageSoin {
@@ -82,21 +82,22 @@ export interface CalibrageSoin {
  */
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   calin: { duree: 10, effet: { amusement: 10 }, gains: { langage: 1.98 } },
-  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.08 } },
-  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.28 } },
-  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 15.32 } },
-  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 4.02, curiosite: 1.61 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2.51, curiosite: 1.61 } },
-  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.56, motricite: 1.5 } },
-  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 5.06, motricite: 3.74 } },
-  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1.5 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.9 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.9 } },
+  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 14.46 } },
+  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3.65, curiosite: 1.45 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 1.55, curiosite: 1.3 } },
+  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.85, motricite: 1.45 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 4.95, motricite: 2.65 } },
+  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 4 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
   coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1.98 } },
 };
 
 /**
- * Quand le Parent choisit une durée plus longue (Jouer, Sieste, histoire longue),
- * l'effet croît moins vite que la durée : effet × (durée / durée de base) ^ exposant.
+ * Quand le Parent choisit une durée plus longue (Jouer, Sieste, histoire longue), l'effet sur les
+ * Jauges croît moins vite que la durée : effet × (durée / durée de base) ^ exposant. L'Épanouissement,
+ * lui, croît comme la durée : jouer une heure vaut quatre jeux d'un quart d'heure.
  */
 export const RENDEMENT_DE_LA_DUREE = 0.75;
 
@@ -107,13 +108,21 @@ export const RENDEMENT_DE_LA_DUREE = 0.75;
 export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
 
 /**
- * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure du
- * besoin : gain entier quand la Jauge a perdu au moins cet écart, nul quand elle est pleine (#40).
+ * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure de
+ * ce qui manque à leur Jauge : gain entier quand elle a perdu au moins cet écart, nul quand elle
+ * est pleine (#40).
  */
-export const ECART_DU_BESOIN = 40;
+export const ECART_DE_LA_JAUGE = 40;
 
 /** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
 export const FREIN_JAUGE_VIDE = 0.25;
+
+/**
+ * Le frein s'installe dès qu'une Jauge passe sous ce niveau, de plus en plus fort jusqu'au frein
+ * d'une Jauge vide : un Bébé épuisé n'apprend presque plus. Sans lui, l'Optimiseur laissait
+ * l'énergie filer jusqu'à 0 % dans un tiers de ses Journées plutôt que de prendre une Sieste.
+ */
+export const SEUIL_DU_FREIN = 25;
 
 /**
  * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
@@ -185,14 +194,20 @@ export const JOURNEES_DU_PLEIN = 5;
 /** Mamie rappelle de refaire le plein quand il reste moins de Journées que ce seuil. */
 export const SEUIL_DU_RAPPEL = 2;
 
-/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super. */
-export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 500 };
+/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 6 en super. */
+export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 600 };
+
+/** Prix d'un jouet ou d'un livre selon sa Qualité : le super, plus petit qu'un meuble, coûte un peu moins. */
+export const PRIX_DES_JOUETS_ET_LIVRES: Record<Qualite, number> = { simple: 100, bon: 250, super: 400 };
 
 /**
  * Ce que l'équipement fait aux Jauges que le Soin fait remonter (facteur sur ses effets positifs).
  * Sans équipement, le Soin reste possible, un peu moins efficace ; le super raccourcit en plus le Soin.
  */
 export const EFFET_DE_L_EQUIPEMENT: Record<Qualite | 'aucune', number> = { aucune: 0.8, simple: 1, bon: 1.25, super: 1.25 };
+
+/** Le super d'un Soin qu'il ne raccourcit pas (la Sieste, spec §3.3) : il fait remonter les Jauges davantage encore. */
+export const EFFET_DU_SUPER_SANS_RACCOURCI = 1.5;
 
 /** Âges (en mois) des anniversaires : une Case offerte ouvre la Journée qui les franchit (fixé par la spec). */
 export const ANNIVERSAIRES = [12, 24] as const;
@@ -252,9 +267,20 @@ export const SOINS_GUIDES_PAR_MAMIE = 4;
 
 /**
  * Cases illustrées (#36). Sous ce Bien-être (après le Soin), Nourrir, Changer, Câlin et Coucher
- * montrent leur scène « grognon ». Provisoire : à recaler avec le calibrage (#28, #40).
+ * montrent leur scène « grognon ». Valeur assumée : sous le Bien-être moyen visé pour le Négligent
+ * (30 à 45 %, spec §16), le Bébé de l'Appliqué (75 à 90 %) n'est presque jamais grognon, celui du
+ * Négligent souvent.
  */
 export const SEUIL_GROGNON = 35;
+
+/** Pleurs du soir (spec §4.2) : « amusement bas, après 17 h ». */
+export const PLEURS_DU_SOIR = { seuilDAmusement: 50, desLaMinute: 17 * 60 } as const;
+
+/** Poussée dentaire (spec §4.2) : « autour de Première dent », de 4 semaines avant son âge minimum à 8 après. */
+export const POUSSEE_DENTAIRE = { semainesAvant: 4, semainesApres: 8 } as const;
+
+/** Grosse colère (spec §4.2) : « énergie basse ». */
+export const SEUIL_DE_LA_GROSSE_COLERE = 30;
 
 /** Une saison du Bébé dure environ 6 Journées (spec §6, Météo). */
 export const JOURNEES_PAR_SAISON = 6;
@@ -297,11 +323,17 @@ export const BONUS_DE_TENUE_ADAPTEE = 1.25;
 /** Balade sans tenue adaptée : un peu d'amusement en moins, sans jamais rendre malade. */
 export const MALUS_DE_TENUE_INADAPTEE = 5;
 
-/** Balade avec les chaussures de marche : l'Épanouissement gagné est multiplié par ce bonus. */
+/** Balade avec les chaussures de marche (après « Premiers pas ») : l'Épanouissement gagné est multiplié par ce bonus. */
 export const BONUS_DES_CHAUSSURES = 1.15;
 
+/** « Premiers pas » : le Bébé marche en balade, la motricité gagnée à la Balade est multipliée par ce bonus. */
+export const BONUS_DE_LA_MARCHE = 1.3;
+
+/** « Première dent » : les aliments en morceaux (tout sauf le lait) font gagner davantage en alimentation. */
+export const BONUS_DES_MORCEAUX = 1.2;
+
 /** Imprévus (#31) : tant qu'un Imprévu attend sa réponse, la baisse de sa Jauge est multipliée par ce facteur. */
-export const ACCELERATION_D_UN_IMPREVU = 4;
+export const ACCELERATION_D_UN_IMPREVU = 2;
 
 /** Imprévus (#31) : Épanouissement gagné dans le Domaine lié quand le Soin suivant y répond. */
 export const BONUS_DE_REPONSE_IMMEDIATE = 3.6;
@@ -310,21 +342,26 @@ export const BONUS_DE_REPONSE_IMMEDIATE = 3.6;
 export const IMPREVUS_PAR_JOURNEE = 2;
 
 /**
- * Imprévus (#31) : chance de chaque Imprévu après un Soin qui remplit sa condition.
+ * Imprévus (#31) : chance de chaque Imprévu après un Soin qui remplit sa condition. Un Imprévu qui
+ * suit un Soin précis (`apres`) a cette chance à chaque fois ; les autres l'ont par tranche de
+ * `DUREE_DE_REFERENCE_DES_IMPREVUS` minutes de Soin.
  * Cibles : 1 à 2 Imprévus par Journée, 2 à 4 « doudou perdu » par enfance.
  */
 export const CHANCES_DES_IMPREVUS: Record<ImprevuId, number> = {
-  coucheSale: 0.2,
-  rotRate: 0.1,
-  pleursDuSoir: 0.15,
-  pousseeDentaire: 0.08,
-  pureePartout: 0.15,
+  coucheSale: 0.27,
+  rotRate: 0.14,
+  pleursDuSoir: 0.2,
+  pousseeDentaire: 0.11,
+  pureePartout: 0.2,
   doudouPerdu: 0.002,
-  grosBobo: 0.1,
-  grosseColere: 0.2,
-  petitAccident: 0.15,
-  fresqueMurale: 0.3,
+  grosBobo: 0.14,
+  grosseColere: 0.27,
+  petitAccident: 0.2,
+  fresqueMurale: 0.4,
 };
+
+/** Durée de Soin (en minutes) pour laquelle un Imprévu qui arrive avec le temps a sa chance entière. */
+export const DUREE_DE_REFERENCE_DES_IMPREVUS = 30;
 
 /** Réveil nocturne (#31) : au plus une Journée sur 5, donc au moins 4 nuits calmes entre deux (fixé par la spec). */
 export const NUITS_CALMES_AVANT_UN_REVEIL = 4;
@@ -339,11 +376,11 @@ export const MALUS_DU_REVEIL_NOCTURNE = 8;
 
 /**
  * Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la
- * Personnalité. L'effet reste discret (±4 %) : les Domaines de l'Appliqué étant équilibrés, il
+ * Personnalité. L'effet reste discret (±3,5 %) : les Domaines de l'Appliqué étant équilibrés, il
  * suffit à placer le favorisé en tête et le freiné en dernier dans ~70 % des enfances ; plus fort,
- * la Personnalité deviendrait lisible presque à coup sûr (≈ 85 % dès ±5 %).
+ * la Personnalité deviendrait lisible presque à coup sûr (≈ 90 % dès ±5 %).
  */
-export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.04, freine: 0.96 } as const;
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.035, freine: 0.965 } as const;
 
 /**
  * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes
@@ -352,7 +389,7 @@ export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.04, freine: 0.96 } as cons
 export const CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE = 0.001;
 
 /** Poids du Petit bonheur du Domaine favorisé au tirage, par Stade (les autres pèsent 1) : l'indice se précise avec l'âge. */
-export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<Stade, number>> = {
   '0-6': 3,
   '6-12': 4,
   '12-18': 5,
@@ -364,7 +401,7 @@ export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '
  * (ou boudeuse), par Stade : l'indice se précise avec l'âge. Au plus 0,5, pour qu'un Soin lié aux
  * deux Domaines ne puisse pas trahir les deux à la fois.
  */
-export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<Stade, number>> = {
   '0-6': 0.15,
   '6-12': 0.25,
   '12-18': 0.35,
@@ -373,8 +410,8 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-
 
 /**
  * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
- * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 860 ; ses
- * enfances vont de ≈ 8 750 à 8 980, l'Optimiseur dépasse 9 800) ; « Plein de curiosité » sous tout
+ * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 970 ; ses
+ * enfances vont de ≈ 8 900 à 9 150, l'Optimiseur en moyenne à ≈ 9 370) ; « Plein de curiosité » sous tout
  * l'Appliqué et au-dessus de tout le Distrait (≈ 3 200 à 3 560) ; « Bien dans ses chaussons » sous le
  * Distrait et au-dessus du Négligent (≈ 340 à 830). En dessous : « À son rythme ».
  * Les enfances de l'Appliqué étant très groupées, le seuil le plus haut est sensible : à recaler
@@ -383,7 +420,7 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-
 export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
   bienDansSesChaussons: 2000,
   pleinDeCuriosite: 6000,
-  pretAConquerirLeMonde: 8862,
+  pretAConquerirLeMonde: 8974,
 };
 
 /** La prime de Rentrée, plus forte selon la Mention. */

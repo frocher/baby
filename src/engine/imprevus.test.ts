@@ -167,6 +167,17 @@ describe('Tirage des Imprévus', () => {
     }
   });
 
+  it("un Imprévu qui ne suit pas un Soin précis (pleurs du soir, doudou perdu…) arrive d'autant plus souvent que le Soin a duré", () => {
+    const pleursApres = (soin: SoinId, options: OptionsDeSoin = {}) =>
+      graines.filter((graine) => {
+        const etat = bebeDuDeuxiemeJour(graine);
+        const soir = { ...etat, jauges: { ...etat.jauges, amusement: 30 }, journee: { ...etat.journee, minute: 17 * 60 } };
+        return appliquerSoin(soir, soin, options).cases.some((vignette) => vignette.evenement === 'pleursDuSoir');
+      }).length;
+
+    expect(pleursApres('sieste', { duree: 120 })).toBeGreaterThan(4 * pleursApres('calin'));
+  });
+
   it('un seul Imprévu attend à la fois : sans réponse, aucun autre n\'arrive avant le Coucher', () => {
     for (const etat of sansReponse) {
       expect(imprevusDuJournal(etat.journee.journal).length).toBeLessThanOrEqual(1);
@@ -178,7 +189,7 @@ describe('Doudou perdu', () => {
   /** Lou a un lapin et un ours ; c'est l'ours qu'elle préfère, en secret. */
   function doudouPerdu(): EtatPartie {
     const etat = bebeDuDeuxiemeJour();
-    return avecImprevu({ ...etat, objets: [...etat.objets, 'doudouOurs'], doudouSecret: 'doudouOurs' }, 'doudouPerdu');
+    return avecImprevu({ ...etat, objets: [...etat.objets, 'doudouOurs'], doudouPrefere: 'doudouOurs' }, 'doudouPerdu');
   }
 
   it('le Câlin propose les doudous possédés', () => {
@@ -188,7 +199,7 @@ describe('Doudou perdu', () => {
   it('le bon doudou révèle le Doudou préféré et résout l\'Imprévu', () => {
     const { etat, cases } = appliquerSoin(doudouPerdu(), 'calin', { doudou: 'doudouOurs' });
 
-    expect(etat.doudouPrefere).toBe('doudouOurs');
+    expect(etat.doudouPrefereDecouvert).toBe('doudouOurs');
     expect(imprevuEnAttente(etat)).toBeUndefined();
     expect(cases[0]?.voixOff).toMatch(/^case\.doudouRetrouve\.voixOff\./);
   });
@@ -197,7 +208,7 @@ describe('Doudou perdu', () => {
     const { etat, cases } = appliquerSoin(doudouPerdu(), 'calin', { doudou: 'doudouLapin' });
 
     expect(cases[0]?.bulle).toMatch(/^case\.doudouPerdu\.boude\./);
-    expect(etat.doudouPrefere).toBeNull();
+    expect(etat.doudouPrefereDecouvert).toBeNull();
     expect(imprevuEnAttente(etat)).toBe('doudouPerdu');
     expect(choixDuSoin(etat, 'calin').doudous).toEqual(['doudouOurs']);
     expect(soinPossible(etat, 'calin', { doudou: 'doudouLapin' })).toBe(false);
@@ -295,7 +306,7 @@ describe('Conditions des Imprévus', () => {
   const aAns = (mois: number) => {
     const etat = bebeDuDeuxiemeJour();
     // Sans doudou : « doudou perdu », possible après tout Soin, ne brouille pas les comparaisons.
-    const sansDoudou = { ...etat, doudouSecret: null, objets: etat.objets.filter((objet) => !objet.startsWith('doudou')) };
+    const sansDoudou = { ...etat, doudouPrefere: null, objets: etat.objets.filter((objet) => !objet.startsWith('doudou')) };
     return { ...sansDoudou, bebe: { ...etat.bebe, ageSemaines: Math.ceil((mois * 13) / 3) }, deblocages: [...etat.deblocages, 'pot' as const] };
   };
 

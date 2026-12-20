@@ -26,6 +26,19 @@ export function App() {
   );
 }
 
+/** Ce qu'affiche le jeu : un écran de la Navigation, ou l'accueil et la Naissance qui les précèdent. */
+type Vue = Ecran | 'accueil' | 'naissance';
+
+/** Accueil → Naissance → Journée, puis les onglets ; après le Bulletin, la Naissance du Bébé suivant. */
+function vueDuJeu(etat: { avecPartie: boolean; enRentree: boolean; ecran: Ecran; accueilTermine: boolean; naissanceSuivante: boolean }): Vue {
+  const { avecPartie, enRentree, ecran, accueilTermine, naissanceSuivante } = etat;
+  if (ecran === 'reglages') return 'reglages';
+  if (!avecPartie) return accueilTermine ? 'naissance' : 'accueil';
+  if (enRentree && naissanceSuivante) return 'naissance';
+  if (ecran === 'rentree' && !enRentree) return 'journee';
+  return ecran;
+}
+
 function Jeu() {
   useAffichage();
   const statut = useJeu((s) => s.statut);
@@ -41,16 +54,8 @@ function Jeu() {
   }, [enRentree]);
 
   const reprendre = useJeu((s) => s.reprendre);
-  // Accueil → Naissance → Journée, puis les onglets : le focus suit vers le titre du nouvel écran.
-  const vue = partie
-    ? enRentree && naissanceSuivante
-      ? 'naissance'
-      : ecran
-    : ecran === 'reglages'
-      ? ecran
-      : accueilTermine
-        ? 'naissance'
-        : 'accueil';
+  const vue = vueDuJeu({ avecPartie: partie !== undefined, enRentree, ecran, accueilTermine, naissanceSuivante });
+  // Le focus suit vers le titre du nouvel écran.
   useFocusAuChangementDEcran(statut === 'chargement' ? undefined : vue);
 
   useEffect(() => {
@@ -73,45 +78,42 @@ function Jeu() {
       </p>
     );
   }
-  if (ecran === 'reglages') return <EcranReglages fermer={() => setEcran('journee')} />;
-  if (!partie) {
-    return accueilTermine ? (
-      <EcranNaissance />
-    ) : (
-      <EcranAccueil onTermine={() => setAccueilTermine(true)} ouvrirReglages={() => setEcran('reglages')} />
-    );
-  }
-  if (enRentree && naissanceSuivante) return <EcranNaissance partie={partie} />;
+  if (vue === 'reglages') return <EcranReglages fermer={() => setEcran('journee')} />;
+  if (vue === 'accueil') return <EcranAccueil onTermine={() => setAccueilTermine(true)} ouvrirReglages={() => setEcran('reglages')} />;
+  if (vue === 'naissance') return <EcranNaissance partie={enRentree ? partie : undefined} />;
+  if (!partie) return null;
   const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
-  if (ecran === 'boutique') return <EcranBoutique partie={partie} navigation={navigation} />;
-  if (ecran === 'rentree' && enRentree) {
-    return (
-      <>
-        {navigation}
-        <EcranRentree
-          partie={partie}
-          accueillirLeSuivant={() => {
-            setEcran('journee');
-            setNaissanceSuivante(true);
-          }}
-        />
-      </>
-    );
+  switch (vue) {
+    case 'boutique':
+      return <EcranBoutique partie={partie} navigation={navigation} />;
+    case 'rentree':
+      return (
+        <>
+          {navigation}
+          <EcranRentree
+            partie={partie}
+            accueillirLeSuivant={() => {
+              setEcran('journee');
+              setNaissanceSuivante(true);
+            }}
+          />
+        </>
+      );
+    case 'famille':
+      return (
+        <>
+          {navigation}
+          <EcranFamille partie={partie} />
+        </>
+      );
+    case 'album':
+      return (
+        <>
+          {navigation}
+          <EcranAlbum partie={partie} />
+        </>
+      );
+    case 'journee':
+      return <EcranJournee partie={partie} navigation={navigation} allerALaRentree={() => setEcran('rentree')} />;
   }
-  if (ecran === 'famille') {
-    return (
-      <>
-        {navigation}
-        <EcranFamille partie={partie} />
-      </>
-    );
-  }
-  return ecran === 'album' ? (
-    <>
-      {navigation}
-      <EcranAlbum partie={partie} />
-    </>
-  ) : (
-    <EcranJournee partie={partie} navigation={navigation} allerALaRentree={() => setEcran('rentree')} />
-  );
 }

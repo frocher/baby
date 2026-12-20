@@ -1,6 +1,6 @@
-/** Côté navigateur de la recoloration : lit un calque PNG, le recolore dans un canevas, en fait une image. */
+/** Côté navigateur de la recoloration : lit un calque gris (WebP sans perte), le recolore dans un canevas, en fait une image. */
 import type { Palette } from './palettes';
-import { creerCache, etendrePalette, recolorerPixels, type CalqueColore, type NomDeCalque } from './recoloration';
+import { creerCache, etendrePalette, recolorerPixels, type CalqueColore } from './recoloration';
 
 /** Taille de travail des calques (les sources font 1024 px). */
 const TAILLE = 512;
@@ -14,8 +14,8 @@ function chargerImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function recolorer(calque: NomDeCalque, palette: Palette): Promise<string> {
-  const image = await chargerImage(`${import.meta.env.BASE_URL}calques/${calque}.png`);
+async function recolorer(fichier: string, palette: Palette): Promise<string> {
+  const image = await chargerImage(`${import.meta.env.BASE_URL}${fichier}`);
   const canevas = document.createElement('canvas');
   canevas.width = TAILLE;
   canevas.height = TAILLE;
@@ -31,11 +31,11 @@ async function recolorer(calque: NomDeCalque, palette: Palette): Promise<string>
 }
 
 const enCache = creerCache((cle) => {
-  const [calque, ...tons] = cle.split('|');
-  return recolorer(calque as NomDeCalque, tons as unknown as Palette);
+  const [fichier = '', ...tons] = cle.split('|');
+  return recolorer(fichier, tons as unknown as Palette);
 });
 
-/** L'image recolorée d'un calque, calculée une fois par palette puis gardée en mémoire. */
-export function imageDuCalque({ calque, palette }: CalqueColore): Promise<string> {
-  return enCache([calque, ...palette].join('|'));
+/** L'image recolorée d'un calque, calculée une fois par fichier et par palette puis gardée en mémoire. */
+export function imageDuCalque({ fichier, palette }: CalqueColore): Promise<string> {
+  return enCache([fichier, ...palette].join('|'));
 }

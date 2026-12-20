@@ -96,6 +96,24 @@ describe('Petits bonheurs', () => {
     expect(avec!.etat.journee.minute).toBe(sans!.etat.journee.minute);
   });
 
+  it("le premier de chaque sorte entre dans les souvenirs de l'Album, avec son âge", () => {
+    const base = ouvrir(naitre({ prenom: 'Lou', sexe: 'fille' }, 5), jourNumero(0));
+    const etat = { ...base, mamie: { ...base.mamie, premiereJournee: false } };
+    const avec = Array.from({ length: 200 }, (_, hasard) => appliquerSoin({ ...etat, hasard }, 'balade')).find((r) =>
+      r.cases.some(estUnPetitBonheur),
+    )!;
+    const vignette = avec.cases.find(estUnPetitBonheur)!;
+
+    expect(avec.etat.souvenirs).toEqual([{ ageSemaines: etat.bebe.ageSemaines, case: vignette }]);
+
+    // Le même Petit bonheur, revécu, ne s'ajoute pas une deuxième fois.
+    const lendemain = { ...avec.etat, journee: { ...avec.etat.journee, journal: [] } };
+    const encore = Array.from({ length: 400 }, (_, hasard) => appliquerSoin({ ...lendemain, hasard }, 'balade')).find((r) =>
+      r.cases.some((c) => c.evenement === vignette.evenement),
+    )!;
+    expect(encore.etat.souvenirs).toHaveLength(1);
+  });
+
   it('aucun pendant la première Journée, que guide Mamie', () => {
     for (let graine = 1; graine <= 40; graine += 1) {
       const premiere = jouerLaJournee(ouvrir(naitre({ prenom: 'Lou', sexe: 'fille' }, graine), jourNumero(0)));

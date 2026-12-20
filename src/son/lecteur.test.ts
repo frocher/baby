@@ -13,19 +13,10 @@ function sortieEspion() {
   return { sortie, appels };
 }
 
-/** Même contrat que localStorage : `null` pour une clé absente, valeurs en texte. */
-function stockageMemoire(): Pick<Storage, 'getItem' | 'setItem'> {
-  const valeurs = new Map<string, string>();
-  return {
-    getItem: (cle) => valeurs.get(cle) ?? null,
-    setItem: (cle, valeur) => void valeurs.set(cle, String(valeur)),
-  };
-}
-
 describe('lecteur de son', () => {
   it('est activé par défaut, à volume bas', () => {
     const { sortie, appels } = sortieEspion();
-    const lecteur = creerLecteurSon({ sortie, preferences: stockageMemoire() });
+    const lecteur = creerLecteurSon({ sortie });
 
     expect(lecteur.estCoupe()).toBe(false);
     expect(VOLUME_PAR_DEFAUT).toBeGreaterThan(0);
@@ -35,7 +26,7 @@ describe('lecteur de son', () => {
 
   it('joue les Bruitages depuis leur fichier et la berceuse en boîte à musique', () => {
     const { sortie, appels } = sortieEspion();
-    const lecteur = creerLecteurSon({ sortie, preferences: stockageMemoire() });
+    const lecteur = creerLecteurSon({ sortie });
     appels.length = 0;
 
     lecteur.jouer('case-pose');
@@ -46,11 +37,11 @@ describe('lecteur de son', () => {
 
   it('couper le son fait taire tout de suite la berceuse en cours, puis plus rien ne sonne', () => {
     const { sortie, appels } = sortieEspion();
-    const lecteur = creerLecteurSon({ sortie, preferences: stockageMemoire() });
+    const lecteur = creerLecteurSon({ sortie });
     lecteur.jouer('berceuse');
     appels.length = 0;
 
-    lecteur.basculer();
+    lecteur.couper(true);
     lecteur.jouer('case-pose');
     lecteur.jouer('berceuse');
 
@@ -60,53 +51,38 @@ describe('lecteur de son', () => {
 
   it('rétablir le son revient au volume bas', () => {
     const { sortie, appels } = sortieEspion();
-    const lecteur = creerLecteurSon({ sortie, preferences: stockageMemoire() });
-    lecteur.basculer();
+    const lecteur = creerLecteurSon({ sortie });
+    lecteur.couper(true);
     appels.length = 0;
 
-    lecteur.basculer();
+    lecteur.couper(false);
 
     expect(lecteur.estCoupe()).toBe(false);
     expect(appels).toContain(`volume ${VOLUME_PAR_DEFAUT}`);
   });
 
-  it('se souvient du son coupé d’une visite à l’autre', () => {
-    const preferences = stockageMemoire();
-    creerLecteurSon({ sortie: sortieEspion().sortie, preferences }).basculer();
-
-    const { sortie, appels } = sortieEspion();
-    const relu = creerLecteurSon({ sortie, preferences });
-
-    expect(relu.estCoupe()).toBe(true);
-    expect(appels).toEqual(['volume 0']);
-  });
-
   it('prévient ses abonnés quand on coupe ou rétablit le son', () => {
-    const lecteur = creerLecteurSon({ sortie: sortieEspion().sortie, preferences: stockageMemoire() });
+    const lecteur = creerLecteurSon({ sortie: sortieEspion().sortie });
     const vus: boolean[] = [];
     const desabonner = lecteur.abonner(() => vus.push(lecteur.estCoupe()));
 
-    lecteur.basculer();
-    lecteur.basculer();
+    lecteur.couper(true);
+    lecteur.couper(false);
     desabonner();
-    lecteur.basculer();
+    lecteur.couper(true);
 
     expect(vus).toEqual([true, false]);
   });
 
-  it('se coupe quand même si le stockage est indisponible', () => {
-    const preferences: Pick<Storage, 'getItem' | 'setItem'> = {
-      getItem: () => {
-        throw new Error('SecurityError');
-      },
-      setItem: () => {
-        throw new Error('QuotaExceededError');
-      },
-    };
-    const lecteur = creerLecteurSon({ sortie: sortieEspion().sortie, preferences });
+  it('couper un son déjà coupé ne change rien', () => {
+    const { sortie, appels } = sortieEspion();
+    const lecteur = creerLecteurSon({ sortie });
+    lecteur.couper(true);
+    appels.length = 0;
 
-    expect(lecteur.estCoupe()).toBe(false);
-    expect(() => lecteur.basculer()).not.toThrow();
-    expect(lecteur.estCoupe()).toBe(true);
+    lecteur.couper(true);
+
+    expect(appels).toEqual([]);
   });
+
 });

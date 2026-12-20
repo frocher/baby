@@ -1,21 +1,13 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
-  ageDuBebe,
-  bienEtre,
-  epanouissementTotal,
-  estUnImprevu,
   PRIME_DE_PREMIERE_FOIS,
-  stadeDuBebe,
   type Bebe,
   type Case,
   type EtatPartie,
-  type Jauges,
 } from '../engine';
-import { colorisPorte } from './apparence/palettes';
-import { BoutonSon } from './BoutonSon';
 import { expressionDuFilet } from './cases/filet';
-import { Illustration } from './cases/Illustration';
+import { Illustration, portraitDe } from './cases/Illustration';
 import { formatDeLaScene } from './cases/manifeste';
 import { presentationDeLaCase } from './cases/presentation';
 import { recitatifDeLaCase, texteDeLaCase } from './cases/texte';
@@ -23,17 +15,10 @@ import { useAnnoncerLesAjouts } from './accessibilite/Annonces';
 import { Feuille } from './accessibilite/Feuille';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
-import { RappelDeMamie } from './Boutique';
-import { valeursHeure } from './heure';
+import { EnTete } from './EnTete';
+import { RappelDeMamie, RepliqueDuPremierEvenement } from './Mamie';
 import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
-import { useJeu } from '../etat/store';
-
-const JAUGES: { nom: keyof Jauges; icone: string }[] = [
-  { nom: 'energie', icone: '⚡' },
-  { nom: 'satiete', icone: '🍼' },
-  { nom: 'proprete', icone: '🫧' },
-  { nom: 'amusement', icone: '🧸' },
-];
+import { valeursDuBebe, valeursDeLOuverture } from './valeurs';
 
 export function EcranJournee({
   partie,
@@ -50,63 +35,8 @@ export function EcranJournee({
       <EnTete partie={partie} />
       {navigation}
       <Planche partie={partie} allerALaRentree={allerALaRentree} />
-      {!partie.rentree && <Soins partie={partie} />}
+      {!partie.rentree && partie.journee.apresLe === undefined && <Soins partie={partie} />}
     </div>
-  );
-}
-
-export function EnTete({ partie }: { partie: EtatPartie }) {
-  const intl = useIntl();
-  const { bebe, journee, jauges } = partie;
-  return (
-    <header className="en-tete">
-      <div className="identite">
-        <h1>{bebe.prenom}</h1>
-        <p>
-          <FormattedMessage
-            id="journee.repere"
-            values={{
-              age: <FormattedMessage id="bebe.age" values={{ ...ageDuBebe(bebe.ageSemaines), sexe: bebe.sexe }} />,
-              heure: (
-                <time data-testid="heure-bebe">
-                  <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />
-                </time>
-              ),
-            }}
-          />
-        </p>
-        <p className="sous" data-testid="sous">
-          <FormattedMessage id="sous.montant" values={{ sous: partie.sous }} />
-        </p>
-        {journee.meteo && (
-          <p className="meteo" data-testid="meteo">
-            <FormattedMessage id="meteo.annonce" values={{ meteo: intl.formatMessage({ id: `meteo.${journee.meteo}` }) }} />
-          </p>
-        )}
-      </div>
-      <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
-        {JAUGES.map(({ nom, icone }) => {
-          const pourcentage = Math.round(jauges[nom]);
-          const libelle = intl.formatMessage({ id: `jauge.${nom}` });
-          return (
-            <li key={nom} className="jauge">
-              <span aria-hidden="true">{icone}</span>
-              <span className="libelle">{libelle}</span>
-              <meter min={0} max={100} low={25} high={75} optimum={100} value={pourcentage} aria-hidden="true" />
-              <span className="pourcentage">
-                <FormattedMessage id="jauge.pourcentage" values={{ pourcentage }} />
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="bilan">
-        <FormattedMessage id="bienEtre" values={{ pourcentage: Math.round(bienEtre(jauges)) }} />
-        {' · '}
-        <FormattedMessage id="epanouissement.total" values={{ total: Math.round(epanouissementTotal(partie.epanouissement)) }} />
-      </p>
-      <BoutonSon />
-    </header>
   );
 }
 
@@ -120,7 +50,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
         <FormattedMessage id="planche.titre" />
       </h2>
       <RappelDeMamie partie={partie} />
-      <RepliqueDuPremierImprevu key={journee.jour} partie={partie} />
+      <RepliqueDuPremierEvenement key={journee.jour} partie={partie} />
       <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
@@ -134,21 +64,18 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
           <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
             <div className="texte-case">
               <p className="recitatif">
-                <FormattedMessage id={journee.ouverture.recitatif} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.recitatif} values={valeursDeLOuverture(partie)} />
               </p>
               <Illustration
                 scene={journee.ouverture.scene}
-                apparence={partie.naissance.apparence}
-                coloris={colorisPorte(partie)}
-                bebe={bebe}
-                stade={stadeDuBebe(bebe.ageSemaines)}
+                portrait={portraitDe(partie)}
                 expression="content"
               />
               <p className="bulle">
-                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.bulle} values={valeursDeLOuverture(partie)} />
               </p>
               <p className="voix-off">
-                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe, aine: partie.famille.bebes.at(-1)?.bebe.prenom ?? '' }} />
+                <FormattedMessage id={journee.ouverture.voixOff} values={valeursDeLOuverture(partie)} />
               </p>
             </div>
           </li>
@@ -157,6 +84,11 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
           <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
       </ol>
+      {journee.apresLe !== undefined && (
+        <p className="fin-journee" role="status" data-testid="premiere-journee-demain">
+          <FormattedMessage id="journee.demain" values={valeursDuBebe(bebe)} />
+        </p>
+      )}
       {journee.terminee && !partie.rentree && (
         <p className="fin-journee" role="status">
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
@@ -165,7 +97,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
       {partie.rentree && (
         <p className="fin-journee">
           <button type="button" className="principal" onClick={allerALaRentree}>
-            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={valeursDuBebe(bebe)} />
           </button>
         </p>
       )}
@@ -174,33 +106,9 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
   );
 }
 
-/** Mamie rassure le Parent au tout premier Imprévu (réveil nocturne compris), une seule fois. */
-function RepliqueDuPremierImprevu({ partie }: { partie: EtatPartie }) {
-  const visiter = useJeu((s) => s.visiter);
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const [replique, setReplique] = useState<string>();
-  const premierImprevu =
-    !partie.mamie.lieuxVisites.includes('evenement') &&
-    partie.journee.journal.some((vignette) => estUnImprevu(vignette) || vignette.evenement === 'reveilNocturne');
-
-  useEffect(() => {
-    if (!premierImprevu) return;
-    void visiter('evenement').then((cle) => {
-      if (cle) setReplique(cle);
-    });
-  }, [premierImprevu, visiter]);
-
-  if (!replique || !guidageMamie) return null;
-  return (
-    <p className="mamie-replique" role="status" data-testid="replique-imprevu">
-      <FormattedMessage id={replique} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
-    </p>
-  );
-}
-
 function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; partie: EtatPartie }) {
   const { bebe } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const premiereFois = vignette.premiereFois !== undefined;
   const format = vignette.scene ? formatDeLaScene(vignette.scene) : premiereFois ? 'paysage' : 'carre';
   const { large, derniere, bulle, onomatopee } = presentationDeLaCase(vignette, rang, partie.journee.journal.length);
@@ -219,10 +127,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
         <RecitatifDeCase vignette={vignette} bebe={bebe} />
         <Illustration
           scene={vignette.scene}
-          apparence={partie.naissance.apparence}
-          coloris={colorisPorte(partie)}
-          bebe={bebe}
-          stade={stadeDuBebe(bebe.ageSemaines)}
+          portrait={portraitDe(partie)}
           expression={expressionDuFilet(vignette)}
         />
         {vignette.expression !== 'content' && (
@@ -249,7 +154,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
 /** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
 export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
   const intl = useIntl();
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   if (vignette.premiereFois) {
     return (
       <p className="recitatif">

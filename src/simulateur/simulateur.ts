@@ -11,16 +11,16 @@ import {
   type Personnalite,
   bienEtre,
   epanouissementTotal,
-  estUnImprevu,
+  estUnImprevuDeLaJournee,
   estUnPetitBonheur,
   naitre,
   ouvrir,
-  stadeDuBebe,
   type EtatPartie,
   type MomentLocal,
   type OptionsDeSoin,
   type SoinId,
   type Stade,
+  stadeDe,
 } from '../engine';
 import { affairesDeLaPartie, type Affaires } from './affaires';
 import { Tirage } from './tirage';
@@ -133,22 +133,24 @@ function jourReel(numero: number): MomentLocal {
 
 /**
  * Une enfance, de la Naissance à la Rentrée. `naissance` fait naître le Bébé : le premier de la
- * Famille par défaut (avec le Trousseau), ou un Bébé suivant (voir `simulerFamille`).
+ * Famille par défaut (avec le Trousseau), ou un Bébé suivant (voir `simulerFamille`), qui commence
+ * le jour réel `premierJour`.
  */
 export function simulerEnfance(
   profil: ProfilDeParent,
   graine: number,
   naissance: () => EtatPartie = () => naitre({ prenom: 'Lou', sexe: 'fille' }, graine),
+  premierJour = 0,
 ): Enfance {
   const parent = profil.adopter(new Tirage(graine ^ 0x5bd1e995));
-  let etat = ouvrir(naissance(), jourReel(0));
+  let etat = ouvrir(naissance(), jourReel(premierJour));
   const journees: BilanDeJournee[] = [];
   const indices = Object.fromEntries(DOMAINES.map((d) => [d, { enthousiastes: 0, boudeuses: 0 }])) as Indices;
   while (!enfanceFinie(etat)) {
     const [bilan, apres] = jouerJournee(parent, etat);
     journees.push(bilan);
     lireLesIndices(indices, apres.journee.journal);
-    etat = ouvrir(apres, jourReel(journees.length));
+    etat = ouvrir(apres, jourReel(premierJour + journees.length));
   }
   const etatFinal = deviner(etat, devinerDepuis(indices));
   return { journees, etatFinal, bulletin: bulletinDeRentree(etatFinal)! };
@@ -157,14 +159,19 @@ export function simulerEnfance(
 /** Plusieurs Bébés de suite dans la même Famille : chacun hérite des affaires et des Sous du précédent. */
 export function simulerFamille(profil: ProfilDeParent, graine: number, bebes: number): Enfance[] {
   const enfances: Enfance[] = [];
+  // Chaque Bébé suivant commence le lendemain réel de la Rentrée de son aîné.
+  let premierJour = 0;
   for (let rang = 0; rang < bebes; rang++) {
     const aine = enfances.at(-1)?.etatFinal;
     const graineDuBebe = rang === 0 ? graine : graine * 7919 + rang;
-    enfances.push(
-      simulerEnfance(profil, graineDuBebe, () =>
-        aine ? naitreDansLaFamille(aine, { prenom: `Bébé ${rang + 1}`, sexe: 'fille' }, graineDuBebe) : naitre({ prenom: 'Lou', sexe: 'fille' }, graine),
-      ),
+    const enfance = simulerEnfance(
+      profil,
+      graineDuBebe,
+      () => (aine ? naitreDansLaFamille(aine, { prenom: `Bébé ${rang + 1}`, sexe: 'fille' }, graineDuBebe) : naitre({ prenom: 'Lou', sexe: 'fille' }, graine)),
+      premierJour,
     );
+    enfances.push(enfance);
+    premierJour += enfance.journees.length;
   }
   return enfances;
 }
@@ -203,7 +210,7 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
   const duree = etat.journee.minute - depart.journee.minute;
   return [
     {
-      stade: stadeDuBebe(depart.bebe.ageSemaines),
+      stade: stadeDe(depart),
       soins,
       minutes,
       siestes,
@@ -214,8 +221,8 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
       objetsDistincts: objets.size,
       objetsDisponibles: affaires.jouets.length + affaires.livres.length,
       abandonnee,
-      colisDeMamie: ouverture.journee.journal.some((vignette) => vignette.evenement === 'colisDeMamie'),
-      imprevus: etat.journee.journal.filter(estUnImprevu).length,
+      colisDeMamie: ouverture.journee.journal.some((vignette) => vignette.speciale === 'colisDeMamie'),
+      imprevus: etat.journee.journal.filter(estUnImprevuDeLaJournee).length,
       reponsesImmediates,
       doudouPerdu: etat.journee.journal.filter((vignette) => vignette.evenement === 'doudouPerdu').length,
       reveilNocturne: ouverture.journee.journal.some((vignette) => vignette.evenement === 'reveilNocturne'),

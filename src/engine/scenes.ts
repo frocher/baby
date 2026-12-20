@@ -3,35 +3,29 @@
  * le manifeste de l'interface la relie à ses fichiers. La clé est figée dans la Case
  * à sa création : l'Album la montrera telle qu'elle était ce jour-là.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { stadeDe, type Stade } from './age';
 import { bienEtre } from './epanouissement';
-import type { EtatPartie, Jauges } from './etat';
-import { JOURNEES_PAR_SAISON, SEMAINES_PAR_JOURNEE, SEUIL_GROGNON } from './regles';
-import type { SoinId } from './soins';
-
-export const SAISONS = ['printemps', 'ete', 'automne', 'hiver'] as const;
-export type Saison = (typeof SAISONS)[number];
+import type { EtatPartie, Evenement, Jauges } from './etat';
+import { SEUIL_GROGNON } from './regles';
+import { SAISONS, saisonDuBebe, type Saison } from './saisons';
+import { soinDehors, type SoinId } from './soins';
 
 /** Les Soins qui ont une variante « grognon », montrée quand le Bien-être est bas. */
 export const SOINS_GROGNONS: readonly SoinId[] = ['nourrir', 'changer', 'calin', 'coucher'];
 
-/** Mois (1 à 12) → saison, dans l'hémisphère nord. */
-function saisonDuMois(mois: number): Saison {
-  if (mois >= 3 && mois <= 5) return 'printemps';
-  if (mois >= 6 && mois <= 8) return 'ete';
-  if (mois >= 9 && mois <= 11) return 'automne';
-  return 'hiver';
+/** Ce qui distingue les scènes d'un même Soin à un même Stade : la saison dehors, ou l'humeur. */
+export type VarianteDeScene = { saison: Saison } | { grognon: boolean };
+
+/** La clé d'une scène de Soin : `<soin>.<stade>`, `<soin>.<stade>.grognon`, ou `balade.<saison>.<stade>`. */
+export function cleDeSceneDuSoin(soin: SoinId, stade: Stade, variante: VarianteDeScene): string {
+  if ('saison' in variante) return `${soin}.${variante.saison}.${stade}`;
+  return variante.grognon ? `${soin}.${stade}.grognon` : `${soin}.${stade}`;
 }
 
-/**
- * Les saisons du Bébé : celle de sa Naissance, puis une nouvelle toutes les
- * JOURNEES_PAR_SAISON Journées de jeu. Sans date de Naissance, on part du printemps.
- */
-export function saisonDuBebe(etat: EtatPartie): Saison {
-  const date = etat.naissance.date;
-  const depart = date === undefined ? 0 : SAISONS.indexOf(saisonDuMois(Number(date.slice(5, 7))));
-  const journees = Math.floor(etat.bebe.ageSemaines / SEMAINES_PAR_JOURNEE);
-  return SAISONS[(depart + Math.floor(journees / JOURNEES_PAR_SAISON)) % SAISONS.length]!;
+/** Les variantes de scène d'un Soin : une par saison s'il se donne dehors, « grognon » pour certains. */
+export function variantesDeScene(soin: SoinId): VarianteDeScene[] {
+  if (soinDehors(soin)) return SAISONS.map((saison) => ({ saison }));
+  return SOINS_GROGNONS.includes(soin) ? [{ grognon: false }, { grognon: true }] : [{ grognon: false }];
 }
 
 /**
@@ -39,14 +33,13 @@ export function saisonDuBebe(etat: EtatPartie): Saison {
  * `grognon` force la variante grognon (Coucher forcé).
  */
 export function sceneDuSoin(etat: EtatPartie, soin: SoinId, jauges: Jauges, grognon = false): string {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
-  if (soin === 'balade') return `balade.${saisonDuBebe(etat)}.${stade}`;
-  const variante = SOINS_GROGNONS.includes(soin) && (grognon || bienEtre(jauges) < SEUIL_GROGNON);
-  return variante ? `${soin}.${stade}.grognon` : `${soin}.${stade}`;
+  const stade = stadeDe(etat);
+  if (soinDehors(soin)) return cleDeSceneDuSoin(soin, stade, { saison: saisonDuBebe(etat) });
+  return cleDeSceneDuSoin(soin, stade, { grognon: SOINS_GROGNONS.includes(soin) && (grognon || bienEtre(jauges) < SEUIL_GROGNON) });
 }
 
 /** La scène d'une Case d'Événement, en portrait 3:4 (Case haute). */
-export function sceneDEvenement(evenement: string, stade: Stade): string {
+export function sceneDEvenement(evenement: Evenement, stade: Stade): string {
   return `evenement.${evenement}.${stade}`;
 }
 
@@ -56,6 +49,8 @@ export type CaseSpecialeIllustree =
   | { type: 'trousseau' }
   | { type: 'rentree' }
   | { type: 'accueil' }
+  | { type: 'grandJour' }
+  | { type: 'finDuPremierCoucher' }
   | { type: 'premiereFois'; id: string }
   | { type: 'colisDeMamie'; id: string }
   | { type: 'anniversaire'; ans: number };

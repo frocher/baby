@@ -80,11 +80,27 @@ describe('Épanouissement', () => {
   });
 
   it('une Jauge à 0 % freine fortement l\'Épanouissement, sans rien retirer', () => {
-    const bas = gain(avecJauges({ ...partout(70), proprete: 10 }), 'calin');
+    const bas = gain(avecJauges({ ...partout(70), proprete: 40 }), 'calin');
     const vide = gain(avecJauges({ ...partout(70), proprete: 0 }), 'calin');
 
     expect(vide).toBeGreaterThan(0);
     expect(vide).toBeLessThanOrEqual(bas / 2);
+  });
+
+  it("une Jauge presque vide freine déjà l'Épanouissement, de plus en plus fort jusqu'à 0 %", () => {
+    const gainAvecLaPropreteA = (valeur: number) => gain(avecJauges({ ...partout(70), proprete: valeur }), 'calin');
+
+    expect(gainAvecLaPropreteA(20)).toBeLessThan(gainAvecLaPropreteA(40) * 0.85);
+    expect(gainAvecLaPropreteA(10)).toBeLessThan(gainAvecLaPropreteA(20) * 0.85);
+    expect(gainAvecLaPropreteA(0)).toBeLessThan(gainAvecLaPropreteA(10));
+  });
+
+  it("jouer une heure rapporte autant que quatre jeux d'un quart d'heure : enchaîner des Soins courts n'est pas plus rentable", () => {
+    const etat = avecJauges(partout(70));
+    const unQuartDHeure = gain(etat, 'jouer', { duree: 15, objet: 'mobileMusical' });
+    const uneHeure = gain(etat, 'jouer', { duree: 60, objet: 'mobileMusical' });
+
+    expect(uneHeure).toBeGreaterThan(3.5 * unQuartDHeure);
   });
 
   it('un Domaine très développé progresse plus lentement', () => {
@@ -220,6 +236,14 @@ describe('Alimentation adaptée à l\'âge', () => {
     const auDela = gainEnAlimentation(ayantMange(aAge(0), 'lait', 'lait', 'lait', 'lait', 'lait', 'lait'));
 
     expect(dansLesPortions).toBeGreaterThan(auDela);
+  });
+
+  it('après « Première dent », les aliments en morceaux nourrissent mieux ; le lait ne change pas', () => {
+    const avant = aAge(SIX_MOIS);
+    const apres: EtatPartie = { ...avant, deblocages: ['morceaux'] };
+
+    expect(gainEnAlimentation(apres, { aliment: 'legumes' })).toBeGreaterThan(gainEnAlimentation(avant, { aliment: 'legumes' }));
+    expect(gainEnAlimentation(apres, { aliment: 'lait' })).toBe(gainEnAlimentation(avant, { aliment: 'lait' }));
   });
 
   it('le bonus suit chaque catégorie séparément', () => {

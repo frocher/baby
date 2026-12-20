@@ -9,7 +9,17 @@ const soigner = (etat: EtatPartie, ...soins: SoinId[]) =>
 describe('sons joués quand la partie change', () => {
   it('une Case qui se pose fait son bruitage, sans musique', () => {
     const avant = nouveauNe();
-    expect(sonsAJouer(avant, soigner(avant, 'calin'))).toEqual(['case-pose']);
+    expect(sonsAJouer(avant, soigner(avant, 'changer'))).toEqual(['case-pose']);
+  });
+
+  it.each([
+    ['calin', 'onomatopee-ding'],
+    ['nourrir', 'onomatopee-plop'],
+    ['bain', 'onomatopee-ploc'],
+    ['jouer', 'onomatopee-boing'],
+  ] as const)("l'onomatopée écrite dans la Case du %s se fait entendre", (soin, son) => {
+    const avant = { ...nouveauNe(), stock: { ...nouveauNe().stock, toilette: 5 } };
+    expect(sonsAJouer(avant, soigner(avant, soin))).toEqual(['case-pose', son]);
   });
 
   it('le Coucher pose sa Case puis lance la berceuse', () => {
@@ -29,7 +39,7 @@ describe('sons joués quand la partie change', () => {
       bebe: { ...ne.bebe, ageSemaines: 6 },
       epanouissement: { alimentation: 300, hygiene: 300, curiosite: 300, langage: 300, motricite: 300 },
     };
-    expect(sonsAJouer(avant, soigner(avant, 'calin'))).toEqual(['case-pose', 'premiere-fois']);
+    expect(sonsAJouer(avant, soigner(avant, 'calin'))).toEqual(['case-pose', 'onomatopee-ding', 'premiere-fois']);
   });
 
   it('la Naissance tourne la première page', () => {
@@ -67,7 +77,7 @@ describe('sons joués quand la partie change', () => {
       (etat) => soigner(etat, 'nourrir').journee.imprevu !== undefined,
     )!;
 
-    expect(sonsAJouer(avant, soigner(avant, 'nourrir'))).toEqual(['case-pose', 'imprevu']);
+    expect(sonsAJouer(avant, soigner(avant, 'nourrir'))).toEqual(['case-pose', 'onomatopee-plop', 'imprevu']);
   });
 
   it('un Petit bonheur sonne après la Case du Soin qui le précède (#32)', () => {

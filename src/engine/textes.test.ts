@@ -11,7 +11,7 @@ const avecPremierePhrase = (etat: EtatPartie): EtatPartie => ({
 const sansIndice = (etat: EtatPartie): EtatPartie => ({ ...etat, personnalite: { favorise: 'hygiene', freine: 'alimentation' } });
 const premiereCase = (etat: EtatPartie, soin: SoinId) => appliquerSoin(etat, soin).cases[0]!;
 
-describe('Langage des bulles des Soins', () => {
+describe('Parole des bulles des Soins', () => {
   it.each([
     [0, '0-6'],
     [30, '6-12'],

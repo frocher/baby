@@ -1,7 +1,16 @@
 import { SEMAINES_PAR_JOURNEE, TAILLE_PAR_AGE } from './regles';
 
-/** Les 4 tranches d'âge du Bébé, en mois. */
-export type Stade = '0-6' | '6-12' | '12-18' | '18-36';
+/** Les 4 tranches d'âge du Bébé, en mois, dans l'ordre. */
+export const STADES = ['0-6', '6-12', '12-18', '18-36'] as const;
+export type Stade = (typeof STADES)[number];
+
+/** Le mois où chaque Stade se termine. */
+export const MOIS_DE_FIN_DU_STADE: Readonly<Record<Stade, number>> = { '0-6': 6, '6-12': 12, '12-18': 18, '18-36': 36 };
+
+/** Le rang du Stade (0 pour 0-6) : un Stade passé a un rang plus petit. */
+export function rangDuStade(stade: Stade): number {
+  return STADES.indexOf(stade);
+}
 
 /** L'âge tel qu'on le dit : « 4 mois et 2 semaines ». */
 export interface AgeAffiche {
@@ -25,6 +34,11 @@ export function stadeDuBebe(ageSemaines: number): Stade {
   if (mois < 12) return '6-12';
   if (mois < 18) return '12-18';
   return '18-36';
+}
+
+/** Le Stade actuel du Bébé de la partie. */
+export function stadeDe(etat: { bebe: { ageSemaines: number } }): Stade {
+  return stadeDuBebe(etat.bebe.ageSemaines);
 }
 
 /** Un point de la courbe de croissance de l'Album. */

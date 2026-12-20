@@ -18,7 +18,7 @@ test('un Imprévu se pose en Case haute, son Soin est mis en évidence, et Mamie
   await expect(cases).toHaveCount(2);
   await expect(cases.nth(1)).toContainText('8 h 30 — Couche sale');
   await expect(cases.nth(1)).toHaveAttribute('data-format', 'portrait');
-  await expect(page.getByTestId('replique-imprevu')).toContainText('Un imprévu ? Pas de panique');
+  await expect(page.getByTestId('replique-evenement')).toContainText('Un imprévu, un petit bonheur ? Pas de panique');
 
   const changer = page.getByRole('button', { name: /Changer/ });
   await expect(page.getByTestId('imprevu-en-attente')).toHaveText('Imprévu : Couche sale — Changer y répond.');

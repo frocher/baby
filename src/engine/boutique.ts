@@ -1,10 +1,11 @@
-import { stadeDuBebe, type Stade } from './age';
+import { rangDuStade, stadeDe, stadeDuBebe } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
 import {
   CHAUSSURES_DE_MARCHE,
   COLORIS_DE_TENUE,
   DOUDOU_TRICOTE,
+  doudouPrefereApresLAchat,
   estDoudou,
   estJouetOuLivre,
   estTenue,
@@ -29,6 +30,7 @@ import {
   LOTS,
   PORTIONS_PAR_AGE,
   PRIX_DE_L_EQUIPEMENT,
+  PRIX_DES_JOUETS_ET_LIVRES,
   PRIX_D_UN_DOUDOU,
   PRIX_D_UNE_TENUE,
   PRIX_DES_CHAUSSURES,
@@ -45,13 +47,15 @@ export interface Equipement {
   qualite: Qualite;
   /** En vente après la Première fois qui donne ce déblocage, ou à partir de l'âge qui le donne (le lit). */
   deblocage?: Deblocage | DeblocageParAge;
+  /** Trop petit une fois ce déblocage atteint (le berceau, au lit de 18 mois) : il ne sert plus. */
+  jusquA?: DeblocageParAge;
 }
 
 /** Le catalogue de l'équipement (spec, section 7.1). L'ordre est celui de la Boutique. */
 export const EQUIPEMENTS = {
-  berceau: { emplacement: 'couchage', qualite: 'simple' },
-  berceauABarreaux: { emplacement: 'couchage', qualite: 'bon' },
-  berceauCododo: { emplacement: 'couchage', qualite: 'super' },
+  berceau: { emplacement: 'couchage', qualite: 'simple', jusquA: 'lit' },
+  berceauABarreaux: { emplacement: 'couchage', qualite: 'bon', jusquA: 'lit' },
+  berceauCododo: { emplacement: 'couchage', qualite: 'super', jusquA: 'lit' },
   litSimple: { emplacement: 'couchage', qualite: 'simple', deblocage: 'lit' },
   litABarrieres: { emplacement: 'couchage', qualite: 'bon', deblocage: 'lit' },
   litCabane: { emplacement: 'couchage', qualite: 'super', deblocage: 'lit' },
@@ -79,6 +83,9 @@ export type EquipementId = keyof typeof EQUIPEMENTS;
 /** Ce qui se vend à la Boutique : un lot de consommable, un équipement ou un objet du Bébé. */
 export type Article = Consommable | EquipementId | JouetOuLivreId | DoudouId | TenueId | ChaussuresId;
 
+/** Un article durable : on ne l'achète qu'une fois, puis on le possède (et on peut le ranger). */
+export type ArticleDurable = Exclude<Article, Consommable>;
+
 const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 
 function estEquipement(article: string): article is EquipementId {
@@ -86,31 +93,34 @@ function estEquipement(article: string): article is EquipementId {
 }
 
 /** Les objets durables (équipement et objets du Bébé) ; les autres articles sont des consommables. */
-function estObjetDurable(article: Article): article is Exclude<Article, Consommable> {
+export function estObjetDurable(article: Article): article is ArticleDurable {
   return estEquipement(article) || estJouetOuLivre(article) || estDoudou(article) || estTenue(article) || article === CHAUSSURES_DE_MARCHE;
 }
 
 function prixDeBase(article: Article): number {
   if (estEquipement(article)) return PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite];
-  if (estJouetOuLivre(article)) return PRIX_DE_L_EQUIPEMENT[JOUETS_ET_LIVRES[article].qualite];
+  if (estJouetOuLivre(article)) return PRIX_DES_JOUETS_ET_LIVRES[JOUETS_ET_LIVRES[article].qualite];
   if (estDoudou(article)) return PRIX_D_UN_DOUDOU;
   if (estTenue(article)) return PRIX_D_UNE_TENUE;
   if (article === CHAUSSURES_DE_MARCHE) return PRIX_DES_CHAUSSURES;
   return LOTS[article].prix;
 }
 
-/** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
+/** Un équipement possédé ne sert qu'à partir de son déblocage (hérité d'un aîné, il attend), et jusqu'à ce qu'il soit trop petit. */
+function utilisable(etat: EtatPartie, { deblocage, jusquA }: Equipement): boolean {
+  return (deblocage === undefined || estDebloque(etat, deblocage)) && (jusquA === undefined || !estDebloque(etat, jusquA));
+}
+
+/** La Qualité du meilleur équipement possédé et utilisable pour cet emplacement, utilisé automatiquement. */
 export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement): Qualite | undefined {
   const possedees = objetsSortis(etat)
     .filter((objet): objet is EquipementId => estEquipement(objet))
     .map((objet): Equipement => EQUIPEMENTS[objet])
-    .filter((equipement) => equipement.emplacement === emplacement)
+    .filter((equipement) => equipement.emplacement === emplacement && utilisable(etat, equipement))
     .map((equipement) => QUALITES.indexOf(equipement.qualite));
   return possedees.length > 0 ? QUALITES[Math.max(...possedees)] : undefined;
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-const rangDuStade = (stade: Stade) => STADES.indexOf(stade);
 
 
 export const CONSOMMABLES: readonly Consommable[] = [
@@ -152,7 +162,7 @@ export function journeesRestantes(etat: EtatPartie, consommable: Consommable): n
 /** Le prix d'un article au Stade du Bébé : +25 % par Stade. */
 export function prix(etat: EtatPartie, article: Article): number {
   const base = prixDeBase(article);
-  const rang = rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+  const rang = rangDuStade(stadeDe(etat));
   return Math.round(base * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
 }
 
@@ -163,24 +173,23 @@ export function prix(etat: EtatPartie, article: Article): number {
  */
 export function enVente(etat: EtatPartie, article: Article): boolean {
   if (estEquipement(article)) {
-    const { deblocage }: Equipement = EQUIPEMENTS[article];
-    return deblocage === undefined || estDebloque(etat, deblocage);
+    return utilisable(etat, EQUIPEMENTS[article]);
   }
   if (estJouetOuLivre(article)) {
     const { stade, deblocage }: JouetOuLivre = JOUETS_ET_LIVRES[article];
-    const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+    const arrive = rangDuStade(stade) <= rangDuStade(stadeDe(etat));
     return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
   }
   if (estDoudou(article)) return article !== DOUDOU_TRICOTE;
   // Une tenue ne se vend qu'à la taille du Bébé.
-  if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDuBebe(etat.bebe.ageSemaines);
+  if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDe(etat);
   if (article === CHAUSSURES_DE_MARCHE) return estDebloque(etat, 'chaussuresDeMarche');
   return besoinDuBebe(etat, article) > 0;
 }
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
 export function possede(etat: EtatPartie, article: Article): boolean {
-  return etat.objets.includes(article);
+  return estObjetDurable(article) && etat.objets.includes(article);
 }
 
 export function achatPossible(etat: EtatPartie, article: Article): boolean {
@@ -204,10 +213,9 @@ export function acheter(etat: EtatPartie, article: Article, { coloris }: Options
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
   const sous = etat.sous - prix(etat, article);
   if (estObjetDurable(article)) {
-    // Un Bébé sans doudou adopte le premier qu'on lui offre.
-    const doudouSecret = etat.doudouSecret ?? (estDoudou(article) ? article : null);
+    const doudouPrefere = estDoudou(article) ? doudouPrefereApresLAchat(etat, article) : etat.doudouPrefere;
     const avecColoris = estTenue(article) ? { coloris: { ...etat.coloris, [article]: coloris ?? COLORIS_DE_TENUE[0] } } : {};
-    return { ...etat, sous, objets: [...etat.objets, article], doudouSecret, ...avecColoris };
+    return { ...etat, sous, objets: [...etat.objets, article], doudouPrefere, ...avecColoris };
   }
   return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
@@ -255,7 +263,7 @@ export function colisDeMamie(etat: EtatPartie): EtatPartie {
   const stock = { ...etat.stock };
   for (const c of manquants) stock[c] = besoinDuBebe(etat, c);
   const [vignette, hasard] = tirerCase(etat, etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
-    evenement: 'colisDeMamie',
+    speciale: 'colisDeMamie',
   });
   const scene = sceneSpeciale({ type: 'colisDeMamie', id: stadeDuBebe(age) });
   return { ...etat, stock, hasard, journee: { ...etat.journee, journal: [...etat.journee.journal, { ...vignette, scene }] } };

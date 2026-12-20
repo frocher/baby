@@ -7,6 +7,7 @@ import type { PetitBonheurId } from './petitsBonheurs';
 import type { Personnalite } from './personnalite';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
+import type { ColorisDeTenue, DoudouId, JouetOuLivreId, ObjetId, TenueId } from './objets';
 
 export type Sexe = 'fille' | 'garcon';
 
@@ -48,6 +49,11 @@ export interface Journee {
    * `null` tant que le Parent ne l'a pas encore ouverte.
    */
   jour: string | null;
+  /**
+   * Bébé suivant : le jour de jeu de la Rentrée de l'aîné. Sa première Journée ne s'ouvre qu'après,
+   * le lendemain réel à 4 h (une seule Journée disponible à la fois) ; absent ensuite.
+   */
+  apresLe?: string;
   /** Comment le Bébé a été couché, une fois la Journée terminée. */
   coucher: Coucher | null;
   /** Le temps qu'il fait, tiré à l'ouverture de la Journée ; `null` avant. */
@@ -73,13 +79,16 @@ export interface CaseSpeciale {
  */
 export type Coucher = 'soigne' | 'bacle' | 'force';
 
-/** L'expression du Bébé : une Jauge à 0 % le fait pleurer (faim, fatigue) ou se mettre en colère (couche sale, ennui). */
+/** L'expression du Bébé : une Jauge à 0 % le fait pleurer (satiété, énergie) ou se mettre en colère (propreté, amusement). */
 export type Expression = 'content' | 'pleurs' | 'colere';
 
-/** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
-/** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus, les Petits bonheurs. */
-export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit | PetitBonheurId | 'rentree';
+/** Un Événement : un Imprévu (de la Journée ou de la nuit) ou un Petit bonheur. */
+export type Evenement = ImprevuId | ImprevuDeLaNuit | PetitBonheurId;
 
+/** Les Cases spéciales posées dans le Journal sans être ni un Soin ni un Événement. */
+export type SpecialeDuJournal = 'colisDeMamie' | 'rentree';
+
+/** Une vignette de la Planche. Les textes sont des clés de catalogue, traduites par l'interface. */
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
   minute: number;
@@ -88,6 +97,8 @@ export interface Case {
   /** Grande Case d'une Première fois, posée juste après le Soin qui l'a déclenchée. */
   premiereFois?: PremiereFoisId;
   evenement?: Evenement;
+  /** Case spéciale du Journal : le colis de Mamie, la scène de Rentrée. */
+  speciale?: SpecialeDuJournal;
   /** Clé de la bulle du Bébé. */
   bulle: string;
   /** Clé de la voix off du Parent. */
@@ -97,9 +108,15 @@ export interface Case {
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
   /** Le jouet, le livre ou le doudou du Soin (#30) ; son nom passe dans le texte de la Case. */
-  objet?: string;
+  objet?: JouetOuLivreId | DoudouId;
   /** Clé de la scène illustrée (Soin, Stade, saison, humeur), figée à la création de la Case. */
   scene?: string;
+}
+
+/** Un souvenir de l'Album : un Petit bonheur vécu, à l'âge où il est arrivé. */
+export interface Souvenir {
+  ageSemaines: number;
+  case: Case;
 }
 
 export interface EtatPartie {
@@ -113,33 +130,36 @@ export interface EtatPartie {
   deblocages: Deblocage[];
   epanouissement: Epanouissement;
   /**
-   * Lassitude : nombre d'utilisations récentes de chaque jouet ou livre (par identifiant d'objet).
-   * La Journée suivante (#27) doit l'effacer en 2 Journées environ.
+   * Lassitude : nombre d'utilisations récentes de chaque jouet ou livre, par clé `<soin>:<objet>`
+   * (`jouer:` ou `histoire:` pour un jeu ou une histoire « sans rien », lassants eux aussi ; voir
+   * `cleDeLassitude`). Chaque nuit l'atténue : elle s'efface en 2 Journées environ.
    */
   lassitude: Record<string, number>;
   /** Les Sous du Parent. */
   sous: number;
   /** Les Premières fois vécues, dans l'ordre : l'Album les garde avec leur âge et leur Case. */
   premieresFois: PremiereFoisVecue[];
+  /** Les souvenirs de l'Album : le premier Petit bonheur de chaque sorte, avec son âge et sa Case. */
+  souvenirs: Souvenir[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
-  doudouPrefere: string | null;
+  doudouPrefereDecouvert: DoudouId | null;
   /**
    * Le Doudou préféré du Bébé, tiré à la Naissance parmi les doudous possédés et caché au Parent
    * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
    */
-  doudouSecret: string | null;
+  doudouPrefere: DoudouId | null;
   /** Doudou perdu : les doudous déjà proposés en vain, que le Câlin ne propose plus pendant cet Imprévu. */
-  doudousEcartes: string[];
+  doudousEcartes: DoudouId[];
   /** Nuits sans réveil nocturne depuis le dernier (ou depuis la Naissance). */
   nuitsCalmes: number;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
   /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */
-  objets: string[];
+  objets: ObjetId[];
   /** Les objets possédés que le Parent a rangés : ils ne servent plus, jusqu'à ce qu'il les ressorte. */
-  ranges: string[];
+  ranges: ObjetId[];
   /** Le Coloris de chaque tenue possédée (par identifiant de tenue). */
-  coloris: Record<string, string>;
+  coloris: Partial<Record<TenueId, ColorisDeTenue>>;
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;

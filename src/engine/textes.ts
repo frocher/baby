@@ -3,23 +3,38 @@
  * du texte. Convention des clés :
  * - Soin : `case.<soin>.<palier>.bulle.<1..6>` et `case.<soin>.<stade>.voixOff.<1..6>` ;
  *   indice de Personnalité `case.<soin>.<palier>.<enthousiaste|boudeuse>.<domaine>` ;
- * - Événement et Case spéciale : `case.<sujet>.<bulle|voixOff>.<1..3>`.
+ * - Événement et Case spéciale : `case.<sujet>.<parole>.bulle.<1..3>` (Parole : babillage, mots ou
+ *   phrases, seulement celles des Stades où le sujet arrive) et `case.<sujet>.voixOff.<1..3>`.
  * Le palier d'une bulle suit le langage du Bébé : babillage avant 12 mois (Stades 0-6 et 6-12),
  * mots ensuite, phrases après « Première phrase ».
  *
  * Choisir une variante ne consomme jamais plus de tirages qu'avant : les séquences du hasard
  * (graines des e2e, calibrage) restent les mêmes quand on ajoute des variantes.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { STADES, stadeDe, type Stade } from './age';
 import type { EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
-
-export const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
 
 /** Le registre d'une bulle : le Stade, ou les phrases une fois « Première phrase » vécue. */
 export type Palier = Stade | 'phrases';
 
 export const PALIERS: readonly Palier[] = [...STADES, 'phrases'];
+
+/**
+ * La Parole d'une bulle d'Événement ou de Case spéciale : 3 variantes par Parole suffisent là
+ * où un Soin en a 6 par palier.
+ */
+export type Parole = 'babillage' | 'mots' | 'phrases';
+
+export function paroleDuPalier(palier: Palier): Parole {
+  if (palier === 'phrases') return 'phrases';
+  return palier === '0-6' || palier === '6-12' ? 'babillage' : 'mots';
+}
+
+/** Les Paroles d'un Bébé à ces Stades. */
+export function parolesDesStades(stades: readonly Stade[]): Parole[] {
+  return [...new Set(stades.flatMap(paliersDuStade).map(paroleDuPalier))];
+}
 
 /** Variantes de bulle par palier et de voix off par Stade, pour chaque Soin. */
 export const VARIANTES_D_UN_SOIN = 6;
@@ -29,7 +44,7 @@ export const VARIANTES_D_UN_EVENEMENT = 3;
 
 export function palierDuBebe(etat: Pick<EtatPartie, 'bebe' | 'premieresFois'>): Palier {
   if (etat.premieresFois.some((p) => p.id === 'premierePhrase')) return 'phrases';
-  return stadeDuBebe(etat.bebe.ageSemaines);
+  return stadeDe(etat);
 }
 
 /** Les paliers d'un Stade : 18-36 peut passer aux phrases. */

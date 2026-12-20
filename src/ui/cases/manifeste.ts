@@ -46,7 +46,7 @@ export function fichiersDeLaScene(cle: string | undefined): FichiersDeScene | un
 }
 
 /** Les Cases spéciales, en paysage. */
-const SPECIALES = ['naissance', 'trousseau', 'rentree', 'accueil', 'premiereFois', 'colisDeMamie', 'anniversaire'];
+const SPECIALES = ['naissance', 'trousseau', 'rentree', 'accueil', 'grandJour', 'finDuPremierCoucher', 'premiereFois', 'colisDeMamie', 'anniversaire'];
 
 export function formatDeLaScene(cle: string): FormatDeScene {
   const genre = cle.split('.')[0] ?? '';

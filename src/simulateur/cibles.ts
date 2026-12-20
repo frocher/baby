@@ -14,6 +14,8 @@ import {
   type Emplacement,
   type EquipementId,
   type EtatPartie,
+  type JouetOuLivre,
+  type JouetOuLivreId,
   type Stade,
 } from '../engine';
 import { PROFILS, repetitif } from './profils';
@@ -28,7 +30,7 @@ export type NomDeProfil = keyof typeof PROFILS;
 export class Simulation {
   private readonly syntheses = new Map<string, Synthese>();
   private lassitude: MesuresDeLassitude | undefined;
-  private enfancesHeritees: { trousseau: readonly Enfance[]; equipe: readonly Enfance[] } | undefined;
+  private enfancesEquipees: readonly Enfance[] | undefined;
 
   constructor(readonly graines: readonly number[]) {}
 
@@ -43,17 +45,18 @@ export class Simulation {
     return synthese;
   }
 
-  /** L'Appliqué, sur les premières graines, avec tout l'équipement en super dès la Naissance (héritage maximal). */
-  heritage(): { trousseau: readonly Enfance[]; equipe: readonly Enfance[] } {
-    if (!this.enfancesHeritees) {
-      const graines = this.graines.slice(0, ENFANCES_DE_L_HERITAGE);
-      const naissance = (graine: number) => naitre({ prenom: 'Lou', sexe: 'fille' }, graine);
-      this.enfancesHeritees = {
-        trousseau: graines.map((graine) => simulerEnfance(PROFILS.applique, graine)),
-        equipe: graines.map((graine) => simulerEnfance(PROFILS.applique, graine, () => toutEnSuper(naissance(graine)))),
-      };
-    }
-    return this.enfancesHeritees;
+  /**
+   * L'Appliqué à graine égale, avec le Trousseau (ses enfances ordinaires) et avec tout l'équipement
+   * en super dès la Naissance (héritage maximal).
+   */
+  heritage(): { trousseau: readonly AlaRentree[]; equipe: readonly AlaRentree[] } {
+    const naissance = (graine: number) => naitre({ prenom: 'Lou', sexe: 'fille' }, graine);
+    this.enfancesEquipees ??= this.graines.map((graine) => simulerEnfance(PROFILS.applique, graine, () => toutEnSuper(naissance(graine))));
+    const applique = this.de('applique');
+    return {
+      trousseau: applique.finales.map((etatFinal, i) => ({ etatFinal, bulletin: applique.bulletins[i]! })),
+      equipe: this.enfancesEquipees,
+    };
   }
 
   sondeDeLassitude(): MesuresDeLassitude {
@@ -64,9 +67,8 @@ export class Simulation {
 
 /**
  * Une cible de calibrage (spec, section 16) : une mesure et ses bornes, tolérance comprise.
- * Une cible dont la mécanique n'existe pas encore indique le ticket qui l'apportera (`attendue`) ;
- * une cible incompatible avec d'autres cibles de la spec l'explique (`contradictoire`). Dans les
- * deux cas elle reste listée et mesurée si possible, mais n'est pas vérifiée.
+ * Une cible dont la mécanique n'existe pas encore indique le ticket qui l'apportera (`attendue`) :
+ * elle reste listée et mesurée si possible, mais n'est pas vérifiée.
  */
 export interface Cible {
   famille: string;
@@ -78,17 +80,12 @@ export interface Cible {
   attendue?: string;
   /** Pourquoi la cible est attendue : ce qui manque encore. */
   raison?: string;
-  /**
-   * La cible contredit d'autres cibles de la spec telles qu'écrites : elle reste mesurée et affichée,
-   * mais n'est pas vérifiée tant que la spec n'a pas tranché. Le texte dit pourquoi, chiffres à l'appui.
-   */
-  contradictoire?: string;
   /** Unité d'affichage dans le rapport. */
   unite?: '%' | '';
 }
 
-/** Enfances jouées deux fois (Trousseau, tout en super) pour le plafond de l'héritage. */
-const ENFANCES_DE_L_HERITAGE = 60;
+/** Ce qu'on retient d'une enfance à sa Rentrée. */
+type AlaRentree = Pick<Enfance, 'etatFinal' | 'bulletin'>;
 
 /** Tout l'équipement en super, comme un Bébé qui hériterait d'une Famille entièrement équipée. */
 function toutEnSuper(etat: EtatPartie): EtatPartie {
@@ -123,19 +120,19 @@ function objetsSuperPar5Journees(simulation: Simulation): number {
   return (moyenne(supers) * 5) / (synthese.journees.length / synthese.enfances);
 }
 
-const rangDeMention = (enfance: Enfance) => MENTIONS.indexOf(enfance.bulletin.mention);
+const rangDeMention = (enfance: AlaRentree) => MENTIONS.indexOf(enfance.bulletin.mention);
 
-/** L'Optimiseur obtient une meilleure Mention que l'Appliqué, à graine égale. */
-function mentionDePlus(simulation: Simulation): number {
+/** L'Optimiseur obtient deux Mentions de plus que l'Appliqué (ou davantage), à graine égale. */
+function deuxMentionsDePlus(simulation: Simulation): number {
   const optimiseur = simulation.de('optimiseur').bulletins;
   const applique = simulation.de('applique').bulletins;
-  return moyenne(optimiseur.map((b, i) => (MENTIONS.indexOf(b.mention) > MENTIONS.indexOf(applique[i]!.mention) ? 1 : 0)));
+  return moyenne(optimiseur.map((b, i) => (MENTIONS.indexOf(b.mention) - MENTIONS.indexOf(applique[i]!.mention) >= 2 ? 1 : 0)));
 }
 
 /** Ce que l'équipement super hérité ajoute à l'Épanouissement de l'Appliqué à la Rentrée. */
 function gainDeLHeritage(simulation: Simulation): number {
   const { trousseau, equipe } = simulation.heritage();
-  const total = (enfances: readonly Enfance[]) => moyenne(enfances.map((e) => epanouissementTotal(e.etatFinal.epanouissement)));
+  const total = (enfances: readonly AlaRentree[]) => moyenne(enfances.map((e) => epanouissementTotal(e.etatFinal.epanouissement)));
   return total(equipe) / total(trousseau) - 1;
 }
 
@@ -149,10 +146,22 @@ const minimum = (valeurs: readonly number[]) => Math.min(...valeurs);
 const siestes = (simulation: Simulation, stade: Stade) => simulation.de('applique').siestesParStade[stade] ?? 0;
 const journeesCompletes = (synthese: Synthese) => synthese.journees.filter((journee) => !journee.abandonnee);
 
-/** Le moins de jouets et livres différents utilisés en une Journée par l'Optimiseur, quand il en possède au moins 3 (0 s'il n'en possède jamais autant). */
+/** Jouets et livres qu'il faut posséder pour en varier 3 dans la Journée. */
+const OBJETS_POUR_VARIER = 3;
+
+/** Le moins de jouets et livres différents utilisés en une Journée par l'Optimiseur, dès qu'il en possède 3 (0 s'il n'en possède jamais autant). */
 function objetsDistinctsDeLOptimiseur(simulation: Simulation): number {
-  const journees = journeesCompletes(simulation.de('optimiseur')).filter((j) => j.objetsDisponibles >= 3);
+  const journees = journeesCompletes(simulation.de('optimiseur')).filter((j) => j.objetsDisponibles >= OBJETS_POUR_VARIER);
   return journees.length === 0 ? 0 : minimum(journees.map((j) => j.objetsDistincts));
+}
+
+/** La Journée (1 pour la première) où l'Optimiseur possède enfin 3 jouets ou livres, au plus tard parmi ses enfances. */
+function journeeDesTroisObjets(simulation: Simulation): number {
+  const rangs = simulation.de('optimiseur').journeesParEnfance.map((journees) => {
+    const rang = journees.findIndex((j) => j.objetsDisponibles >= OBJETS_POUR_VARIER);
+    return rang < 0 ? Infinity : rang + 1;
+  });
+  return Math.max(...rangs);
 }
 
 const SEMAINES_PAR_MOIS = 13 / 3;
@@ -182,9 +191,27 @@ function partEnAvance(simulation: Simulation, profil: NomDeProfil): number {
   return enAvance.length / (finales.length * PREMIERES_FOIS.length);
 }
 
-/** Ce que rapporte une Journée à répéter un seul geste, rapporté à une Journée variée de l'Appliqué. */
+/** Le premier jouet et le premier livre super en vente dès la Naissance : les plus rentables à répéter. */
+function objetsSuperDuPremierStade(): JouetOuLivreId[] {
+  const premier = (famille: 'jouet' | 'livre') =>
+    (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]).find((id) => {
+      const objet: JouetOuLivre = JOUETS_ET_LIVRES[id];
+      return objet.famille === famille && objet.qualite === 'super' && objet.stade === '0-6' && objet.deblocage === undefined;
+    })!;
+  return [premier('jouet'), premier('livre')];
+}
+
+/**
+ * Ce que rapporte une Journée à répéter un seul geste, rapporté à une Journée variée de l'Appliqué :
+ * chaque Soin sans option, et Jouer ou l'Histoire avec un seul objet super (son Domaine principal en prime).
+ */
 function soinMiracle(simulation: Simulation): number {
-  const gestes: Geste[] = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin) => ({ soin }));
+  const [jouet, livre] = objetsSuperDuPremierStade();
+  const gestes: Geste[] = [
+    ...SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin): Geste => ({ soin })),
+    { soin: 'jouer', options: { objet: jouet! } },
+    { soin: 'histoire', options: { objet: livre! } },
+  ];
   const variee = simulation.de('applique').moyennes.epanouissementParJournee;
   // Le Répétitif ne tire rien au hasard : quelques enfances suffisent.
   const graines = simulation.graines.slice(0, 5);
@@ -195,6 +222,7 @@ function soinMiracle(simulation: Simulation): number {
 export const CIBLES: readonly Cible[] = [
   // Rythme
   { famille: 'Rythme', nom: "l'Appliqué donne 18 à 24 Soins par Journée", mesurer: (s) => s.de('applique').moyennes.soins, min: 18, max: 24 },
+  { famille: 'Rythme', nom: "l'Optimiseur donne au plus 40 Soins par Journée", mesurer: (s) => s.de('optimiseur').moyennes.soins, max: 40 },
   { famille: 'Rythme', nom: "l'Appliqué utilise au moins 90 % des 720 minutes", mesurer: (s) => s.de('applique').moyennes.minutes / 720, min: 0.9, unite: '%' },
   { famille: 'Rythme', nom: "l'Appliqué fait 2 à 3 siestes par Journée au premier Stade", mesurer: (s) => siestes(s, '0-6'), min: 2, max: 3 },
   { famille: 'Rythme', nom: "l'Appliqué fait une sieste par Journée au dernier Stade", mesurer: (s) => siestes(s, '18-36'), min: 0.75, max: 1.4 },
@@ -207,6 +235,7 @@ export const CIBLES: readonly Cible[] = [
 
   // Jauge à 0 %
   { famille: 'Jauge à 0 %', nom: "jamais chez l'Appliqué", mesurer: (s) => s.de('applique').parts.jaugeAZero, max: 0, unite: '%' },
+  { famille: 'Jauge à 0 %', nom: "dans au plus 8 % des Journées de l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.jaugeAZero, max: 0.08, unite: '%' },
   { famille: 'Jauge à 0 %', nom: 'dans moins de 10 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.jaugeAZero, max: 0.1, unite: '%' },
 
   // Lassitude
@@ -217,18 +246,12 @@ export const CIBLES: readonly Cible[] = [
   // Pas de Soin miracle
   { famille: 'Pas de Soin miracle', nom: "répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée", mesurer: soinMiracle, max: 0.5, unite: '%' },
   { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents (dès qu'il en possède 3)", mesurer: (s) => objetsDistinctsDeLOptimiseur(s), min: 3 },
+  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur possède 3 jouets ou livres au plus tard à sa 12ᵉ Journée (dans chaque enfance)", mesurer: journeeDesTroisObjets, max: 12 },
   { famille: 'Pas de Soin miracle', nom: "l'Optimiseur donne chaque Journée au moins 6 Soins distincts", mesurer: (s) => minimum(journeesCompletes(s.de('optimiseur')).map((j) => j.soinsDistincts)), min: 6 },
 
   { famille: 'Mérite', nom: "l'Optimiseur dépasse l'Appliqué d'au plus 15 % d'Épanouissement total", mesurer: (s) => s.de('optimiseur').moyennes.epanouissementFinal / s.de('applique').moyennes.epanouissementFinal - 1, max: 0.15, unite: '%' },
-  {
-    famille: 'Mérite',
-    nom: "l'Optimiseur obtient une Mention de plus dans moins de 20 % des parties",
-    mesurer: mentionDePlus,
-    max: 0.2,
-    unite: '%',
-    contradictoire:
-      "incompatible avec les cibles des Mentions telles qu'écrites (spec §16) : l'Optimiseur a « Prêt à conquérir le monde » dans au moins 90 % des parties, l'Appliqué dans au plus 60 % (sinon « Plein de curiosité », un cran en dessous). Quelle que soit l'association des parties, l'Optimiseur a donc une Mention de plus dans au moins 40 % − 10 % = 30 % des parties (borne de Fréchet : P(Opt prêt et App pas prêt) ≥ P(App pas prêt) − P(Opt pas prêt)), au-dessus des 20 % visés. À trancher dans la spec",
-  },
+  { famille: 'Mérite', nom: "l'Optimiseur obtient deux Mentions de plus que l'Appliqué dans moins de 20 % des parties", mesurer: deuxMentionsDePlus, max: 0.2, unite: '%' },
+
   { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", mesurer: (s) => s.de('applique').parts.personnaliteLisible, min: 0.6, max: 0.8, unite: '%' },
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super gagne au plus 10 % de plus qu'avec le Trousseau", mesurer: gainDeLHeritage, max: 0.1, unite: '%' },
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super n'a jamais plus d'une Mention au-dessus", mesurer: mentionsDeLHeritage, max: 1 },
@@ -252,9 +275,11 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, l'équipement essentiel est tout en bon (au moins)", mesurer: (s) => minimum(equipementALaRentree(s, ['bon', 'super'])), min: 1, unite: '%' },
   { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, environ la moitié de l'équipement est en super", mesurer: (s) => moyenne(equipementALaRentree(s, ['super'])), min: 0.3, max: 0.7, unite: '%' },
   { famille: 'Événements', nom: "l'Appliqué vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('applique').moyennes.imprevus, min: 1, max: 2 },
+  { famille: 'Événements', nom: "l'Optimiseur vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('optimiseur').moyennes.imprevus, min: 1, max: 2 },
   { famille: 'Événements', nom: 'réveil nocturne au plus une Journée sur 5', mesurer: (s) => s.de('applique').parts.reveilNocturne, max: 0.2, unite: '%' },
   { famille: 'Événements', nom: "l'Appliqué vit environ un Petit bonheur toutes les 2 Journées", mesurer: (s) => s.de('applique').moyennes.petitsBonheurs, min: 0.4, max: 0.6 },
   { famille: 'Événements', nom: "2 à 4 « doudou perdu » par enfance chez l'Appliqué", mesurer: (s) => s.de('applique').moyennes.doudouPerduParEnfance, min: 2, max: 4 },
+  { famille: 'Événements', nom: "2 à 4 « doudou perdu » par enfance chez l'Optimiseur", mesurer: (s) => s.de('optimiseur').moyennes.doudouPerduParEnfance, min: 2, max: 4 },
 ];
 
 /** La cible passe-t-elle avec cette valeur ? */

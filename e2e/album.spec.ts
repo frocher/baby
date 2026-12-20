@@ -20,6 +20,20 @@ async function bienEntouree(page: Page) {
   await page.getByRole('button', { name: 'Exporter la partie' }).click();
   const contenu = JSON.parse(readFileSync(await (await telechargement).path(), 'utf8'));
   contenu.partie.epanouissement = { alimentation: 150, hygiene: 150, curiosite: 150, langage: 150, motricite: 150 };
+  // Et un souvenir : Lou a dansé à 4 semaines.
+  contenu.partie.souvenirs = [
+    {
+      ageSemaines: 4,
+      case: {
+        minute: 600,
+        evenement: 'danse',
+        bulle: 'case.danse.babillage.bulle.1',
+        voixOff: 'case.danse.voixOff.1',
+        expression: 'content',
+        scene: 'evenement.danse.0-6',
+      },
+    },
+  ];
   await page.getByLabel('Importer une sauvegarde').setInputFiles({
     name: 'lou.json',
     mimeType: 'application/json',
@@ -59,6 +73,10 @@ test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avanc
   await expect(premiereFois).toContainText('à 1 mois et 1 semaine');
   await expect(premiereFois).toContainText('en avance !');
   await expect(page.getByText('Premier rire bientôt !')).toBeVisible();
+  const souvenir = page.getByTestId('album-souvenir');
+  await expect(souvenir).toHaveCount(1);
+  await expect(souvenir).toContainText('à 4 semaines');
+  await expect(souvenir).toContainText('Hop hop !');
   await expect(page.getByRole('heading', { name: 'Courbe de croissance' })).toBeVisible();
   await expect(page.getByText('50 cm à la naissance, 55 cm aujourd\'hui')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Doudou préféré' })).toHaveCount(0);

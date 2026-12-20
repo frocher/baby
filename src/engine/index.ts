@@ -1,6 +1,6 @@
 export * from './etat';
 export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
-export { ageDuBebe, courbeDeCroissance, stadeDuBebe, tailleDuBebe } from './age';
+export { ageDuBebe, courbeDeCroissance, MOIS_DE_FIN_DU_STADE, rangDuStade, STADES, stadeDe, stadeDuBebe, tailleDuBebe } from './age';
 export type { AgeAffiche, PointDeCroissance, Stade } from './age';
 export { PRIME_DE_PREMIERE_FOIS } from './regles';
 export { estDebloque, moisMinimum, PREMIERES_FOIS, premiereFoisEnAvance } from './premieresFois';
@@ -29,6 +29,9 @@ export {
   COLORIS_DE_TENUE_DE_CADEAU,
   colorisDeTenueDisponibles,
   ColorisImpossible,
+  colorisPossible,
+  rangementPossible,
+  sortiePossible,
   DOUDOU_TRICOTE,
   DOUDOUS,
   estDoudou,
@@ -41,15 +44,16 @@ export {
   saisonEtStadeDeLaTenue,
   sortir,
   TENUES,
+  saisonsDesTenuesAdaptees,
   tenueAdaptee,
   tenuePortee,
   tirerLeDoudouPrefere,
   tropPetite,
 } from './objets';
-export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, TenueId } from './objets';
-export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, ObjetId, TenueId } from './objets';
+export type { Article, ArticleDurable, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
-export { jourDeJeu, ouvrir } from './rythme';
+export { formaterJour, jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
 export {
   cheveuxDisponibles,
@@ -69,9 +73,12 @@ export {
   alimentParDefaut,
   appliquerSoin,
   choixDuSoin,
+  cleDeLassitude,
   clesDeTexteDesCases,
   doudouParDefaut,
   dureeDuSoin,
+  EVENEMENTS,
+  SPECIALES_DU_JOURNAL,
   SOINS_DISPONIBLES,
   stadesDuSoin,
   SoinImpossible,
@@ -80,14 +87,16 @@ export {
   soinSansOption,
 } from './soins';
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
-export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
+export { SAISONS, saisonDuBebe } from './saisons';
+export { sceneSpeciale } from './scenes';
 export { clesDesScenes } from './catalogueDesScenes';
 export { PALIERS, palierDuBebe } from './textes';
 export type { Palier } from './textes';
-export type { CaseSpecialeIllustree, Saison } from './scenes';
+export type { CaseSpecialeIllustree } from './scenes';
+export type { Saison } from './saisons';
 export { METEOS } from './meteo';
 export type { Meteo } from './meteo';
-export { estUnImprevu, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';
+export { estUnImprevu, estUnImprevuDeLaJournee, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';
 export type { DefinitionImprevu, ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 export { tirerLaPersonnalite } from './personnalite';
 export type { Personnalite } from './personnalite';
@@ -107,5 +116,5 @@ export {
 } from './rentree';
 export type { AncienBebe, Bulletin, Famille, Mention } from './rentree';
 export { CATALOGUE_DES_CADEAUX, collectionComplete, estUnTresor, IDS_DES_CADEAUX, TRESORS } from './cadeaux';
-export type { CadeauId, CadeauRecu, CategorieDeCadeau, TresorId } from './cadeaux';
+export type { CadeauDeRemplacement, CadeauId, CadeauRecu, CategorieDeCadeau, TresorId } from './cadeaux';
 export { PRIME_DE_RENTREE, PRIME_DU_CADEAU_DE_REMPLACEMENT, SEUILS_DES_MENTIONS } from './regles';

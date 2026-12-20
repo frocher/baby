@@ -3,6 +3,9 @@ import {
   AchatImpossible,
   appliquerSoin,
   changerDeColoris,
+  colorisPossible,
+  rangementPossible,
+  sortiePossible,
   choixDuSoin,
   journeesRestantes,
   estRange,
@@ -17,6 +20,7 @@ import {
   COLORIS_DE_TENUE,
   TENUES,
   tenuePortee,
+  type Meteo,
   tropPetite,
   DOUDOUS,
   soinSansOption,
@@ -36,6 +40,9 @@ import {
   type JouetOuLivre,
   type JouetOuLivreId,
   type Stade,
+  SAISONS,
+  type DoudouId,
+  type ObjetId,
 } from './index';
 
 const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
@@ -111,18 +118,18 @@ describe('Jouets et livres', () => {
     expect(() => acheter(apres, jouet!)).toThrow(AchatImpossible);
   });
 
-  it('le prix suit la Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super', () => {
+  it('le prix suit la Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 4 en super', () => {
     const parQualite = (qualite: string) => catalogue.find(([, o]) => o.qualite === qualite && o.stade === '0-6')![0];
 
     expect(prix(riche(), parQualite('simple'))).toBe(100);
     expect(prix(riche(), parQualite('bon'))).toBe(250);
-    expect(prix(riche(), parQualite('super'))).toBe(500);
+    expect(prix(riche(), parQualite('super'))).toBe(400);
   });
 });
 
 describe('Jouer et Histoire avec un objet', () => {
   /** Lou, aux Jauges à 80 %, possède ces objets. */
-  const avec = (objets: string[], ageSemaines = 0): EtatPartie => {
+  const avec = (objets: ObjetId[], ageSemaines = 0): EtatPartie => {
     const etat = riche(ageSemaines);
     return {
       ...etat,
@@ -161,8 +168,8 @@ describe('Jouer et Histoire avec un objet', () => {
 
   it('la Qualité joue sur le gain, pas sur la durée', () => {
     const etat = avec(['mobileMusical', 'culbuto']);
-    const simple = { objet: 'mobileMusical', duree: 15 };
-    const bon = { objet: 'culbuto', duree: 15 };
+    const simple: OptionsDeSoin = { objet: 'mobileMusical', duree: 15 };
+    const bon: OptionsDeSoin = { objet: 'culbuto', duree: 15 };
 
     expect(gain(etat, 'jouer', bon)).toBeGreaterThan(gain(etat, 'jouer', simple));
     expect(appliquerSoin(etat, 'jouer', bon).etat.journee.minute).toBe(appliquerSoin(etat, 'jouer', simple).etat.journee.minute);
@@ -202,7 +209,7 @@ describe('Jouer et Histoire avec un objet', () => {
 });
 
 describe('Doudous', () => {
-  const avecDoudous = (...doudous: string[]): EtatPartie => {
+  const avecDoudous = (...doudous: DoudouId[]): EtatPartie => {
     const etat = riche();
     return { ...etat, objets: [...etat.objets.filter((o) => !(DOUDOUS as readonly string[]).includes(o)), ...doudous] };
   };
@@ -222,9 +229,9 @@ describe('Doudous', () => {
     const doudous = etat.objets.filter((o) => (DOUDOUS as readonly string[]).includes(o));
 
     expect(doudous).toHaveLength(1);
-    expect(etat.doudouSecret).toBe(doudous[0]);
-    expect(etat.doudouPrefere).toBeNull();
-    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).doudouSecret).toBeNull();
+    expect(etat.doudouPrefere).toBe(doudous[0]);
+    expect(etat.doudouPrefereDecouvert).toBeNull();
+    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).doudouPrefere).toBeNull();
   });
 
   it('le Doudou préféré est tiré au hasard parmi les doudous possédés', () => {
@@ -236,11 +243,39 @@ describe('Doudous', () => {
     expect(tirerLeDoudouPrefere(['hochet'], 1)[0]).toBeNull();
   });
 
+  it('tant qu\'il est caché, acheter un doudou élargit la recherche : le nouveau a sa chance d\'être le préféré', () => {
+    const lou = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42), sous: 1000 };
+    const prefere = (hasard: number, ...achats: DoudouId[]) =>
+      achats.reduce((etat, doudou) => acheter(etat, doudou), { ...lou, hasard } as EtatPartie).doudouPrefere;
+    const parties = Array.from({ length: 300 }, (_, hasard) => hasard);
+    const part = (valeurs: (string | null)[], doudou: string) => valeurs.filter((v) => v === doudou).length / valeurs.length;
+
+    // Un doudou de plus : le Trousseau et le nouveau, une chance sur deux chacun.
+    const avecUn = parties.map((h) => prefere(h, 'doudouOurs'));
+    expect(part(avecUn, 'doudouOurs')).toBeGreaterThan(0.4);
+    expect(part(avecUn, 'doudouOurs')).toBeLessThan(0.6);
+    // Deux de plus : une chance sur trois chacun.
+    const avecDeux = parties.map((h) => prefere(h, 'doudouOurs', 'doudouChat'));
+    for (const doudou of ['doudouLapin', 'doudouOurs', 'doudouChat']) {
+      expect(part(avecDeux, doudou)).toBeGreaterThan(0.25);
+      expect(part(avecDeux, doudou)).toBeLessThan(0.42);
+    }
+    // Acheter ne fait pas avancer le hasard de la partie.
+    expect(acheter(lou, 'doudouOurs').hasard).toBe(lou.hasard);
+  });
+
+  it('une fois découvert, le Doudou préféré ne change plus', () => {
+    const lou = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42), sous: 1000 };
+    const decouvert: EtatPartie = { ...lou, doudouPrefereDecouvert: lou.doudouPrefere };
+
+    for (let hasard = 0; hasard < 50; hasard++) {
+      expect(acheter({ ...decouvert, hasard }, 'doudouOurs').doudouPrefere).toBe(lou.doudouPrefere);
+    }
+  });
+
   it('sans Doudou préféré, le premier doudou acheté le devient', () => {
     const sansDoudou = { ...naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }), sous: 1000 };
-    const apres = acheter(acheter(sansDoudou, 'doudouOurs'), 'doudouChat');
-
-    expect(apres.doudouSecret).toBe('doudouOurs');
+    expect(acheter(sansDoudou, 'doudouOurs').doudouPrefere).toBe('doudouOurs');
   });
 
   it('le Câlin et la Sieste proposent les doudous possédés', () => {
@@ -258,7 +293,7 @@ describe('Doudous', () => {
   });
 
   it.each(['calin', 'sieste'] as const)('%s avec le Doudou préféré donne un petit bonus d\'amusement, pas avec un autre', (soin) => {
-    const etat: EtatPartie = { ...avecDoudous('doudouLapin', 'doudouOurs'), doudouSecret: 'doudouOurs' };
+    const etat: EtatPartie = { ...avecDoudous('doudouLapin', 'doudouOurs'), doudouPrefere: 'doudouOurs' };
     const sansDoudou = amusementApres({ ...etat, objets: [] }, soin);
 
     expect(amusementApres(etat, soin, { doudou: 'doudouLapin' })).toBe(sansDoudou);
@@ -298,7 +333,7 @@ describe('Tenues et Coloris', () => {
   it('le Trousseau offre une tenue par saison pour le Stade 0-6, chacune avec son Coloris', () => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
 
-    for (const saison of ['printemps', 'ete', 'automne', 'hiver']) {
+    for (const saison of SAISONS) {
       expect(etat.objets).toContain(`tenue-${saison}-0-6`);
       expect(COLORIS_DE_TENUE).toContain(etat.coloris[`tenue-${saison}-0-6`]);
     }
@@ -318,6 +353,9 @@ describe('Tenues et Coloris', () => {
     expect(apres.coloris['tenue-ete-0-6']).toBe('lavande');
     expect(apres.sous).toBe(etat.sous);
     expect(apres.journee.minute).toBe(etat.journee.minute);
+    expect(colorisPossible(etat, 'tenue-ete-0-6', 'lavande')).toBe(true);
+    expect(colorisPossible(etat, 'tenue-ete-6-12', 'lavande')).toBe(false);
+    expect(colorisPossible(etat, 'tenue-ete-0-6', 'prune')).toBe(false);
     expect(() => changerDeColoris(etat, 'tenue-ete-6-12', 'lavande')).toThrow();
   });
 
@@ -365,7 +403,7 @@ describe('Météo', () => {
 
 describe('Balade et tenue', () => {
   /** Lou, née en juillet : c'est l'été. */
-  const enEte = (objets: string[]): EtatPartie => {
+  const enEte = (objets: ObjetId[]): EtatPartie => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42, '2026-07-01');
     return { ...etat, objets, jauges: { energie: 80, satiete: 80, proprete: 80, amusement: 60 } };
   };
@@ -377,6 +415,17 @@ describe('Balade et tenue', () => {
     expect(gain(enEte(['tenue-ete-0-6']))).toBeGreaterThan(gain(enEte(['tenue-hiver-0-6'])));
   });
 
+  it('la tenue adaptée suit la Météo du jour : sous la pluie d\'été, il faut la tenue d\'automne', () => {
+    const sous = (etat: EtatPartie, meteo: Meteo): EtatPartie => ({ ...etat, journee: { ...etat.journee, meteo } });
+
+    expect(tenueAdaptee(sous(enEte(['tenue-ete-0-6']), 'soleil'))).toBe(true);
+    expect(tenueAdaptee(sous(enEte(['tenue-ete-0-6']), 'pluie'))).toBe(false);
+    expect(tenueAdaptee(sous(enEte(['tenue-automne-0-6']), 'pluie'))).toBe(true);
+    // Le Bébé porte la tenue adaptée, s'il l'a.
+    expect(tenuePortee(sous(enEte(['tenue-ete-0-6', 'tenue-automne-0-6']), 'pluie'))).toBe('tenue-automne-0-6');
+    expect(tenuePortee(sous(enEte(['tenue-ete-0-6', 'tenue-automne-0-6']), 'soleil'))).toBe('tenue-ete-0-6');
+  });
+
   it('une tenue inadaptée coûte un peu d\'amusement, sans plus', () => {
     const adaptee = balade(enEte(['tenue-ete-0-6'])).jauges;
     const inadaptee = balade(enEte(['tenue-hiver-0-6'])).jauges;
@@ -386,8 +435,18 @@ describe('Balade et tenue', () => {
     expect({ ...inadaptee, amusement: 0 }).toEqual({ ...adaptee, amusement: 0 });
   });
 
-  it('les chaussures de marche donnent un bonus à la Balade', () => {
-    expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBeGreaterThan(gain(enEte(['tenue-ete-0-6'])));
+  /** Après « Premiers pas » : la marche en balade et les chaussures. */
+  const marcheur = (etat: EtatPartie): EtatPartie => ({ ...etat, deblocages: ['marcheEnBalade', 'chaussuresDeMarche'] });
+
+  it('après « Premiers pas », le Bébé marche en balade : la motricité y gagne', () => {
+    const motricite = (etat: EtatPartie) => balade(etat).epanouissement.motricite;
+    expect(motricite(marcheur(enEte(['tenue-ete-0-6'])))).toBeGreaterThan(motricite(enEte(['tenue-ete-0-6'])));
+  });
+
+  it('les chaussures de marche donnent un bonus à la Balade, une fois « Premiers pas » vécus', () => {
+    expect(gain(marcheur(enEte(['tenue-ete-0-6', 'chaussuresDeMarche'])))).toBeGreaterThan(gain(marcheur(enEte(['tenue-ete-0-6']))));
+    // Héritées d'un aîné, elles attendent les premiers pas.
+    expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBe(gain(enEte(['tenue-ete-0-6'])));
   });
 });
 
@@ -428,8 +487,13 @@ describe('Ranger un objet', () => {
     expect(tenuePortee(ranger(etat, 'tenue-ete-0-6'))).not.toBe('tenue-ete-0-6');
   });
 
-  it('on ne range que ce qu\'on possède', () => {
+  it('on ne range que ce qu\'on possède, on ne ressort que ce qui est rangé', () => {
+    expect(rangementPossible(lou(), 'culbuto')).toBe(true);
+    expect(rangementPossible(lou(), 'toboggan')).toBe(false);
     expect(() => ranger(lou(), 'toboggan')).toThrow();
+    expect(sortiePossible(lou(), 'culbuto')).toBe(false);
+    expect(sortiePossible(ranger(lou(), 'culbuto'), 'culbuto')).toBe(true);
+    expect(() => sortir(lou(), 'culbuto')).toThrow();
   });
 });
 

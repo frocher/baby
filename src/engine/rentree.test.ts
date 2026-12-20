@@ -15,6 +15,7 @@ import {
   ouvrir,
   ouvrirUnPaquet,
   PRIME_DE_RENTREE,
+  prix,
   PRIME_DU_CADEAU_DE_REMPLACEMENT,
   SEUILS_DES_MENTIONS,
   soinPossible,
@@ -52,7 +53,7 @@ describe('Rentrée', () => {
     const { etat, cases } = appliquerSoin(derniere, 'coucher');
 
     expect(cases).toHaveLength(1);
-    expect(cases[0]).toMatchObject({ evenement: 'rentree', scene: 'rentree', bulle: expect.stringMatching(/^case\.rentree\.bulle\.[1-3]$/) });
+    expect(cases[0]).toMatchObject({ speciale: 'rentree', scene: 'rentree', bulle: expect.stringMatching(/^case\.rentree\.bulle\.[1-3]$/) });
     expect(cases[0]?.soin).toBeUndefined();
     expect(etat.journee.terminee).toBe(true);
     expect(etat.rentree).toEqual({ etape: 'devinette' });
@@ -62,7 +63,7 @@ describe('Rentrée', () => {
   it('a lieu aussi quand le Bébé de la dernière Journée s\'endort seul à 20 h', () => {
     const { etat, cases } = appliquerSoin(calinsJusqua(bebeDe(154), 19 * 60 + 50), 'calin');
 
-    expect(cases.at(-1)).toMatchObject({ evenement: 'rentree', scene: 'rentree' });
+    expect(cases.at(-1)).toMatchObject({ speciale: 'rentree', scene: 'rentree' });
     expect(etat.rentree).toEqual({ etape: 'devinette' });
   });
 
@@ -74,7 +75,7 @@ describe('Rentrée', () => {
     expect(lendemain.rentree).toEqual({ etape: 'devinette' });
     expect(lendemain.bebe.ageSemaines).toBe(154);
     expect(lendemain.sous).toBe(enPlan.sous);
-    expect(lendemain.journee.journal.at(-1)).toMatchObject({ evenement: 'rentree' });
+    expect(lendemain.journee.journal.at(-1)).toMatchObject({ speciale: 'rentree' });
   });
 
   it("après la Rentrée, le Bébé ne vieillit plus : aucune Journée ne s'ouvre", () => {
@@ -243,8 +244,18 @@ describe('Naissance suivante', () => {
     expect(neufs).toHaveLength(1);
     expect(DOUDOUS).toContain(neufs[0]);
     expect(aine.objets).not.toContain(neufs[0]);
-    expect(cadet.objets).toContain(cadet.doudouSecret);
-    expect(cadet.doudouPrefere).toBeNull();
+    expect(cadet.objets).toContain(cadet.doudouPrefere);
+    expect(cadet.doudouPrefereDecouvert).toBeNull();
+  });
+
+  it('si la Famille a déjà tous les doudous, le Bébé reçoit leur prix en Sous à la place (ADR 0002)', () => {
+    const aine = apresLaRentree();
+    const comble = { ...aine, objets: [...new Set([...aine.objets, ...DOUDOUS])] };
+    const cadet = naitreDansLaFamille(comble, { prenom: 'Sacha', sexe: 'garcon' }, 99);
+
+    expect(cadet.objets).toEqual(comble.objets);
+    expect(cadet.sous).toBe(comble.sous + prix(cadet, 'doudouLapin'));
+    expect(cadet.objets).toContain(cadet.doudouPrefere);
   });
 
   it("repart de zéro pour tout ce qui est propre au Bébé, et garde la Famille et ses déblocages", () => {
@@ -267,8 +278,24 @@ describe('Naissance suivante', () => {
 
     expect(cadet.mamie.premiereJournee).toBe(false);
     expect(cadet.mamie.lieuxVisites).toEqual(aine.mamie.lieuxVisites);
-    expect(cadet.journee.ouverture).toMatchObject({ recitatif: 'famille.accueil.recitatif', bulle: 'famille.accueil.bulle' });
+    expect(cadet.journee.ouverture).toMatchObject({ recitatif: 'famille.accueil.recitatif' });
+    expect(cadet.journee.ouverture?.bulle).toMatch(/^famille\.accueil\.bulle\.[1-3]$/);
     expect(cadet.journee.ouverture?.scene).toBeDefined();
+  });
+
+  it('commence sa première Journée le lendemain réel de la Rentrée, une seule Journée à la fois (spec §5)', () => {
+    const aine = apresLaRentree();
+    const cadet = naitreDansLaFamille(aine, { prenom: 'Sacha', sexe: 'garcon' }, 99);
+
+    const leJourMeme = ouvrir(cadet, le(20));
+    expect(leJourMeme.journee.jour).toBeNull();
+    expect(soinPossible(leJourMeme, 'calin')).toBe(false);
+
+    const lendemain = ouvrir(leJourMeme, le(21));
+    expect(lendemain.journee.jour).toBe('2026-12-21');
+    expect(lendemain.bebe.ageSemaines).toBe(0);
+    expect(lendemain.jauges).toEqual(cadet.jauges);
+    expect(soinPossible(lendemain, 'calin')).toBe(true);
   });
 
   it("n'a lieu qu'après le Bulletin", () => {
@@ -286,7 +313,7 @@ describe('Naissance suivante', () => {
 describe('Pas de puissance par les Cadeaux', () => {
   it("les Trésors de famille ne changent rien aux Soins", () => {
     const sans = bebeDe(60);
-    const avec = { ...sans, objets: [...sans.objets, 'boiteAMusique', 'timbaleEnArgent', 'couvertureEnPatchwork', 'chevalABascule', 'carillonEnBois', 'livreDeMamie', 'malleAuxSouvenirs'] };
+    const avec: EtatPartie = { ...sans, objets: [...sans.objets, 'boiteAMusique', 'timbaleEnArgent', 'couvertureEnPatchwork', 'chevalABascule', 'carillonEnBois', 'livreDeMamie', 'malleAuxSouvenirs'] };
     for (const soin of ['calin', 'jouer', 'histoire', 'balade'] as const) {
       const a = appliquerSoin(sans, soin).etat;
       const b = appliquerSoin(avec, soin).etat;

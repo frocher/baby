@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  cleDeLassitude,
   alimentParDefaut,
   choixDuSoin,
   doudouParDefaut,
@@ -15,13 +16,15 @@ import {
   type EtatPartie,
   type OptionsDeSoin,
   type SoinId,
+  type JouetOuLivreId,
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { valeursHeure } from './heure';
+import { valeursDuBebe } from './valeurs';
 
 /** Le jouet ou le livre proposé d'abord : le moins utilisé ces derniers temps (Lassitude). */
-function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly string[]): string | undefined {
-  const lassitude = (objet: string) => partie.lassitude[`${soin}:${objet}`] ?? 0;
+function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly JouetOuLivreId[]): JouetOuLivreId | undefined {
+  const lassitude = (objet: string) => partie.lassitude[cleDeLassitude(soin, objet)] ?? 0;
   return [...objets].sort((a, b) => lassitude(a) - lassitude(b))[0];
 }
 
@@ -78,7 +81,7 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
           <FormattedMessage
             id="imprevu.aFaire"
             values={{
-              imprevu: <FormattedMessage id={`evenement.${imprevu}`} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />,
+              imprevu: <FormattedMessage id={`evenement.${imprevu}`} values={valeursDuBebe(partie.bebe)} />,
               soin: reponses.map((soin) => intl.formatMessage({ id: `soin.${soin}` })).join(' / '),
             }}
           />
@@ -87,7 +90,7 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
       {/* Le guidage de Mamie, en voix off, pour les premiers Soins. */}
       <p className="mamie-conseil" id="conseil-de-mamie" role="status" data-testid="conseil-de-mamie">
         {conseil && (
-          <FormattedMessage id={`mamie.conseil.${conseil}`} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+          <FormattedMessage id={`mamie.conseil.${conseil}`} values={valeursDuBebe(partie.bebe)} />
         )}
       </p>
       <ul className="grille-soins">

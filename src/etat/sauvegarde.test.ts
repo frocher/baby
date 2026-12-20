@@ -5,9 +5,12 @@ import { appliquerSoin, naitre } from '../engine';
 import {
   chargerCopieDeSecours,
   chargerPartie,
+  chargerPartieDAvantLImport,
   chargerPreferences,
+  enregistrerImport,
   enregistrerPartie,
   enregistrerPreferences,
+  restaurerPartieDAvantLImport,
 } from './sauvegarde';
 
 const lou = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
@@ -44,6 +47,33 @@ describe('Sauvegarde dans IndexedDB', () => {
 
     expect(await chargerPartie()).toEqual(max());
     expect(await chargerCopieDeSecours()).toEqual(lou());
+  });
+
+  it("garde la partie d'avant l'import même après les Soins suivants (US 94)", async () => {
+    await enregistrerPartie(lou());
+    await enregistrerImport(max());
+    const apresCalin = appliquerSoin(max(), 'calin').etat;
+    await enregistrerPartie(apresCalin);
+    await enregistrerPartie(appliquerSoin(apresCalin, 'calin').etat);
+
+    expect(await chargerPartieDAvantLImport()).toEqual(lou());
+  });
+
+  it("restaure la partie d'avant l'import, et garde l'importée à sa place", async () => {
+    await enregistrerPartie(lou());
+    await enregistrerImport(max());
+
+    expect(await restaurerPartieDAvantLImport()).toEqual(lou());
+    expect(await chargerPartie()).toEqual(lou());
+    expect(await chargerPartieDAvantLImport()).toEqual(max());
+  });
+
+  it("n'a rien à restaurer sans import", async () => {
+    await enregistrerPartie(lou());
+
+    expect(await chargerPartieDAvantLImport()).toBeUndefined();
+    expect(await restaurerPartieDAvantLImport()).toBeUndefined();
+    expect(await chargerPartie()).toEqual(lou());
   });
 
   it('se rabat sur la copie de secours si la sauvegarde principale est abîmée', async () => {

@@ -1,8 +1,16 @@
-import { estUnImprevu, estUnPetitBonheur, type EtatPartie } from '../engine';
+import { estUnImprevu, estUnPetitBonheur, type EtatPartie, type SoinId } from '../engine';
 import type { BruitageId } from './bruitages';
 
 /** Un Bruitage, ou la berceuse en boîte à musique (seule musique du jeu). */
 export type SonId = BruitageId | 'berceuse';
+
+/** Les onomatopées écrites dans les Cases qui se font aussi entendre (les « Zzz… » restent muets). */
+const SON_DE_L_ONOMATOPEE: Partial<Record<SoinId, BruitageId>> = {
+  calin: 'onomatopee-ding',
+  nourrir: 'onomatopee-plop',
+  bain: 'onomatopee-ploc',
+  jouer: 'onomatopee-boing',
+};
 
 /**
  * Sons qui accompagnent le passage d'une partie à la suivante.
@@ -21,9 +29,11 @@ export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | un
   if (avant.rentree?.etape === 'devinette' && apres.rentree?.etape === 'bulletin') sons.push('sous');
   const paquets = (etat: EtatPartie) => (etat.rentree?.etape === 'bulletin' ? etat.rentree.paquetsOuverts : 0);
   if (paquets(apres) > paquets(avant)) sons.push('paquet-cadeau');
-  if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
-  if (apres.premieresFois.length > avant.premieresFois.length) sons.push('premiere-fois');
   const nouvelles = apres.journee.journal.slice(avant.journee.journal.length);
+  if (nouvelles.length > 0) sons.push('case-pose');
+  const onomatopee = nouvelles[0]?.soin && SON_DE_L_ONOMATOPEE[nouvelles[0].soin];
+  if (onomatopee) sons.push(onomatopee);
+  if (apres.premieresFois.length > avant.premieresFois.length) sons.push('premiere-fois');
   if (nouvelles.some(estUnImprevu)) sons.push('imprevu');
   if (nouvelles.some(estUnPetitBonheur)) sons.push('petit-bonheur');
   if (apres.journee.terminee && !avant.journee.terminee) sons.push('berceuse');

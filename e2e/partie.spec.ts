@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { fixerLaGraine } from './naissance';
 
 test('naître, soigner, recharger la page, puis coucher', async ({ page }) => {
+  // La graine fixe la variante de la Case du Trousseau (et tous les tirages qui suivent).
+  await fixerLaGraine(page);
   await page.goto('./');
 
   // Premier lancement : écran-titre, puis Case d'ouverture

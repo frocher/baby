@@ -8,6 +8,7 @@ import {
   consommablesARacheter,
   JOUETS_ET_LIVRES,
   saisonDuBebe,
+  saisonsDesTenuesAdaptees,
   TENUES,
   type Article,
   type JouetOuLivreId,
@@ -15,7 +16,6 @@ import {
   enVente,
   possede,
   prix,
-  stadeDuBebe,
   qualiteDeLEmplacement,
   refaireLePlein,
   type Emplacement,
@@ -33,6 +33,7 @@ import {
   type Jauges,
   type OptionsDeSoin,
   type SoinId,
+  stadeDe,
 } from '../engine';
 import type { Affaires } from './affaires';
 import { ABANDONNER, type Geste, type Parent, type ProfilDeParent } from './simulateur';
@@ -69,7 +70,7 @@ class MemoireDuJour {
   }
 
   /** L'objet le moins utilisé aujourd'hui (le premier à égalité). */
-  moinsUtilise(objets: readonly string[]): string | undefined {
+  moinsUtilise<T extends string>(objets: readonly T[]): T | undefined {
     return [...objets].sort((a, b) => (this.utilisations.get(a) ?? 0) - (this.utilisations.get(b) ?? 0))[0];
   }
 
@@ -105,7 +106,7 @@ function tourner<T>(liste: readonly T[], tour: number): T[] {
   return [...liste.slice(debut), ...liste.slice(0, debut)];
 }
 
-function avecObjet(soin: 'jouer' | 'histoire', objet: string | undefined, options: OptionsDeSoin = {}): Geste {
+function avecObjet(soin: 'jouer' | 'histoire', objet: JouetOuLivreId | undefined, options: OptionsDeSoin = {}): Geste {
   return { soin, options: objet ? { ...options, objet } : options };
 }
 
@@ -143,7 +144,7 @@ function rangDuTempsGagne(article: EquipementId): number {
 
 /** Les jouets et livres en vente qu'il n'a pas encore : les meilleurs d'abord, ceux du Stade du Bébé avant les anciens. */
 function jouetsEtLivresSouhaites(etat: EtatPartie): JouetOuLivreId[] {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const stade = stadeDe(etat);
   const rang = (objet: JouetOuLivreId) => QUALITES.indexOf(JOUETS_ET_LIVRES[objet].qualite) + (JOUETS_ET_LIVRES[objet].stade === stade ? 3 : 0);
   return (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[])
     .filter((objet) => enVente(etat, objet) && !possede(etat, objet))
@@ -153,8 +154,8 @@ function jouetsEtLivresSouhaites(etat: EtatPartie): JouetOuLivreId[] {
 /**
  * Courses d'un Parent prévoyant : refaire le plein chaque matin en gardant une réserve, puis, par
  * ordre de priorité, l'équipement jusqu'à « bon » (des Jauges qui remontent mieux), les bons jouets
- * et livres (les meilleurs d'abord), l'équipement super, les jouets et livres simples, enfin la
- * tenue de la saison et les chaussures.
+ * et livres (les meilleurs d'abord), l'équipement super, les jouets et livres simples, enfin une
+ * tenue adaptée à la Météo du jour et les chaussures.
  * Il épargne pour la priorité du moment plutôt que de dépenser au fil de l'eau, sauf s'il n'a pas
  * assez de jouets et de livres pour varier. Il garde toujours de quoi refaire le plein.
  */
@@ -164,7 +165,11 @@ function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
   let courant = { ...plein, sous: plein.sous + reserve };
   for (;;) {
     const abordable = (article: Article) => achatPossible(courant, article) && courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN;
-    const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(courant)}-`) && enVente(courant, tenue));
+    // Une tenue adaptée à la Météo du jour, s'il n'en a aucune à la taille du Bébé.
+    const pourLaMeteo = saisonsDesTenuesAdaptees(courant.journee.meteo, saisonDuBebe(courant)).flatMap((saison) =>
+      TENUES.filter((tenue) => tenue.startsWith(`tenue-${saison}-`) && enVente(courant, tenue)),
+    );
+    const tenueDeSaison = pourLaMeteo.some((tenue) => possede(courant, tenue)) ? undefined : pourLaMeteo[0];
     const jouetsEtLivres = jouetsEtLivresSouhaites(courant);
     const deQualite = (objet: JouetOuLivreId) => JOUETS_ET_LIVRES[objet].qualite !== 'simple';
     const souhaits: Article[] = [
@@ -204,6 +209,9 @@ function coursesDuStrictNecessaire(etat: EtatPartie): EtatPartie {
   );
 }
 
+/** L'Appliqué réveille le Bébé de sa sieste au plus tard à 19 h, pour lui donner ses soins du soir. */
+const FIN_DE_LA_SIESTE = 19 * 60;
+
 /** « Jauges hautes » : l'Appliqué répond à un besoin dès que sa Jauge passe sous ce niveau (la sieste, sous 40 %). */
 const SEUIL_DE_L_APPLIQUE = 65;
 
@@ -228,8 +236,10 @@ export const applique: ProfilDeParent = {
         const soir = etat.journee.minute >= 18 * 60;
         // Fatigué le soir, le Bébé va au lit (après un câlin du soir) plutôt qu'à la sieste.
         const soinDuSoirDonne = etat.journee.journal.some((c) => c.soin !== undefined && c.minute >= 18 * 60);
+        // La sieste de l'après-midi s'arrête à temps pour les soins du soir.
+        const dureeDeSieste = Math.min(jauges.energie < 25 ? 120 : 90, Math.max(60, Math.floor((FIN_DE_LA_SIESTE - etat.journee.minute) / 30) * 30));
         if (jauges.energie < 40)
-          besoins.push(soir ? (soinDuSoirDonne ? COUCHER : { soin: 'calin' }) : { soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
+          besoins.push(soir ? (soinDuSoirDonne ? COUCHER : { soin: 'calin' }) : { soin: 'sieste', options: { duree: dureeDeSieste } });
         if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
         // Les histoires longues dès qu'elles sont débloquées.
         const histoire = avecObjet('histoire', memoire.moinsUtilise(affaires.livres), choixDuSoin(etat, 'histoire').histoireLongue ? { histoireLongue: true } : {});
@@ -262,7 +272,7 @@ const SOIN_DE_LA_JAUGE: Record<keyof Jauges, SoinId> = {
 };
 
 /** Les gestes qui répondent au besoin du Bébé le plus pressant d'abord. */
-function gestesParBesoin(etat: EtatPartie, jouet: string | undefined): Geste[] {
+function gestesParBesoin(etat: EtatPartie, jouet: JouetOuLivreId | undefined): Geste[] {
   const jauges = Object.keys(SOIN_DE_LA_JAUGE) as (keyof Jauges)[];
   return [...jauges]
     .sort((a, b) => etat.jauges[a] - etat.jauges[b])
@@ -275,7 +285,7 @@ function gestesParBesoin(etat: EtatPartie, jouet: string | undefined): Geste[] {
 }
 
 /** Un geste quelconque parmi les Soins faisables (hors Coucher), sans option choisie. */
-function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jouet: string | undefined): Geste | undefined {
+function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jouet: JouetOuLivreId | undefined): Geste | undefined {
   const gestes = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher')
     .map((soin): Geste => {
       if (soin === 'jouer') return avecObjet('jouer', jouet);
@@ -357,7 +367,7 @@ export const negligent: ProfilDeParent = {
 };
 
 /** Tous les gestes que l'Optimiseur envisage : chaque Soin avec chacune de ses options. */
-function gestesEnvisageables(etat: EtatPartie, jouet: string | undefined, livre: string | undefined): Geste[] {
+function gestesEnvisageables(etat: EtatPartie, jouet: JouetOuLivreId | undefined, livre: JouetOuLivreId | undefined): Geste[] {
   return SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').flatMap((soin): Geste[] => {
     const choix = choixDuSoin(etat, soin);
     const objet = soin === 'jouer' ? jouet : soin === 'histoire' ? livre : undefined;
@@ -427,7 +437,8 @@ export const PROFILS = { optimiseur, applique, distrait, negligent } satisfies R
 
 /**
  * Répète toute la Journée le même geste (même Soin, même jouet ou livre), puis couche le Bébé :
- * sert à vérifier qu'aucun Soin n'est miraculeux.
+ * sert à vérifier qu'aucun Soin n'est miraculeux. Son jouet ou son livre lui est offert dès sa
+ * première Journée : la sonde mesure la répétition, pas l'épargne.
  */
 export function repetitif(geste: Geste): ProfilDeParent {
   const objet = geste.options?.objet;
@@ -435,7 +446,7 @@ export function repetitif(geste: Geste): ProfilDeParent {
     nom: `Répétitif (${geste.soin}${objet ? ` avec ${objet}` : ''})`,
     adopter(): Parent {
       return {
-        faireLesCourses: coursesPrevoyantes,
+        faireLesCourses: (etat) => coursesPrevoyantes(objet && !possede(etat, objet) ? { ...etat, objets: [...etat.objets, objet] } : etat),
         decider: (etat) => (faisable(etat, geste) ? geste : COUCHER),
       };
     },

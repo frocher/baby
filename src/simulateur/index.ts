@@ -1,5 +1,5 @@
 export { affairesDeLaPartie, type Affaires } from './affaires';
-export { PROFILS } from './profils';
+export { PROFILS, repetitif } from './profils';
 export {
   ABANDONNER,
   simulerEnfance,
@@ -12,9 +12,7 @@ export {
   type ProfilDeParent,
 } from './simulateur';
 export { Tirage } from './tirage';
-export { rapport } from './rapport';
+export { rapport, rapportDesCibles } from './rapport';
 export { moyenne, part, simulerProfil, type Synthese } from './synthese';
 export { atteinte, CIBLES, Simulation, type Cible, type NomDeProfil } from './cibles';
-export { rapportDesCibles } from './rapport';
-export { repetitif } from './profils';
 export { sonderLassitude } from './sondes';

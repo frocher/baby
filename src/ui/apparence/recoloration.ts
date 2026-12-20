@@ -3,10 +3,32 @@
  * de chaque pixel est envoyée sur une table de 256 couleurs tirée d'une palette de 5 tons.
  * Module pur : le canevas qui lit et écrit les pixels est dans `calques.ts`.
  */
-import type { Apparence, ColorisDeTenue } from '../../engine';
+import type { Apparence, ColorisDeTenue, Stade } from '../../engine';
 import { PALETTES, PALETTES_DE_TENUE, type Palette } from './palettes';
 
 export type NomDeCalque = 'corps' | 'tenue' | 'visage' | 'cheveux';
+
+/** Les 6 expressions des calques du Bébé (spec §12.2). */
+export type ExpressionDeCalque = 'content' | 'rigole' | 'pleure' | 'dort' | 'boude' | 'surpris';
+
+/** Comment se présente le Bébé en calques : son Stade (son allure) et son expression. */
+export interface PoseDuBebe {
+  stade: Stade;
+  expression: ExpressionDeCalque;
+}
+
+/**
+ * Les poses dont les calques de production existent (`public/calques/<stade>/<expression>/`).
+ * Provisoire : aucune encore ; en attendant, les 4 calques gris du prototype (#14) servent à toutes.
+ * Les calques de production (spec §13 : 4 calques × 4 Stades × expressions) s'ajoutent ici.
+ */
+export const POSES_PRODUITES: ReadonlySet<string> = new Set<string>();
+
+/** Le fichier d'un calque pour cette pose : celui de la pose s'il est produit, sinon celui du prototype. */
+export function fichierDuCalque(calque: NomDeCalque, pose?: PoseDuBebe, produites: ReadonlySet<string> = POSES_PRODUITES): string {
+  const dossier = pose && `${pose.stade}/${pose.expression}`;
+  return dossier && produites.has(dossier) ? `calques/${dossier}/${calque}.webp` : `calques/${calque}.webp`;
+}
 
 function enRvb(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.slice(1), 16);
@@ -42,16 +64,27 @@ export function recolorerPixels(pixels: Uint8ClampedArray, table: Uint8ClampedAr
 
 export interface CalqueColore {
   calque: NomDeCalque;
+  /** Chemin du calque gris (WebP sans perte), relatif à la base de l'application. */
+  fichier: string;
   palette: Palette;
 }
 
-/** Les 4 calques dans l'ordre d'empilement. Le sexe n'y entre pas : mêmes images pour tous. */
-export function calquesDuBebe(apparence: Apparence, coloris: ColorisDeTenue = 'sauge'): CalqueColore[] {
+/**
+ * Les 4 calques dans l'ordre d'empilement, pour cette pose (Stade et expression). Le sexe n'y
+ * entre pas : mêmes images pour tous.
+ */
+export function calquesDuBebe(
+  apparence: Apparence,
+  coloris: ColorisDeTenue = 'sauge',
+  pose?: PoseDuBebe,
+  produites: ReadonlySet<string> = POSES_PRODUITES,
+): CalqueColore[] {
+  const calque = (nom: NomDeCalque, palette: Palette): CalqueColore => ({ calque: nom, fichier: fichierDuCalque(nom, pose, produites), palette });
   return [
-    { calque: 'corps', palette: PALETTES.peau[apparence.peau] },
-    { calque: 'tenue', palette: PALETTES_DE_TENUE[coloris] },
-    { calque: 'visage', palette: PALETTES.yeux[apparence.yeux] },
-    { calque: 'cheveux', palette: PALETTES.cheveux[apparence.cheveux] },
+    calque('corps', PALETTES.peau[apparence.peau]),
+    calque('tenue', PALETTES_DE_TENUE[coloris]),
+    calque('visage', PALETTES.yeux[apparence.yeux]),
+    calque('cheveux', PALETTES.cheveux[apparence.cheveux]),
   ];
 }
 

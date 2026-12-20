@@ -58,6 +58,19 @@ describe('Calques du Bébé', () => {
     expect(calques[2]?.palette).toBe(PALETTES.yeux.vert);
     expect(calques[3]?.palette).toBe(PALETTES.cheveux.roux);
   });
+
+  it('prend les calques du Stade et de l\'expression quand ils sont produits, ceux du prototype sinon', () => {
+    const pose = { stade: '12-18', expression: 'pleure' } as const;
+    const apparence = { peau: 'mate', cheveux: 'roux', yeux: 'vert' } as const;
+
+    expect(calquesDuBebe(apparence, 'sauge', pose, new Set()).map((c) => c.fichier)).toEqual([
+      'calques/corps.webp',
+      'calques/tenue.webp',
+      'calques/visage.webp',
+      'calques/cheveux.webp',
+    ]);
+    expect(calquesDuBebe(apparence, 'sauge', pose, new Set(['12-18/pleure']))[2]?.fichier).toBe('calques/12-18/pleure/visage.webp');
+  });
 });
 
 describe('Cache de recoloration', () => {

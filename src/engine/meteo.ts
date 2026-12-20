@@ -1,7 +1,7 @@
 import type { EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
 import { METEOS_PAR_SAISON } from './regles';
-import { saisonDuBebe } from './scenes';
+import { saisonDuBebe } from './saisons';
 
 /** Le temps qu'il fait pendant une Journée : léger, il ne rend jamais malade. */
 export const METEOS = ['soleil', 'nuages', 'pluie', 'neige'] as const;

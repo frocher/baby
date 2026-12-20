@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId } from 'react';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -14,58 +14,54 @@ import {
   type EtatPartie,
   type PremiereFoisVecue,
 } from '../engine';
-import { useJeu } from '../etat/store';
+import { lecteurSon } from '../son';
+import { RepliqueDeMamie } from './Mamie';
 import { Illustration } from './cases/Illustration';
 import { RecitatifDeCase } from './EcranJournee';
+import { valeursDuBebe } from './valeurs';
 
 export function EcranAlbum({ partie }: { partie: EtatPartie }) {
-  const visiter = useJeu((s) => s.visiter);
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const [replique, setReplique] = useState<string>();
-  const { bebe } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
-
+  // L'Album s'ouvre et se ferme comme un livre.
   useEffect(() => {
-    void visiter('album').then((cle) => {
-      if (cle) setReplique(cle);
-    });
-  }, [visiter]);
+    lecteurSon.jouer('album-ouvre');
+    return () => lecteurSon.jouer('album-ferme');
+  }, []);
+  const { bebe } = partie;
+  const valeurs = valeursDuBebe(bebe);
 
   return (
     <main className="album">
       <h1>
         <FormattedMessage id="album.titre" values={valeurs} />
       </h1>
-      {replique && guidageMamie && (
-        <p className="mamie-replique" role="status">
-          <FormattedMessage id={replique} values={valeurs} />
-        </p>
-      )}
+      <RepliqueDeMamie partie={partie} lieu="album" />
       <ContenuDeLAlbum souvenirs={partie} />
     </main>
   );
 }
 
 /** Ce que l'Album garde d'un Bébé : celui d'aujourd'hui, ou un ancien Bébé de la Famille. */
-export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois' | 'doudouPrefere'>;
+export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois' | 'souvenirs' | 'doudouPrefereDecouvert'>;
 
-/** Le contenu de l'Album : Case de naissance, Premières fois, courbe de croissance, Doudou préféré. */
+/** Le contenu de l'Album : Case de naissance, Premières fois, souvenirs, courbe de croissance, Doudou préféré. */
 export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
   const { bebe } = souvenirs;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const intl = useIntl();
+  const valeurs = valeursDuBebe(bebe);
   const titreDoudou = useId();
   return (
     <>
       <CaseDeNaissance partie={souvenirs} />
       <PremieresFois partie={souvenirs} />
+      <PetitsBonheursDeLAlbum partie={souvenirs} />
       <CourbeDeCroissance bebe={bebe} />
-      {souvenirs.doudouPrefere && (
+      {souvenirs.doudouPrefereDecouvert && (
         <section className="album-doudou" aria-labelledby={titreDoudou}>
           <h2 id={titreDoudou}>
             <FormattedMessage id="album.doudou" />
           </h2>
           <p>
-            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: souvenirs.doudouPrefere }} />
+            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: intl.formatMessage({ id: `objet.${souvenirs.doudouPrefereDecouvert}` }) }} />
           </p>
         </section>
       )}
@@ -76,14 +72,12 @@ export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
 /** La Case de naissance : en tête de l'Album, jamais dans la Planche ; elle se revoit dans le Bulletin de Rentrée. */
 export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance'> }) {
   const { bebe, naissance } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   return (
     <article className="case case-naissance format-paysage" data-testid="case-naissance" data-format="paysage">
       <Illustration
         scene={sceneSpeciale({ type: 'naissance' })}
-        apparence={naissance.apparence}
-        bebe={bebe}
-        stade={stadeDuBebe(0)}
+        portrait={{ bebe, apparence: naissance.apparence, stade: stadeDuBebe(0) }}
         expression="content"
         libelleDuFilet="naissance.apercu"
       />
@@ -111,7 +105,7 @@ export function CaseDeNaissance({ partie }: { partie: Pick<EtatPartie, 'bebe' | 
 function PremieresFois({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois'> }) {
   const intl = useIntl();
   const { bebe, premieresFois } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const vecues = new Set(premieresFois.map((p) => p.id));
   const aVenir = PREMIERES_FOIS.filter((id) => !vecues.has(id));
   const titre = useId();
@@ -142,16 +136,14 @@ function PremieresFois({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissanc
 }
 
 function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisVecue; bebe: Bebe; apparence: Apparence }) {
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   return (
     <li className="case case-grande case-premiere-fois format-paysage" data-testid="album-premiere-fois" data-format="paysage">
       <div className="texte-case">
         <RecitatifDeCase vignette={vecue.case} bebe={bebe} />
         <Illustration
           scene={vecue.case.scene}
-          apparence={apparence}
-          bebe={bebe}
-          stade={stadeDuBebe(vecue.ageSemaines)}
+          portrait={{ bebe, apparence, stade: stadeDuBebe(vecue.ageSemaines) }}
           expression="content"
         />
       <p className="age-premiere-fois">
@@ -178,6 +170,52 @@ function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisV
       </p>
       </div>
     </li>
+  );
+}
+
+/** Les souvenirs : le premier Petit bonheur de chaque sorte, avec sa Case et son âge. */
+function PetitsBonheursDeLAlbum({ partie }: { partie: Pick<EtatPartie, 'bebe' | 'naissance' | 'souvenirs'> }) {
+  const { bebe, souvenirs } = partie;
+  const valeurs = valeursDuBebe(bebe);
+  const titre = useId();
+  return (
+    <section aria-labelledby={titre}>
+      <h2 id={titre}>
+        <FormattedMessage id="album.souvenirs" />
+      </h2>
+      {souvenirs.length === 0 ? (
+        <p className="album-vide">
+          <FormattedMessage id="album.souvenirs.aucun" values={valeurs} />
+        </p>
+      ) : (
+        <ol className="album-souvenirs">
+          {souvenirs.map(({ ageSemaines, case: vignette }) => (
+            <li key={vignette.evenement} className="case case-illustree format-portrait" data-testid="album-souvenir" data-format="portrait">
+              <div className="texte-case">
+                <RecitatifDeCase vignette={vignette} bebe={bebe} />
+                <Illustration
+                  scene={vignette.scene}
+                  portrait={{ bebe, apparence: partie.naissance.apparence, stade: stadeDuBebe(ageSemaines) }}
+                  expression="content"
+                />
+                <p className="age-premiere-fois">
+                  <FormattedMessage
+                    id="album.age"
+                    values={{ age: <FormattedMessage id="bebe.age" values={{ ...ageDuBebe(ageSemaines), sexe: bebe.sexe }} /> }}
+                  />
+                </p>
+                <p className="bulle">
+                  <FormattedMessage id={vignette.bulle} values={valeurs} />
+                </p>
+                <p className="voix-off">
+                  <FormattedMessage id={vignette.voixOff} values={valeurs} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 

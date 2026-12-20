@@ -48,13 +48,13 @@ describe('Équipement', () => {
     for (const parQualite of qualites.values()) expect(parQualite).toEqual(new Set(['simple', 'bon', 'super']));
   });
 
-  it('coûte environ 1 Allocation en simple, 2 à 3 en bon, 5 en super, +25 % par Stade', () => {
+  it('coûte environ 1 Allocation en simple, 2 à 3 en bon, 6 en super, +25 % par Stade', () => {
     const etat = nouveauNe();
 
     expect(prix(etat, 'biberon')).toBe(100);
     expect(prix(etat, 'kitBiberons')).toBe(250);
-    expect(prix(etat, 'chauffeBiberon')).toBe(500);
-    expect(prix(aAge(etat, 26), 'chauffeBiberon')).toBe(625);
+    expect(prix(etat, 'chauffeBiberon')).toBe(600);
+    expect(prix(aAge(etat, 26), 'chauffeBiberon')).toBe(750);
   });
 
   it('s\'achète une seule fois, sans usure', () => {
@@ -70,12 +70,43 @@ describe('Équipement', () => {
     expect(qualiteDeLEmplacement(avecObjets('berceauABarreaux'), 'couchage')).toBe('bon');
   });
 
+  it("un équipement hérité ne sert qu'une fois débloqué : chaise haute dès « Se tient assis », lit à 18 mois, pot dès « Premier mot »", () => {
+    const herite = avecObjets('chaiseHauteAPlateau', 'litCabane', 'reducteurMarchepied');
+
+    expect(qualiteDeLEmplacement(herite, 'repas')).toBeUndefined();
+    expect(qualiteDeLEmplacement(herite, 'couchage')).toBe('simple');
+    expect(qualiteDeLEmplacement(herite, 'pot')).toBeUndefined();
+    const grand = avecDeblocages(aAge(herite, 80), 'chaiseHaute', 'pot');
+    expect(qualiteDeLEmplacement(grand, 'repas')).toBe('super');
+    expect(qualiteDeLEmplacement(grand, 'couchage')).toBe('super');
+    expect(qualiteDeLEmplacement(grand, 'pot')).toBe('super');
+  });
+
+  it('à 18 mois, le Bébé ne tient plus dans son berceau : il lui faut un lit', () => {
+    const avecBerceau = avecObjets('berceauCododo');
+
+    expect(qualiteDeLEmplacement(aAge(avecBerceau, 77), 'couchage')).toBe('super');
+    expect(qualiteDeLEmplacement(aAge(avecBerceau, 78), 'couchage')).toBeUndefined();
+    expect(qualiteDeLEmplacement(aAge(avecObjets('berceauCododo', 'litSimple'), 78), 'couchage')).toBe('simple');
+    // Les berceaux quittent alors la Boutique.
+    expect(achatPossible(aAge(nouveauNe(), 78), 'berceauABarreaux')).toBe(false);
+    expect(achatPossible(aAge(nouveauNe(), 78), 'litSimple')).toBe(true);
+  });
+
   it('bon : les Jauges remontent davantage', () => {
     const sale = (etat: EtatPartie): EtatPartie => ({ ...etat, jauges: { ...etat.jauges, proprete: 10 } });
     const propreteApres = (etat: EtatPartie) => appliquerSoin(sale(etat), 'changer').etat.jauges.proprete;
 
     expect(propreteApres(avecObjets('tableDeChange'))).toBeGreaterThan(propreteApres(nouveauNe()));
     expect(dureeDuSoin(avecObjets('tableDeChange'), 'changer')).toBe(15);
+  });
+
+  it("super : le couchage, qui ne raccourcit pas la Sieste, améliore l'énergie qu'elle rend", () => {
+    const fatigue = (etat: EtatPartie): EtatPartie => ({ ...etat, jauges: { ...etat.jauges, energie: 10 } });
+    const energieApres = (...objets: EquipementId[]) => appliquerSoin(fatigue(avecObjets(...objets)), 'sieste').etat.jauges.energie;
+
+    expect(energieApres('berceauCododo')).toBeGreaterThan(energieApres('berceauABarreaux'));
+    expect(energieApres('berceauABarreaux')).toBeGreaterThan(energieApres());
   });
 
   it('sans équipement, le Soin reste possible, un peu moins efficace', () => {

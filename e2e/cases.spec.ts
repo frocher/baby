@@ -18,7 +18,7 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   await expect(cases.nth(0)).toHaveAttribute('data-scene', 'calin.0-6');
   const filet = cases.nth(0).getByTestId('filet');
   await expect(filet.locator('.apercu-bebe')).toHaveAttribute('data-pret', 'true');
-  await expect(filet.getByRole('img', { name: 'Lou, en attendant le dessin de cette Case.' })).toBeVisible();
+  await expect(filet.getByRole('img', { name: /^Lou, tout petit bout, blotti/ })).toBeVisible();
   await expect(filet).toHaveCSS('background-color', 'rgb(246, 217, 200)');
 
   // Nourrir : la scène du prototype, recolorée, avec le texte par-dessus

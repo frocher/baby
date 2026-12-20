@@ -19,6 +19,8 @@ const schemaReglages = z.object({
   policeLisible: z.boolean().catch(false).default(false),
   /** « appareil » suit `prefers-reduced-motion`. */
   animations: z.enum(ANIMATIONS).catch('appareil').default('appareil'),
+  /** Le son (#38), activé à volume bas par défaut ; le bouton de l'en-tête et des Réglages le coupe. */
+  sonCoupe: z.boolean().catch(false).default(false),
 });
 
 const schemaSuiviSauvegarde = z.object({

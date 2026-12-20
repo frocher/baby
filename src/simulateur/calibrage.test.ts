@@ -21,10 +21,6 @@ beforeAll(() => {
 describe(`Cibles de calibrage (${ENFANCES_PAR_PROFIL} enfances par profil)`, () => {
   for (const cible of CIBLES) {
     const titre = `${cible.famille} — ${cible.nom}`;
-    if (cible.contradictoire) {
-      it.todo(`${titre} (contradictoire avec d'autres cibles de la spec : à trancher)`);
-      continue;
-    }
     if (cible.attendue || !cible.mesurer) {
       it.todo(`${titre} (attendue ${cible.attendue ?? ''})`);
       continue;

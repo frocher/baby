@@ -1,4 +1,4 @@
-import { CHEVEUX, PEAUX, YEUX, type Apparence } from './apparence';
+import { CHEVEUX, PEAUX, YEUX, type Apparence, type Cheveux } from './apparence';
 import type { ChoixDeNaissance, Sexe } from './etat';
 import { semer, tirerEntier, type Hasard } from './hasard';
 
@@ -20,8 +20,8 @@ export function proposerPrenom(graine: number, actuel?: string): string {
   return tirer(semer(graine), possibles)[0];
 }
 
-/** « Surprends-moi » : prénom, sexe et apparence tirés au hasard. */
-export function surprendre(graine: number): Required<ChoixDeNaissance> {
+/** « Surprends-moi » : prénom, sexe et apparence tirés au hasard, parmi les cheveux proposés à cette Naissance. */
+export function surprendre(graine: number, cheveux: readonly Cheveux[] = CHEVEUX): Required<ChoixDeNaissance> {
   let hasard = semer(graine);
   const tirage = <T>(choix: readonly T[]): T => {
     const [valeur, suivant] = tirer(hasard, choix);
@@ -30,6 +30,6 @@ export function surprendre(graine: number): Required<ChoixDeNaissance> {
   };
   const prenom = tirage(PRENOMS);
   const sexe = tirage<Sexe>(['fille', 'garcon']);
-  const apparence: Apparence = { peau: tirage(PEAUX), cheveux: tirage(CHEVEUX), yeux: tirage(YEUX) };
+  const apparence: Apparence = { peau: tirage(PEAUX), cheveux: tirage(cheveux), yeux: tirage(YEUX) };
   return { prenom, sexe, apparence };
 }

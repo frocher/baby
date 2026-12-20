@@ -16,6 +16,7 @@ import { useJeu } from '../etat/store';
 import { ChoixUnique } from './accessibilite/ChoixUnique';
 import { CaseDeNaissance } from './EcranAlbum';
 import { RappelExport } from './RappelsSauvegarde';
+import { valeursDuBebe } from './valeurs';
 
 /**
  * La Rentrée, après la scène qui clôt la dernière Journée : « Devine sa Personnalité »,
@@ -24,7 +25,7 @@ import { RappelExport } from './RappelsSauvegarde';
 export function EcranRentree({ partie, accueillirLeSuivant }: { partie: EtatPartie; accueillirLeSuivant: () => void }) {
   const bulletin = bulletinDeRentree(partie);
   const { bebe } = partie;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   return (
     <main className="rentree">
       <h1>
@@ -54,7 +55,7 @@ function Devinette({ partie }: { partie: EtatPartie }) {
   const deviner = useJeu((s) => s.deviner);
   const [favorise, setFavorise] = useState<Domaine>('curiosite');
   const [freine, setFreine] = useState<Domaine>('hygiene');
-  const valeurs = { prenom: partie.bebe.prenom, sexe: partie.bebe.sexe };
+  const valeurs = valeursDuBebe(partie.bebe);
   const options = DOMAINES.map((domaine) => ({ valeur: domaine, libelle: intl.formatMessage({ id: `domaine.${domaine}` }) }));
   const memeDomaine = favorise === freine;
 
@@ -93,7 +94,7 @@ export function BulletinDeRentree({ ancien, famille }: { ancien: AncienBebe; fam
   const intl = useIntl();
   const titre = useId();
   const { bebe, bulletin } = ancien;
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = valeursDuBebe(bebe);
   const domaine = (d: Domaine) => intl.formatMessage({ id: `domaine.${d}` });
   const vecues = new Map(ancien.premieresFois.map((p) => [p.id, p.ageSemaines]));
   return (

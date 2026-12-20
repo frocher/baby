@@ -1,4 +1,4 @@
-import { MENTIONS } from '../engine';
+import { MENTIONS, STADES } from '../engine';
 import { atteinte, type Cible, type Simulation } from './cibles';
 import type { Synthese } from './synthese';
 
@@ -15,7 +15,7 @@ export function rapport(syntheses: readonly Synthese[]): string {
     ['Soins par Journée', (s) => nombre(s.moyennes.soins)],
     ['Minutes utilisées (sur 720)', (s) => nombre(s.moyennes.minutes, 0)],
     ['Siestes par Journée', (s) => nombre(s.moyennes.siestes, 2)],
-    ...(['0-6', '6-12', '12-18', '18-36'] as const).map(
+    ...STADES.map(
       (stade): [string, (synthese: Synthese) => string] => [
         `  siestes ${stade} mois`,
         (s) => nombre(s.siestesParStade[stade] ?? 0, 2),
@@ -55,20 +55,14 @@ function bornes(cible: Cible): string {
   return '';
 }
 
-/** Une ligne par cible : passée, manquée, attendue pour un ticket suivant, ou contradictoire (à trancher dans la spec). */
+/** Une ligne par cible : passée, manquée, ou attendue pour un ticket suivant. */
 export function rapportDesCibles(cibles: readonly Cible[], simulation: Simulation): string {
   return cibles
     .map((cible) => {
       const valeur = cible.mesurer?.(simulation);
       const mesure = valeur === undefined ? '' : ` : ${formater(cible, valeur)} (visé ${bornes(cible)})`;
-      const statut = cible.contradictoire
-        ? 'CONTRADICTOIRE'
-        : cible.attendue
-          ? `attendue ${cible.attendue}`
-          : valeur !== undefined && atteinte(cible, valeur)
-            ? 'OK'
-            : 'MANQUÉE';
-      const explication = cible.contradictoire ?? (cible.attendue ? cible.raison : undefined);
+      const statut = cible.attendue ? `attendue ${cible.attendue}` : valeur !== undefined && atteinte(cible, valeur) ? 'OK' : 'MANQUÉE';
+      const explication = cible.attendue ? cible.raison : undefined;
       const raison = explication ? `\n      ↳ ${explication}` : '';
       return `[${statut}] ${cible.famille} — ${cible.nom}${mesure}${raison}`;
     })

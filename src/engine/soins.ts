@@ -1,4 +1,5 @@
-import { stadeDuBebe, type Stade } from './age';
+import { rangDuStade, STADES, stadeDe, type Stade } from './age';
+import type { TresorId } from './cadeaux';
 import { couchesOuCulottes, qualiteDeLEmplacement, type Emplacement } from './boutique';
 import {
   CHAUSSURES_DE_MARCHE,
@@ -11,24 +12,27 @@ import {
   type JouetOuLivreId,
 } from './objets';
 import { clesDeTexteDeLaRentree, derniereJournee, faireLaRentree } from './rentree';
-import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
+import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee, SpecialeDuJournal } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir, passerLesHeuresRestantes } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
-import { IDS_DES_IMPREVUS, repondreALImprevu, tirerUnImprevu } from './imprevus';
+import { IDS_DES_IMPREVUS, IMPREVUS, repondreALImprevu, tirerUnImprevu, type EffetSurLImprevu, type ImprevuId } from './imprevus';
 import {
   ACCELERATION_D_UN_IMPREVU,
   BAISSE_PAR_MINUTE,
   BONUS_DE_TENUE_ADAPTEE,
+  BONUS_DE_LA_MARCHE,
   BONUS_DES_CHAUSSURES,
+  BONUS_DES_MORCEAUX,
   BONUS_DE_PORTION,
   BONUS_DU_DOMAINE_PRINCIPAL,
   BONUS_DU_DOUDOU_PREFERE,
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
-  ECART_DU_BESOIN,
+  ECART_DE_LA_JAUGE,
   EFFET_DE_L_EQUIPEMENT,
+  EFFET_DU_SUPER_SANS_RACCOURCI,
   FACTEURS_DE_LASSITUDE,
   FATIGUE_PAR_STADE,
   FIN_JOURNEE,
@@ -40,12 +44,13 @@ import {
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
 import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './personnalite';
-import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
-import { sceneDuSoin } from './scenes';
+import { IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS, tirerUnPetitBonheur, type PetitBonheurId } from './petitsBonheurs';
+import { sceneDEvenement, sceneDuSoin } from './scenes';
 import {
+  paroleDuPalier,
+  parolesDesStades,
   palierDuBebe,
   paliersDuStade,
-  STADES,
   tirerSansRepeter,
   variantes,
   VARIANTES_D_UN_EVENEMENT,
@@ -108,9 +113,9 @@ export interface OptionsDeSoin {
    * Le jouet (Jouer) ou le livre (Histoire) utilisé, soumis à la Lassitude. Sans objet,
    * le Soin compte comme un jeu ou une histoire « sans rien », lassant lui aussi.
    */
-  objet?: string;
+  objet?: JouetOuLivreId;
   /** Le doudou qui accompagne le Câlin ou la Sieste ; le premier possédé par défaut. */
-  doudou?: string;
+  doudou?: DoudouId;
   /** Ce que le Bébé mange (Nourrir) ; du lait par défaut. */
   aliment?: Aliment;
 }
@@ -126,37 +131,48 @@ interface DefinitionSoin {
   lassant?: 'jouet' | 'livre';
   /** Un doudou peut accompagner le Soin (Câlin, Sieste). */
   doudou?: true;
-  /** Le consommable dont le Soin utilise une unité (Nourrir : l'aliment choisi). */
-  consomme?: Consommable;
+  /**
+   * Le consommable dont le Soin utilise une unité : `aliment`, celui que le Parent choisit (Nourrir) ;
+   * `couches`, des couches ou des culottes après « Propre le jour » (Changer).
+   */
+  consomme?: 'aliment' | 'couches' | 'toilette';
+  /** Ce déblocage propose une version longue du Soin (l'histoire longue). */
+  allonge?: Deblocage;
+  /** Le Soin se donne dehors : sa scène dépend de la saison et la tenue compte (Balade). */
+  dehors?: true;
   /** L'emplacement d'équipement dont le meilleur objet possédé sert au Soin. */
   emplacement?: Emplacement;
   /** Les Stades où le Soin peut se donner, s'ils ne le sont pas tous. */
   stades?: readonly Stade[];
   /**
-   * Le Soin répond au besoin de cette Jauge : il ne fait progresser le Domaine lié qu'à la mesure
-   * de ce besoin (changer un Bébé déjà propre, nourrir un Bébé rassasié ne lui apprend rien).
+   * Le Soin remonte cette Jauge : il ne fait progresser le Domaine lié qu'à la mesure de ce qui
+   * manque à la Jauge (changer un Bébé déjà propre, nourrir un Bébé rassasié ne lui apprend rien).
    */
-  besoin?: 'satiete' | 'proprete';
+  jauge?: 'satiete' | 'proprete';
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: { doudou: true },
-  changer: { consomme: 'couches', emplacement: 'tableALanger', besoin: 'proprete' },
-  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'], besoin: 'proprete' },
-  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas', besoin: 'satiete' },
-  histoire: { lassant: 'livre' },
+  changer: { consomme: 'couches', emplacement: 'tableALanger', jauge: 'proprete' },
+  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'], jauge: 'proprete' },
+  nourrir: { raccourci: 'nourrirSeul', consomme: 'aliment', emplacement: 'repas', jauge: 'satiete' },
+  histoire: { lassant: 'livre', allonge: 'histoireLongue' },
   jouer: { lassant: 'jouet' },
-  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire', besoin: 'proprete' },
-  balade: { emplacement: 'poussette' },
+  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire', jauge: 'proprete' },
+  balade: { emplacement: 'poussette', dehors: true },
   sieste: { emplacement: 'couchage', doudou: true },
   coucher: { termineLaJournee: true, emplacement: 'couchage' },
 };
 
-/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
-type SujetDeCase = SoinId | 'coucherForce' | Evenement;
+/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul), un Événement ou une Case spéciale du Journal. */
+type SujetDeCase = SoinId | 'coucherForce' | Evenement | SpecialeDuJournal;
 
-const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
+/** Tous les Événements : les Imprévus de la Journée, le réveil nocturne, les Petits bonheurs. */
+export const EVENEMENTS: readonly Evenement[] = [...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
+
+/** Les Cases spéciales posées dans le Journal. */
+export const SPECIALES_DU_JOURNAL: readonly SpecialeDuJournal[] = ['colisDeMamie', 'rentree'];
 
 function estUnSoin(sujet: SujetDeCase): sujet is SoinId {
   return sujet in SOINS;
@@ -167,11 +183,18 @@ export function stadesDuSoin(soin: SoinId): readonly Stade[] {
   return SOINS[soin].stades ?? STADES;
 }
 
-/** Les bulles possibles d'une Case : celles du palier de langage pour un Soin. */
+/** Les bulles possibles d'une Case : celles du palier pour un Soin, celles de sa Parole pour le reste. */
 function bullesDuSujet(sujet: SujetDeCase, palier: Palier): string[] {
   return estUnSoin(sujet)
     ? variantes(`case.${sujet}.${palier}.bulle`, VARIANTES_D_UN_SOIN)
-    : variantes(`case.${sujet}.bulle`, VARIANTES_D_UN_EVENEMENT);
+    : variantes(`case.${sujet}.${paroleDuPalier(palier)}.bulle`, VARIANTES_D_UN_EVENEMENT);
+}
+
+/** Les Stades où peut arriver ce qui n'est pas un Soin. */
+function stadesDuSujet(sujet: Exclude<SujetDeCase, SoinId | 'rentree'>): readonly Stade[] {
+  if (sujet in IMPREVUS) return IMPREVUS[sujet as ImprevuId].condition.stades;
+  if (sujet in PETITS_BONHEURS) return PETITS_BONHEURS[sujet as PetitBonheurId].stades;
+  return STADES;
 }
 
 /** Les voix off possibles d'une Case : celles du Stade pour un Soin. */
@@ -179,6 +202,27 @@ function voixOffDuSujet(sujet: SujetDeCase, stade: Stade): string[] {
   return estUnSoin(sujet)
     ? variantes(`case.${sujet}.${stade}.voixOff`, VARIANTES_D_UN_SOIN)
     : variantes(`case.${sujet}.voixOff`, VARIANTES_D_UN_EVENEMENT);
+}
+
+/**
+ * Les Trésors de famille apparaissent dans les textes des Cases (spec §8) : chacun a sa voix off,
+ * qui rejoint celles de son Soin quand la Famille le possède (au plus une fois par Journée, comme
+ * toute voix off). Le doudou tricoté par Mamie, lui, accompagne déjà les Câlins et les Siestes.
+ */
+export const SOIN_DU_TRESOR: Readonly<Record<Exclude<TresorId, 'doudouTricote'>, SoinId>> = {
+  boiteAMusique: 'coucher',
+  timbaleEnArgent: 'nourrir',
+  couvertureEnPatchwork: 'sieste',
+  chevalABascule: 'jouer',
+  carillonEnBois: 'changer',
+  livreDeMamie: 'histoire',
+  malleAuxSouvenirs: 'calin',
+};
+
+function voixOffDesTresors(etat: Pick<EtatPartie, 'objets'>, sujet: SujetDeCase): string[] {
+  return (Object.entries(SOIN_DU_TRESOR) as [TresorId, SoinId][])
+    .filter(([tresor, soin]) => soin === sujet && etat.objets.includes(tresor))
+    .map(([tresor]) => `case.tresor.${tresor}`);
 }
 
 const TONS: readonly TonDeLIndice[] = ['enthousiaste', 'boudeuse'];
@@ -207,8 +251,10 @@ export function clesDeTexteDesCases(): string[] {
       ]),
     ]),
   );
-  const desEvenements = (['coucherForce', ...EVENEMENTS] as const).flatMap((sujet) => [
-    ...bullesDuSujet(sujet, '0-6'),
+  const desEvenements = (['coucherForce', 'colisDeMamie', ...EVENEMENTS] as const).flatMap((sujet) => [
+    ...parolesDesStades(stadesDuSujet(sujet)).flatMap((parole) =>
+      variantes(`case.${sujet}.${parole}.bulle`, VARIANTES_D_UN_EVENEMENT),
+    ),
     ...voixOffDuSujet(sujet, '0-6'),
   ]);
   return [
@@ -216,6 +262,7 @@ export function clesDeTexteDesCases(): string[] {
     ...desEvenements,
     ...BOUDERIES_DU_DOUDOU,
     ...RETROUVAILLES_DU_DOUDOU,
+    ...Object.keys(SOIN_DU_TRESOR).map((tresor) => `case.tresor.${tresor}`),
     ...clesDeTexteDesPremieresFois(),
     ...clesDeTexteDesAnniversaires(),
     ...clesDeTexteDeLaRentree().filter((cle) => cle.startsWith('case.')),
@@ -249,7 +296,7 @@ function doudousDuSoin(etat: EtatPartie, soin: SoinId): DoudouId[] {
   if (!SOINS[soin].doudou) return [];
   const doudous = objetsSortis(etat).filter(estDoudou);
   // Doudou perdu : le Câlin ne propose plus les doudous déjà essayés en vain.
-  const cherche = soin === 'calin' && etat.journee.imprevu?.id === 'doudouPerdu';
+  const cherche = etat.journee.imprevu?.id === 'doudouPerdu' && IMPREVUS.doudouPerdu.reponses.includes(soin);
   return cherche ? doudous.filter((doudou) => !etat.doudousEcartes.includes(doudou)) : doudous;
 }
 
@@ -268,8 +315,8 @@ function objetsDuSoin(etat: EtatPartie, soin: SoinId): JouetOuLivreId[] {
 export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
   return {
     durees: CALIBRAGE_DES_SOINS[soin].durees ?? [],
-    histoireLongue: soin === 'histoire' && etat.deblocages.includes('histoireLongue'),
-    aliments: soin === 'nourrir' && estDebloque(etat, 'aliments') ? ALIMENTS : [],
+    histoireLongue: SOINS[soin].allonge !== undefined && estDebloque(etat, SOINS[soin].allonge),
+    aliments: SOINS[soin].consomme === 'aliment' && estDebloque(etat, 'aliments') ? ALIMENTS : [],
     objets: objetsDuSoin(etat, soin),
     doudous: doudousDuSoin(etat, soin),
   };
@@ -309,29 +356,36 @@ export function dureeDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSo
 function effetEquipe(etat: EtatPartie, soin: SoinId): Partial<Jauges> {
   const { effet } = CALIBRAGE_DES_SOINS[soin];
   if (SOINS[soin].emplacement === undefined) return effet;
-  const facteur = EFFET_DE_L_EQUIPEMENT[qualiteDeLEquipement(etat, soin) ?? 'aucune'];
+  const qualite = qualiteDeLEquipement(etat, soin) ?? 'aucune';
+  const sansRaccourci = qualite === 'super' && CALIBRAGE_DES_SOINS[soin].dureeSuper === undefined;
+  const facteur = sansRaccourci ? EFFET_DU_SUPER_SANS_RACCOURCI : EFFET_DE_L_EQUIPEMENT[qualite];
   return Object.fromEntries(
     Object.entries(effet).map(([jauge, valeur]) => [jauge, valeur > 0 ? valeur * facteur : valeur]),
   );
 }
 
 /** Le Doudou préféré donne un petit bonus d'amusement ; un autre doudou ne change rien. */
-function effetAvecLeDoudou(etat: EtatPartie, effet: Partial<Jauges>, doudou: string | undefined): Partial<Jauges> {
-  if (doudou === undefined || doudou !== etat.doudouSecret) return effet;
+function effetAvecLeDoudou(etat: EtatPartie, effet: Partial<Jauges>, doudou: DoudouId | undefined): Partial<Jauges> {
+  if (doudou === undefined || doudou !== etat.doudouPrefere) return effet;
   return { ...effet, amusement: (effet.amusement ?? 0) + BONUS_DU_DOUDOU_PREFERE };
 }
 
 /** Balade sans la tenue de la saison : un peu d'amusement en moins. */
 function effetHabille(etat: EtatPartie, soin: SoinId, effet: Partial<Jauges>): Partial<Jauges> {
-  if (soin !== 'balade' || tenueAdaptee(etat)) return effet;
+  if (!soinDehors(soin) || tenueAdaptee(etat)) return effet;
   return { ...effet, amusement: (effet.amusement ?? 0) - MALUS_DE_TENUE_INADAPTEE };
 }
 
-/** La tenue de la saison et les chaussures de marche rendent la Balade plus profitable. */
-function facteurDeBalade(etat: EtatPartie): number {
+/**
+ * La tenue adaptée rend la Balade plus profitable ; après « Premiers pas », le Bébé y marche (la
+ * motricité y gagne) et ses chaussures de marche comptent (héritées plus tôt, elles attendent).
+ */
+function gainsDehors(etat: EtatPartie, gains: Partial<Epanouissement>): Partial<Epanouissement> {
+  const marche = estDebloque(etat, 'marcheEnBalade');
   const tenue = tenueAdaptee(etat) ? BONUS_DE_TENUE_ADAPTEE : 1;
-  const chaussures = objetsSortis(etat).includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
-  return tenue * chaussures;
+  const chaussures = marche && objetsSortis(etat).includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
+  const avecLaMarche = marche && gains.motricite !== undefined ? { ...gains, motricite: gains.motricite * BONUS_DE_LA_MARCHE } : gains;
+  return multiplier(avecLaMarche, tenue * chaussures);
 }
 
 function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): boolean {
@@ -353,7 +407,7 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
 function gainsAvecLObjet(etat: EtatPartie, gains: Partial<Epanouissement>, objet: string | undefined): Partial<Epanouissement> {
   if (objet === undefined || !estJouetOuLivre(objet)) return multiplier(gains, GAIN_SANS_OBJET);
   const { qualite, stade, domaine } = JOUETS_ET_LIVRES[objet];
-  const passe = STADES.indexOf(stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+  const passe = rangDuStade(stade) < rangDuStade(stadeDe(etat));
   const facteur = GAIN_SELON_LA_QUALITE[qualite] * (passe ? GAIN_D_UN_STADE_PASSE : 1);
   const avecDomaine = { ...gains, [domaine]: (gains[domaine] ?? 0) * BONUS_DU_DOMAINE_PRINCIPAL };
   return multiplier(avecDomaine, facteur);
@@ -372,11 +426,22 @@ export function alimentParDefaut(etat: EtatPartie): Aliment {
   return choixDuSoin(etat, 'nourrir').aliments.find((aliment) => etat.stock[aliment] > 0) ?? 'lait';
 }
 
+/** Ce que mange le Bébé si le Soin le nourrit : l'aliment choisi, sinon celui par défaut. */
+function alimentDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Aliment | undefined {
+  return SOINS[soin].consomme === 'aliment' ? (options.aliment ?? alimentParDefaut(etat)) : undefined;
+}
+
+/** Le Soin se donne dehors (Balade) : sa scène suit la saison, la tenue et les chaussures comptent. */
+export function soinDehors(soin: SoinId): boolean {
+  return SOINS[soin].dehors === true;
+}
+
 /** Le consommable que ce Soin utilise, s'il en utilise un. */
 function consommableDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Consommable | undefined {
-  if (soin === 'nourrir') return options.aliment ?? alimentParDefaut(etat);
-  if (soin === 'changer') return couchesOuCulottes(etat);
-  return SOINS[soin].consomme;
+  const { consomme } = SOINS[soin];
+  if (consomme === 'aliment') return alimentDuSoin(etat, soin, options);
+  if (consomme === 'couches') return couchesOuCulottes(etat);
+  return consomme;
 }
 
 /** Ce que le Soin rend aux Jauges (hors baisse due au temps). */
@@ -400,7 +465,7 @@ export class SoinImpossible extends Error {
  * finirait après 20 h ; le Coucher reste toujours possible.
  */
 export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): boolean {
-  if (etat.journee.terminee) return false;
+  if (etat.journee.terminee || etat.journee.apresLe !== undefined) return false;
   if (!soinDebloque(etat, soin) || !optionsValides(etat, soin, options)) return false;
   const consommable = consommableDuSoin(etat, soin, options);
   if (consommable !== undefined && etat.stock[consommable] < 1) return false;
@@ -409,67 +474,32 @@ export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeS
 
 export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): ResultatSoin {
   if (!soinPossible(etat, soin, options)) throw new SoinImpossible(soin);
-  const { termineLaJournee = false } = SOINS[soin];
+  const termineLaJournee = soinTermineLaJournee(soin);
   // Le soir de la dernière Journée, la scène de Rentrée remplace le Coucher.
   if (termineLaJournee && derniereJournee(etat.bebe.ageSemaines)) {
     const [rentree, caseDeRentree] = faireLaRentree(etat);
     return { etat: rentree, cases: [caseDeRentree] };
   }
-  const calibrage = CALIBRAGE_DES_SOINS[soin];
   const duree = dureeDuSoin(etat, soin, options);
-  const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
-  const aliment = soin === 'nourrir' ? (options.aliment ?? alimentParDefaut(etat)) : undefined;
-  const consommable = consommableDuSoin(etat, soin, options);
-  // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
+  const echelle = echelleDeLaDuree(soin, duree, options, RENDEMENT_DE_LA_DUREE);
   const doudou = options.doudou ?? doudouParDefaut(etat, soin);
-  const objetDuSoin = SOINS[soin].lassant ? options.objet : doudou;
-  const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
-  const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
   const reponse = repondreALImprevu(etat, soin, SOINS[soin].doudou ? doudou : undefined);
-  // Le Coucher efface l'Imprévu dès qu'il commence.
-  const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue, termineLaJournee ? undefined : reponse.acceleree);
-  const expression = expressionDuBebe(jauges);
-  // Doudou perdu : les retrouvailles passent dans la voix off, la bouderie dans la bulle.
-  const [tiree, apresCase] = tirerCase(etat, etat.hasard, etat.journee.minute, soin, expression, { soin }, {
-    ...(reponse.doudouRetrouve && { voixOff: RETROUVAILLES_DU_DOUDOU }),
-    ...(reponse.doudouEcarte && { bulles: BOUDERIES_DU_DOUDOU }),
-  });
-  // Doudou perdu a déjà sa bulle : la Personnalité ne s'y glisse pas.
-  const [indice, hasard] =
-    reponse.doudouRetrouve || reponse.doudouEcarte
-      ? [undefined, apresCase]
-      : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDuBebe(etat.bebe.ageSemaines));
-  const caseDuSoin: Case = {
-    ...tiree,
-    ...(indice && { bulle: cleDIndice(soin, palierDuBebe(etat), indice.ton, indice.domaine) }),
-    ...(aliment && { aliment }),
-    ...(objetDuSoin && { objet: objetDuSoin }),
-    scene: sceneDuSoin(etat, soin, jauges),
-  };
-  const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
-  const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
-  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
-  const gainsDuSoin =
-    aliment && dansLesPortions(etat, aliment)
-      ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
-      : calibrage.gains;
-  const gainsAvecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
-  const gainsSelonLeSoin = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
-  const gains = gainsSelonLaPersonnalite(selonLeBesoin(etat, soin, gainsSelonLeSoin), etat.personnalite);
-  const epanouissement = faireEpanouir(faireEpanouir(etat.epanouissement, gains, facteur), reponse.bonus, 1);
-  const lassitude =
-    objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
+  const jauges = jaugesApresLeSoin(etat, soin, duree, echelle, doudou, reponse);
+  const [caseDuSoin, hasard] = tirerLaCaseDuSoin(etat, soin, options, doudou, jauges, reponse);
+  // L'Épanouissement croît comme la durée choisie : enchaîner des Soins courts n'est pas plus rentable.
+  const progres = progresDuSoin(etat, soin, options, echelleDeLaDuree(soin, duree, options, 1), jauges);
+  const consommable = consommableDuSoin(etat, soin, options);
   const minute = etat.journee.minute + duree;
-  let apres: EtatPartie = {
+  const apresLeSoin: EtatPartie = {
     ...etat,
-    ...(reponse.doudouRetrouve && { doudouPrefere: reponse.doudouRetrouve }),
+    ...(reponse.doudouRetrouve && { doudouPrefereDecouvert: reponse.doudouRetrouve }),
     ...(reponse.doudouEcarte && { doudousEcartes: [...etat.doudousEcartes, reponse.doudouEcarte] }),
     hasard,
     mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
     // Couché avant 20 h, le Bébé vit quand même les heures qui restaient à sa Journée.
     jauges: termineLaJournee ? passerLesHeuresRestantes(jauges, minute) : jauges,
-    epanouissement,
-    lassitude,
+    epanouissement: faireEpanouir(progres.epanouissement, reponse.bonus, 1),
+    lassitude: progres.lassitude,
     stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },
     journee: {
       ...sansImprevu(etat.journee),
@@ -481,33 +511,126 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       ...(reponse.imprevu && !termineLaJournee && { imprevu: reponse.imprevu }),
     },
   };
-  const [avecPremiereFois, caseDePremiereFois] = franchirUnePremiereFois(apres);
-  apres = avecPremiereFois;
+  const [apresLesEvenements, cases] = vivreLaSuiteDuSoin(apresLeSoin, caseDuSoin, { soin, objet: options.objet, duree });
+  if (termineLaJournee || minute < FIN_JOURNEE) return { etat: apresLesEvenements, cases };
+  return finirLaJourneeA20Heures(etat, apresLesEvenements, cases, jauges);
+}
+
+/** Jouer, la Sieste ou l'histoire longue plus longtemps : effet ou gain × (durée / durée de base) ^ rendement. */
+function echelleDeLaDuree(soin: SoinId, duree: number, options: OptionsDeSoin, rendement: number): number {
+  const choisie = options.duree !== undefined || options.histoireLongue;
+  return choisie ? Math.pow(duree / CALIBRAGE_DES_SOINS[soin].duree, rendement) : 1;
+}
+
+/**
+ * Les Jauges à la fin du Soin : leur baisse pendant sa durée (plus vite pour celle d'un Imprévu en
+ * attente, et l'énergie selon le Stade), puis l'effet du Soin, de l'équipement, du doudou et de la tenue.
+ */
+function jaugesApresLeSoin(etat: EtatPartie, soin: SoinId, duree: number, echelle: number, doudou: DoudouId | undefined, reponse: EffetSurLImprevu): Jauges {
+  const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
+  const fatigue = FATIGUE_PAR_STADE[stadeDe(etat)];
+  // Le Coucher efface l'Imprévu dès qu'il commence.
+  return faireEvoluer(etat.jauges, duree, effet, echelle, fatigue, soinTermineLaJournee(soin) ? undefined : reponse.acceleree);
+}
+
+/** La Case du Soin : ses textes (bulle d'indice de Personnalité, Doudou perdu), l'aliment ou l'objet, la scène. */
+function tirerLaCaseDuSoin(
+  etat: EtatPartie,
+  soin: SoinId,
+  options: OptionsDeSoin,
+  doudou: DoudouId | undefined,
+  jauges: Jauges,
+  reponse: EffetSurLImprevu,
+): [Case, Hasard] {
+  // Doudou perdu : les retrouvailles passent dans la voix off, la bouderie dans la bulle.
+  const [tiree, apresCase] = tirerCase(etat, etat.hasard, etat.journee.minute, soin, expressionDuBebe(jauges), { soin }, {
+    ...(reponse.doudouRetrouve && { voixOff: RETROUVAILLES_DU_DOUDOU }),
+    ...(reponse.doudouEcarte && { bulles: BOUDERIES_DU_DOUDOU }),
+  });
+  // Doudou perdu a déjà sa bulle : la Personnalité ne s'y glisse pas.
+  const [indice, hasard] =
+    reponse.doudouRetrouve || reponse.doudouEcarte
+      ? [undefined, apresCase]
+      : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDe(etat));
+  const aliment = alimentDuSoin(etat, soin, options);
+  const objet = SOINS[soin].lassant ? options.objet : doudou;
+  const vignette: Case = {
+    ...tiree,
+    ...(indice && { bulle: cleDIndice(soin, palierDuBebe(etat), indice.ton, indice.domaine) }),
+    ...(aliment && { aliment }),
+    ...(objet && { objet }),
+    scene: sceneDuSoin(etat, soin, jauges),
+  };
+  return [vignette, hasard];
+}
+
+/**
+ * L'Épanouissement gagné et la Lassitude après le Soin. Le Bien-être compte après le Soin :
+ * remonter une Jauge basse n'est pas pénalisé.
+ */
+function progresDuSoin(
+  etat: EtatPartie,
+  soin: SoinId,
+  options: OptionsDeSoin,
+  echelle: number,
+  jauges: Jauges,
+): Pick<EtatPartie, 'epanouissement' | 'lassitude'> {
+  const cle = SOINS[soin].lassant ? cleDeLassitude(soin, options.objet) : undefined;
+  const utilisations = cle === undefined ? 0 : (etat.lassitude[cle] ?? 0);
+  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
+  return {
+    epanouissement: faireEpanouir(etat.epanouissement, gainsDuSoin(etat, soin, options), facteur),
+    lassitude: cle === undefined ? etat.lassitude : { ...etat.lassitude, [cle]: utilisations + 1 },
+  };
+}
+
+/** Les gains d'Épanouissement du Soin avant le Bien-être et la Lassitude : portions, objet, sortie, Jauge, Personnalité. */
+function gainsDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Partial<Epanouissement> {
+  const { gains } = CALIBRAGE_DES_SOINS[soin];
+  const aliment = alimentDuSoin(etat, soin, options);
+  const selonLesPortions = aliment && dansLesPortions(etat, aliment) ? { ...gains, alimentation: (gains.alimentation ?? 0) * BONUS_DE_PORTION } : gains;
+  const enMorceaux =
+    aliment && aliment !== 'lait' && estDebloque(etat, 'morceaux')
+      ? { ...selonLesPortions, alimentation: (selonLesPortions.alimentation ?? 0) * BONUS_DES_MORCEAUX }
+      : selonLesPortions;
+  const avecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, enMorceaux, options.objet) : enMorceaux;
+  const dehors = soinDehors(soin) ? gainsDehors(etat, avecObjet) : avecObjet;
+  return gainsSelonLaPersonnalite(selonLaJauge(etat, soin, dehors), etat.personnalite);
+}
+
+/** Après le Soin : peut-être une Première fois, puis, avant 20 h, un Imprévu et un Petit bonheur. */
+function vivreLaSuiteDuSoin(etat: EtatPartie, caseDuSoin: Case, fait: { soin: SoinId; objet: string | undefined; duree: number }): [EtatPartie, Case[]] {
+  const [avecPremiereFois, caseDePremiereFois] = franchirUnePremiereFois(etat);
+  let apres = avecPremiereFois;
   const cases = caseDePremiereFois ? [caseDuSoin, caseDePremiereFois] : [caseDuSoin];
-  if (minute < FIN_JOURNEE) {
-    const [avecImprevu, caseDImprevu] = tirerUnImprevu(apres, { soin, objet: options.objet });
+  if (apres.journee.minute < FIN_JOURNEE) {
+    const [avecImprevu, caseDImprevu] = tirerUnImprevu(apres, fait);
     apres = avecImprevu;
     if (caseDImprevu) cases.push(caseDImprevu);
-    const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, duree);
+    const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, fait.duree);
     apres = avecPetitBonheur;
     if (caseDePetitBonheur) cases.push(caseDePetitBonheur);
   }
-  if (!termineLaJournee && minute >= FIN_JOURNEE && derniereJournee(etat.bebe.ageSemaines)) {
+  return [apres, cases];
+}
+
+/** Un Soin qui finit à 20 h : la Rentrée le soir de la dernière Journée, sinon le Bébé s'endort seul. */
+function finirLaJourneeA20Heures(avant: EtatPartie, apres: EtatPartie, cases: Case[], jauges: Jauges): ResultatSoin {
+  if (derniereJournee(avant.bebe.ageSemaines)) {
     const [rentree, caseDeRentree] = faireLaRentree(apres);
     return { etat: rentree, cases: [...cases, caseDeRentree] };
   }
-  if (!termineLaJournee && minute >= FIN_JOURNEE) {
-    // À 20 h, le Bébé s'endort seul.
-    const [caseDuCoucher, hasardApres] = tirerCase(apres, apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
-    caseDuCoucher.scene = sceneDuSoin(etat, 'coucher', jauges, true);
-    cases.push(caseDuCoucher);
-    apres = {
+  const minute = apres.journee.minute;
+  const [tiree, hasard] = tirerCase(apres, apres.hasard, minute, 'coucherForce', expressionDuBebe(jauges), { soin: 'coucher' });
+  const caseDuCoucher: Case = { ...tiree, scene: sceneDuSoin(avant, 'coucher', jauges, true) };
+  return {
+    etat: {
       ...apres,
-      hasard: hasardApres,
+      hasard,
       journee: { ...sansImprevu(apres.journee), terminee: true, coucher: 'force', journal: [...apres.journee.journal, caseDuCoucher] },
-    };
-  }
-  return { etat: apres, cases };
+    },
+    cases: [...cases, caseDuCoucher],
+  };
 }
 
 /**
@@ -521,15 +644,21 @@ export function tirerCase(
   minute: number,
   sujet: SujetDeCase,
   expression: Expression,
-  raconte: Pick<Case, 'soin' | 'evenement'>,
+  raconte: Pick<Case, 'soin' | 'evenement' | 'speciale'>,
   textes: { bulles?: readonly string[]; voixOff?: readonly string[] } = {},
 ): [Case, Hasard] {
   const bulles = textes.bulles ?? bullesDuSujet(sujet, palierDuBebe(etat));
-  const voixOff = textes.voixOff ?? voixOffDuSujet(sujet, stadeDuBebe(etat.bebe.ageSemaines));
+  const voixOff = textes.voixOff ?? [...voixOffDuSujet(sujet, stadeDe(etat)), ...voixOffDesTresors(etat, sujet)];
   const [i, apresBulle] = tirerEntier(hasard, bulles.length);
   const dejaLues = etat.journee.journal.map((vignette) => vignette.voixOff);
   const [voix, apresVoixOff] = tirerSansRepeter(apresBulle, voixOff, dejaLues);
   return [{ minute, ...raconte, bulle: bulles[i]!, voixOff: voix, expression }, apresVoixOff];
+}
+
+/** La Case haute d'un Événement, à l'heure du Bébé : ses textes tirés et sa scène en portrait. */
+export function tirerCaseDEvenement(etat: EtatPartie, hasard: Hasard, id: Evenement, expression: Expression): [Case, Hasard] {
+  const [tiree, suivant] = tirerCase(etat, hasard, etat.journee.minute, id, expression, { evenement: id });
+  return [{ ...tiree, scene: sceneDEvenement(id, stadeDe(etat)) }, suivant];
 }
 
 function sansImprevu(journee: Journee): Journee {
@@ -571,21 +700,26 @@ function dansLesPortions(etat: EtatPartie, aliment: Aliment): boolean {
   return mangees < recommandees;
 }
 
-/** Le Domaine que fait progresser la réponse à chaque besoin. */
-const DOMAINE_DU_BESOIN = { satiete: 'alimentation', proprete: 'hygiene' } as const;
+/** Le Domaine que fait progresser un Soin qui remonte chaque Jauge. */
+const DOMAINE_DE_LA_JAUGE = { satiete: 'alimentation', proprete: 'hygiene' } as const;
 
 /**
- * Le gain du Domaine lié au besoin, multiplié par ce besoin : entier quand la Jauge est à
- * 100 − ECART_DU_BESOIN ou moins, nul quand elle est pleine.
+ * Le gain du Domaine lié à la Jauge que remonte le Soin, à la mesure de ce qui lui manque : entier
+ * quand la Jauge est à 100 − ECART_DE_LA_JAUGE ou moins, nul quand elle est pleine (#40).
  */
-function selonLeBesoin(etat: EtatPartie, soin: SoinId, gains: Partial<Epanouissement>): Partial<Epanouissement> {
-  const jauge = SOINS[soin].besoin;
+function selonLaJauge(etat: EtatPartie, soin: SoinId, gains: Partial<Epanouissement>): Partial<Epanouissement> {
+  const { jauge } = SOINS[soin];
   if (jauge === undefined) return gains;
-  const domaine = DOMAINE_DU_BESOIN[jauge];
+  const domaine = DOMAINE_DE_LA_JAUGE[jauge];
   const gain = gains[domaine];
   if (gain === undefined) return gains;
-  const besoin = Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / ECART_DU_BESOIN));
-  return { ...gains, [domaine]: gain * besoin };
+  const manque = Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / ECART_DE_LA_JAUGE));
+  return { ...gains, [domaine]: gain * manque };
+}
+
+/** La clé de Lassitude d'un jouet ou d'un livre : `<soin>:<objet>`, ou `<soin>:` sans objet. */
+export function cleDeLassitude(soin: SoinId, objet: string | undefined): string {
+  return `${soin}:${objet ?? ''}`;
 }
 
 function facteurDeLassitude(utilisations: number): number {

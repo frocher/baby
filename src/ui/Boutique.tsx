@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   achatPossible,
@@ -10,10 +10,8 @@ import {
   estRange,
   JOUETS_ET_LIVRES,
   saisonEtStadeDeLaTenue,
-  stadeDuBebe,
   TENUES,
   tropPetite,
-  consommablesARacheter,
   enVente,
   EQUIPEMENTS,
   journeesRestantes,
@@ -23,16 +21,18 @@ import {
   refaireLePlein,
   type Article,
   type ColorisDeTenue,
-  type Consommable,
   type Emplacement,
   type EquipementId,
   type EtatPartie,
   type JouetOuLivreId,
-  type Stade,
   type TenueId,
+  rangDuStade,
+  stadeDe,
+  type ArticleDurable,
 } from '../engine';
 import { useJeu } from '../etat/store';
-import { EnTete } from './EcranJournee';
+import { EnTete } from './EnTete';
+import { RappelDeMamie, RepliqueDeMamie } from './Mamie';
 
 const EMPLACEMENTS: readonly Emplacement[] = ['couchage', 'tableALanger', 'baignoire', 'repas', 'poussette', 'pot'];
 
@@ -49,31 +49,16 @@ export function EcranBoutique({ partie, navigation }: { partie: EtatPartie; navi
 
 function Boutique({ partie }: { partie: EtatPartie }) {
   const refaire = useJeu((s) => s.refaireLePlein);
-  const visiter = useJeu((s) => s.visiter);
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const [replique, setReplique] = useState<string>();
   const consommables = CONSOMMABLES.filter((c) => enVente(partie, c));
   // Le bouton n'est actif que s'il achèterait vraiment quelque chose.
   const pleinPossible = refaireLePlein(partie) !== partie;
-  const valeurs = { prenom: partie.bebe.prenom, sexe: partie.bebe.sexe };
-
-  // Mamie a une réplique pour la toute première visite de la Boutique.
-  useEffect(() => {
-    void visiter('boutique').then((cle) => {
-      if (cle) setReplique(cle);
-    });
-  }, [visiter]);
 
   return (
     <main className="planche boutique" id="boutique">
       <h2 data-titre-ecran>
         <FormattedMessage id="ecran.boutique" />
       </h2>
-      {replique && guidageMamie && (
-        <p className="mamie-replique" role="status">
-          <FormattedMessage id={replique} values={valeurs} />
-        </p>
-      )}
+      <RepliqueDeMamie partie={partie} lieu="boutique" />
       <RappelDeMamie partie={partie} />
 
       <section aria-labelledby="boutique-consommables">
@@ -118,7 +103,7 @@ function Boutique({ partie }: { partie: EtatPartie }) {
       <RayonDeTenues partie={partie} />
       <Rayon
         titre="chaussures"
-        objets={[CHAUSSURES_DE_MARCHE as Article].filter((c) => enVente(partie, c) || possede(partie, c))}
+        objets={[CHAUSSURES_DE_MARCHE].filter((c) => enVente(partie, c) || possede(partie, c))}
         partie={partie}
       />
     </main>
@@ -175,7 +160,7 @@ function BoutonAcheter({ partie, article, coloris }: { partie: EtatPartie; artic
 }
 
 /** Un objet durable : « Acheter » s'il n'est pas possédé, sinon « Possédé » et « Ranger » ou « Ressortir ». */
-function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; article: Article; coloris?: ColorisDeTenue }) {
+function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; article: ArticleDurable; coloris?: ColorisDeTenue }) {
   const ranger = useJeu((s) => s.ranger);
   const sortir = useJeu((s) => s.sortir);
   if (!possede(partie, article)) return <BoutonAcheter partie={partie} article={article} coloris={coloris} />;
@@ -192,11 +177,9 @@ function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; art
   );
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 /** Les jouets ou les livres en vente (arrivés avec leur Stade ou leur Première fois) et ceux possédés. */
 function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famille: 'jouet' | 'livre' }) {
-  const stade = STADES.indexOf(stadeDuBebe(partie.bebe.ageSemaines));
+  const stade = rangDuStade(stadeDe(partie));
   const objets = (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]).filter(
     (objet) => JOUETS_ET_LIVRES[objet].famille === famille && (enVente(partie, objet) || possede(partie, objet)),
   );
@@ -212,7 +195,7 @@ function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famill
             <p className="domaine">
               <FormattedMessage id="boutique.domaine" values={{ domaine: <FormattedMessage id={`domaine.${domaine}`} /> }} />
             </p>
-            {STADES.indexOf(stadeDeLObjet) < stade && (
+            {rangDuStade(stadeDeLObjet) < stade && (
               <p className="stade-passe">
                 <FormattedMessage id="boutique.stadePasse" />
               </p>
@@ -225,7 +208,7 @@ function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famill
 }
 
 /** Un rayon d'objets durables uniques ; `details` ajoute ce qui est propre à la famille. */
-function Rayon<T extends Article>({
+function Rayon<T extends ArticleDurable>({
   titre,
   objets,
   partie,
@@ -311,21 +294,5 @@ function ArticleTenue({ partie, tenue }: { partie: EtatPartie; tenue: TenueId })
       </label>
       <AcheterOuRanger partie={partie} article={tenue} coloris={colorisAchat} />
     </li>
-  );
-}
-
-/** Mamie rappelle, dans une bulle, les consommables dont il reste moins de 2 Journées. */
-export function RappelDeMamie({ partie }: { partie: EtatPartie }) {
-  const intl = useIntl();
-  const aRacheter = consommablesARacheter(partie);
-  if (aRacheter.length === 0) return null;
-  const liste = intl.formatList(
-    aRacheter.map((c: Consommable) => intl.formatMessage({ id: `rappel.${c}` })),
-    { type: 'conjunction' },
-  );
-  return (
-    <p className="bulle-mamie" role="note">
-      <FormattedMessage id="boutique.rappelDeMamie" values={{ liste }} />
-    </p>
   );
 }
