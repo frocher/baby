@@ -125,13 +125,18 @@ export function veilleDeLaRentree(ageSemaines: number): boolean {
   return !derniereJournee(ageSemaines) && derniereJournee(ageSemaines + SEMAINES_PAR_JOURNEE);
 }
 
-/** La Case d'annonce, en tête de la Planche de la veille. */
-export const CASE_DE_LA_VEILLE: CaseSpeciale = {
-  recitatif: 'rentree.veille.recitatif',
-  bulle: 'rentree.veille.bulle',
-  voixOff: 'rentree.veille.voixOff',
-  scene: sceneSpeciale({ type: 'rentree' }),
-};
+/** La Case d'annonce, en tête de la Planche de la veille (3 variantes). */
+export function caseDeLaVeille(variante: number): CaseSpeciale {
+  return {
+    recitatif: 'rentree.veille.recitatif',
+    bulle: `rentree.veille.bulle.${variante + 1}`,
+    voixOff: `rentree.veille.voixOff.${variante + 1}`,
+    scene: sceneSpeciale({ type: 'rentree' }),
+  };
+}
+
+/** Sel de la variante de la veille de Rentrée (voir `varianteSansTirage`). */
+export const SEL_DE_LA_VEILLE = 0x5eed35;
 
 /** Sel de la variante de la scène de Rentrée, choisie sans faire avancer le hasard. */
 const SEL_DE_LA_RENTREE = 0x5eed34;
@@ -152,7 +157,9 @@ function caseDeRentree(minute: number, hasard: Hasard): Case {
 /** Les clés de texte de la Rentrée que le moteur peut émettre. */
 export function clesDeTexteDeLaRentree(): string[] {
   return [
-    ...Object.values(CASE_DE_LA_VEILLE).filter((cle) => cle !== CASE_DE_LA_VEILLE.scene),
+    'rentree.veille.recitatif',
+    ...variantes('rentree.veille.bulle', VARIANTES_D_UN_EVENEMENT),
+    ...variantes('rentree.veille.voixOff', VARIANTES_D_UN_EVENEMENT),
     ...variantes('case.rentree.bulle', VARIANTES_D_UN_EVENEMENT),
     ...variantes('case.rentree.voixOff', VARIANTES_D_UN_EVENEMENT),
   ];

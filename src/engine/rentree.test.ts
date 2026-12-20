@@ -15,6 +15,7 @@ import {
   ouvrir,
   ouvrirUnPaquet,
   PRIME_DE_RENTREE,
+  prix,
   PRIME_DU_CADEAU_DE_REMPLACEMENT,
   SEUILS_DES_MENTIONS,
   soinPossible,
@@ -247,6 +248,16 @@ describe('Naissance suivante', () => {
     expect(cadet.doudouPrefereDecouvert).toBeNull();
   });
 
+  it('si la Famille a déjà tous les doudous, le Bébé reçoit leur prix en Sous à la place (ADR 0002)', () => {
+    const aine = apresLaRentree();
+    const comble = { ...aine, objets: [...new Set([...aine.objets, ...DOUDOUS])] };
+    const cadet = naitreDansLaFamille(comble, { prenom: 'Sacha', sexe: 'garcon' }, 99);
+
+    expect(cadet.objets).toEqual(comble.objets);
+    expect(cadet.sous).toBe(comble.sous + prix(cadet, 'doudouLapin'));
+    expect(cadet.objets).toContain(cadet.doudouPrefere);
+  });
+
   it("repart de zéro pour tout ce qui est propre au Bébé, et garde la Famille et ses déblocages", () => {
     const aine = apresLaRentree();
     const cadet = naitreDansLaFamille(aine, { prenom: 'Sacha', sexe: 'garcon' }, 99);
@@ -267,7 +278,8 @@ describe('Naissance suivante', () => {
 
     expect(cadet.mamie.premiereJournee).toBe(false);
     expect(cadet.mamie.lieuxVisites).toEqual(aine.mamie.lieuxVisites);
-    expect(cadet.journee.ouverture).toMatchObject({ recitatif: 'famille.accueil.recitatif', bulle: 'famille.accueil.bulle' });
+    expect(cadet.journee.ouverture).toMatchObject({ recitatif: 'famille.accueil.recitatif' });
+    expect(cadet.journee.ouverture?.bulle).toMatch(/^famille\.accueil\.bulle\.[1-3]$/);
     expect(cadet.journee.ouverture?.scene).toBeDefined();
   });
 

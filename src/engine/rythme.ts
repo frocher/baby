@@ -3,7 +3,7 @@ import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
 import { passerLaNuit } from './imprevus';
 import { avecLaMeteo } from './meteo';
-import { CASE_DE_LA_VEILLE, derniereJournee, faireLaRentree, veilleDeLaRentree } from './rentree';
+import { caseDeLaVeille, derniereJournee, faireLaRentree, SEL_DE_LA_VEILLE, veilleDeLaRentree } from './rentree';
 import { sceneSpeciale } from './scenes';
 import { varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 import {
@@ -83,7 +83,9 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
       coucher: null,
       meteo: null,
       ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines, varianteSansTirage(etat.hasard, VARIANTES_D_UN_EVENEMENT, SEL_DES_ANNIVERSAIRES)),
-      ...(veilleDeLaRentree(ageSemaines) && { ouverture: CASE_DE_LA_VEILLE }),
+      ...(veilleDeLaRentree(ageSemaines) && {
+        ouverture: caseDeLaVeille(varianteSansTirage(etat.hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_LA_VEILLE)),
+      }),
     },
   })));
 }

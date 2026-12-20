@@ -290,7 +290,7 @@ Détail : [« Catalogue des déblocages de Rentrée »](https://github.com/froch
 
 - À la Rentrée, le Bébé rejoint la **Famille** : son Album et son Bulletin de Rentrée restent consultables.
 - **On garde tout** : inventaire (équipement, jouets, livres, doudous, tenues, Trésors) et Sous ([ADR 0002](adr/0002-heritage-des-affaires-entre-bebes.md)).
-- Chaque nouveau Bébé reçoit seulement **un doudou neuf**, avec un Doudou préféré à découvrir.
+- Chaque nouveau Bébé reçoit seulement **un doudou neuf**, avec un Doudou préféré à découvrir. Si la Famille a déjà tous les doudous, il reçoit leur prix en Sous à la place.
 
 ---
 

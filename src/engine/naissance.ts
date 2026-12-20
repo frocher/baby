@@ -3,7 +3,7 @@ import type { ChoixDeNaissance, EtatPartie, Naissance } from './etat';
 import { semer, tirerEntier, type Hasard } from './hasard';
 import { besoinParJournee } from './boutique';
 import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, DOUDOUS, TENUES, tirerLeDoudouPrefere, type DoudouId, type ObjetId, type TenueId } from './objets';
-import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
+import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU, PRIX_D_UN_DOUDOU } from './regles';
 import { tirerLaPersonnalite } from './personnalite';
 import type { PetitBonheurId } from './petitsBonheurs';
 import { FAMILLE_VIDE } from './rentree';
@@ -96,17 +96,24 @@ export function naitre(
   };
 }
 
-/** Les Bébés suivants : l'aîné le plus récent accueille le nouveau-né, en tête de sa première Journée. */
-const CASE_D_ACCUEIL = {
-  recitatif: 'famille.accueil.recitatif',
-  bulle: 'famille.accueil.bulle',
-  voixOff: 'famille.accueil.voixOff',
-  scene: sceneSpeciale({ type: 'accueil' }),
-};
+/** Les Bébés suivants : l'aîné le plus récent accueille le nouveau-né, en tête de sa première Journée (3 variantes). */
+function caseDAccueil(variante: number) {
+  return {
+    recitatif: 'famille.accueil.recitatif',
+    bulle: `famille.accueil.bulle.${variante + 1}`,
+    voixOff: `famille.accueil.voixOff.${variante + 1}`,
+    scene: sceneSpeciale({ type: 'accueil' }),
+  };
+}
+
+/** Sel de la variante de l'accueil par l'aîné (voir `varianteSansTirage`). */
+const SEL_DE_L_ACCUEIL = 0x5eed05;
 
 /** Les clés de texte de la Case où l'aîné accueille le Bébé. */
 export function clesDeTexteDAccueil(): string[] {
-  return [CASE_D_ACCUEIL.recitatif, CASE_D_ACCUEIL.bulle, CASE_D_ACCUEIL.voixOff];
+  return Array.from({ length: VARIANTES_D_UN_EVENEMENT }, (_, i) => caseDAccueil(i)).flatMap(({ scene: _scene, ...textes }) =>
+    Object.values(textes),
+  ).filter((cle, i, toutes) => toutes.indexOf(cle) === i);
 }
 
 export class NaissanceImpossible extends Error {
@@ -121,7 +128,7 @@ export function cheveuxDisponibles(etat: Pick<EtatPartie, 'famille'>): Cheveux[]
   return [...CHEVEUX, ...CHEVEUX_DE_CADEAU.filter((c) => etat.famille.cadeaux.includes(c))];
 }
 
-/** Un doudou que la Famille n'a pas encore ; aucun si elle les a tous. */
+/** Un doudou que la Famille n'a pas encore ; aucun si elle les a tous (le Bébé reçoit alors son prix en Sous). */
 function doudouNeuf(objets: readonly ObjetId[], hasard: Hasard): [DoudouId | undefined, Hasard] {
   const nouveaux = DOUDOUS.filter((d) => !objets.includes(d));
   if (nouveaux.length === 0) return [undefined, hasard];
@@ -132,7 +139,8 @@ function doudouNeuf(objets: readonly ObjetId[], hasard: Hasard): [DoudouId | und
 /**
  * Le Bébé suivant naît tout de suite après la Rentrée (spec, section 10.5), sans Trousseau ni
  * guidage : il hérite de tout l'inventaire et des Sous de la Famille (ADR 0002), reçoit un doudou
- * neuf, et son Doudou préféré est tiré parmi tous les doudous de la maison.
+ * neuf (ou, si la Famille les a tous, le prix d'un doudou en Sous), et son Doudou préféré est tiré
+ * parmi tous les doudous de la maison.
  */
 export function naitreDansLaFamille(precedent: EtatPartie, choix: ChoixDeNaissance, graine: number, date?: string): EtatPartie {
   if (precedent.rentree?.etape !== 'bulletin') throw new NaissanceImpossible();
@@ -148,9 +156,9 @@ export function naitreDansLaFamille(precedent: EtatPartie, choix: ChoixDeNaissan
     ranges: [...precedent.ranges],
     coloris: { ...precedent.coloris },
     stock: { ...precedent.stock },
-    sous: precedent.sous,
+    sous: precedent.sous + (neuf === undefined ? PRIX_D_UN_DOUDOU : 0),
     famille: precedent.famille,
     mamie: { premiereJournee: false, soinsDonnes: precedent.mamie.soinsDonnes, lieuxVisites: [...precedent.mamie.lieuxVisites] },
-    journee: { ...ne.journee, ouverture: CASE_D_ACCUEIL },
+    journee: { ...ne.journee, ouverture: caseDAccueil(varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_L_ACCUEIL)) },
   };
 }
