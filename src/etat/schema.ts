@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SOINS_DISPONIBLES, type EtatPartie, type SoinId } from '../engine';
+import { PREMIERES_FOIS, SOINS_DISPONIBLES, type EtatPartie, type PremiereFoisId, type SoinId } from '../engine';
 
 /**
  * Schéma zod de l'instantané (ADR 0003), validé au chargement et à l'import.
@@ -16,7 +16,9 @@ const pourcentage = z.number().min(0).max(100);
 const schemaCase = z.object({
   minute: z.number(),
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
-  soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]),
+  soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
+  premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
+  anniversaire: z.union([z.literal(12), z.literal(24)]).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -44,7 +46,25 @@ export const schemaPartie = z.object({
     amusement: pourcentage,
   }),
   hasard: z.number().int(),
-  deblocages: z.array(z.enum(['pot', 'histoireLongue', 'nourrirSeul', 'seLaveLesMains'])).default([]),
+  deblocages: z
+    .array(
+      z.enum([
+        'pot',
+        'histoireLongue',
+        'nourrirSeul',
+        'seLaveLesMains',
+        'jouetsASaisir',
+        'morceaux',
+        'comptines',
+        'chaiseHaute',
+        'exploration',
+        'marcheEnBalade',
+        'chaussuresDeMarche',
+        'dessin',
+        'culottes',
+      ]),
+    )
+    .default([]),
   epanouissement: z
     .object({
       alimentation: z.number().min(0),
@@ -55,6 +75,16 @@ export const schemaPartie = z.object({
     })
     .default({ alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 }),
   lassitude: z.record(z.string(), z.number().min(0)).default({}),
+  sous: z.number().min(0).default(0),
+  premieresFois: z
+    .array(
+      z.object({
+        id: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]),
+        ageSemaines: z.number().int().min(0),
+        case: schemaCase,
+      }),
+    )
+    .default([]),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

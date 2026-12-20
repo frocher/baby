@@ -1,5 +1,7 @@
-import type { EtatPartie } from './etat';
+import type { Case, EtatPartie } from './etat';
+import { ageDuBebe } from './age';
 import {
+  ANNIVERSAIRES,
   DEBUT_JOURNEE,
   ENERGIE_AU_REVEIL,
   MALUS_COUCHER_RATE,
@@ -45,13 +47,36 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   // Une Journée encore en cours se termine par un Coucher forcé.
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
+  const ageSemaines = etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE;
   return {
     ...etat,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
-    bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
+    bebe: { ...etat.bebe, ageSemaines },
+    journee: {
+      minute: DEBUT_JOURNEE,
+      terminee: false,
+      journal: casesDOuverture(etat.bebe.ageSemaines, ageSemaines),
+      jour,
+      coucher: null,
+    },
   };
+}
+
+/** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
+function casesDOuverture(avant: number, apres: number): Case[] {
+  return ANNIVERSAIRES.filter((mois) => ageDuBebe(avant).mois < mois && ageDuBebe(apres).mois >= mois).map((mois) => ({
+    minute: DEBUT_JOURNEE,
+    anniversaire: mois,
+    bulle: `case.anniversaire.${mois}.bulle`,
+    voixOff: `case.anniversaire.${mois}.voixOff`,
+    expression: 'content',
+  }));
+}
+
+/** Les clés de texte des Cases d'anniversaire. */
+export function clesDeTexteDesAnniversaires(): string[] {
+  return ANNIVERSAIRES.flatMap((mois) => [`case.anniversaire.${mois}.bulle`, `case.anniversaire.${mois}.voixOff`]);
 }
 
 /** La Lassitude s'atténue chaque nuit. */

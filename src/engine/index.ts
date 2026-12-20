@@ -3,6 +3,8 @@ export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epa
 export { ageDuBebe, stadeDuBebe } from './age';
 export type { AgeAffiche, Stade } from './age';
 export { naitre } from './naissance';
+export { estDebloque, moisMinimum, PREMIERES_FOIS, premiereFoisEnAvance } from './premieresFois';
+export type { DeblocageParAge, PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
 export {

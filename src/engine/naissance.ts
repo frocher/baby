@@ -11,6 +11,8 @@ export function naitre(choix: ChoixDeNaissance, graine: number): EtatPartie {
     hasard: semer(graine),
     deblocages: [],
     lassitude: {},
+    sous: 0,
+    premieresFois: [],
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
   };
 }
