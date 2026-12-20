@@ -76,3 +76,5 @@ export { estUnImprevu, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRep
 export type { DefinitionImprevu, ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 export { tirerLaPersonnalite } from './personnalite';
 export type { Personnalite } from './personnalite';
+export { estUnPetitBonheur, IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS } from './petitsBonheurs';
+export type { DefinitionPetitBonheur, PetitBonheurDeBase, PetitBonheurExclusif, PetitBonheurId } from './petitsBonheurs';

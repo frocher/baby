@@ -4,6 +4,7 @@ import {
   CHEVEUX,
   DOMAINES,
   IDS_DES_IMPREVUS,
+  IDS_DES_PETITS_BONHEURS,
   METEOS,
   PEAUX,
   PREMIERES_FOIS,
@@ -31,7 +32,7 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
-  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne']).optional(),
+  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS]).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -145,6 +146,7 @@ export const schemaPartie = z.object({
   personnalite: z
     .object({ favorise: z.enum(DOMAINES), freine: z.enum(DOMAINES) })
     .default({ favorise: 'curiosite', freine: 'hygiene' }),
+  petitsBonheursDebloques: z.array(z.enum(IDS_DES_PETITS_BONHEURS)).default([]),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

@@ -38,6 +38,7 @@ import {
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
 import { gainsSelonLaPersonnalite } from './personnalite';
+import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
 import { sceneDuSoin } from './scenes';
 
 export type SoinId =
@@ -141,7 +142,7 @@ type PartieDeCase = 'bulle' | 'voixOff';
 /** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
 type SujetDeCase = SoinId | 'coucherForce' | Evenement;
 
-const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne'];
+const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
 
 function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
   return `case.${sujet}.${partie}.${variante + 1}`;
@@ -414,6 +415,9 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     const [avecImprevu, caseDImprevu] = tirerUnImprevu(apres, { soin, objet: options.objet });
     apres = avecImprevu;
     if (caseDImprevu) cases.push(caseDImprevu);
+    const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, duree);
+    apres = avecPetitBonheur;
+    if (caseDePetitBonheur) cases.push(caseDePetitBonheur);
   }
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.

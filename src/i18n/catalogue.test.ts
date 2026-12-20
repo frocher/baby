@@ -11,6 +11,7 @@ import {
   DOUDOUS,
   EQUIPEMENTS,
   IDS_DES_IMPREVUS,
+  IDS_DES_PETITS_BONHEURS,
   JOUETS_ET_LIVRES,
   METEOS,
   SAISONS,
@@ -60,6 +61,12 @@ describe('Catalogue fr', () => {
 
   it('nomme chaque Imprévu et le réveil nocturne, et annonce celui qui attend (#31)', () => {
     const cles = [...[...IDS_DES_IMPREVUS, 'reveilNocturne'].map((id) => `evenement.${id}`), 'imprevu.aFaire'];
+
+    expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
+  });
+
+  it('nomme chaque Petit bonheur, de base ou exclusif (#32)', () => {
+    const cles = IDS_DES_PETITS_BONHEURS.map((id) => `evenement.${id}`);
 
     expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });

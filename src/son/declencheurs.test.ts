@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acheter, appliquerSoin, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
+import { acheter, appliquerSoin, estUnPetitBonheur, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
 import { sonsAJouer } from './declencheurs';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
@@ -68,5 +68,17 @@ describe('sons joués quand la partie change', () => {
     )!;
 
     expect(sonsAJouer(avant, soigner(avant, 'nourrir'))).toEqual(['case-pose', 'imprevu']);
+  });
+
+  it('un Petit bonheur sonne après la Case du Soin qui le précède (#32)', () => {
+    const ne = nouveauNe();
+    const deuxiemeJour: EtatPartie = { ...ne, mamie: { ...ne.mamie, premiereJournee: false } };
+    // Un état du hasard où la Balade est suivie d'un Petit bonheur, sans Imprévu.
+    const avant = Array.from({ length: 500 }, (_, hasard) => ({ ...deuxiemeJour, hasard })).find((etat) => {
+      const apres = soigner(etat, 'balade');
+      return apres.journee.journal.some(estUnPetitBonheur) && apres.journee.imprevu === undefined;
+    })!;
+
+    expect(sonsAJouer(avant, soigner(avant, 'balade'))).toEqual(['case-pose', 'petit-bonheur']);
   });
 });

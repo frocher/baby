@@ -2,6 +2,7 @@ import type { Apparence } from './apparence';
 import type { Hasard } from './hasard';
 import type { ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
+import type { PetitBonheurId } from './petitsBonheurs';
 import type { Personnalite } from './personnalite';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
@@ -75,8 +76,8 @@ export type Coucher = 'soigne' | 'bacle' | 'force';
 export type Expression = 'content' | 'pleurs' | 'colere';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
-/** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus (#32 y ajoutera les Petits bonheurs). */
-export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit;
+/** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus, les Petits bonheurs. */
+export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit | PetitBonheurId;
 
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
@@ -143,6 +144,8 @@ export interface EtatPartie {
   mamie: Mamie;
   /** La Personnalité tirée à la Naissance (#32) : cachée au Parent jusqu'à la Rentrée. */
   personnalite: Personnalite;
+  /** Les Petits bonheurs exclusifs débloqués (Cadeaux de Rentrée, #34), qui s'ajoutent à ceux de base. */
+  petitsBonheursDebloques: PetitBonheurId[];
 }
 
 /** Les lieux où Mamie glisse une réplique, une seule fois, à la première visite. */

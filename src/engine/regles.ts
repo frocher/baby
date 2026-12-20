@@ -308,3 +308,17 @@ export const MALUS_DU_REVEIL_NOCTURNE = 20;
 
 /** Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la Personnalité. */
 export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.3, freine: 0.75 } as const;
+
+/**
+ * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes
+ * (1 − e^(−0,001 × 700) ≈ 0,5), au plus un par Journée.
+ */
+export const CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE = 0.001;
+
+/** Poids du Petit bonheur du Domaine favorisé au tirage, par Stade (les autres pèsent 1) : l'indice se précise avec l'âge. */
+export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+  '0-6': 3,
+  '6-12': 4,
+  '12-18': 5,
+  '18-36': 6,
+};

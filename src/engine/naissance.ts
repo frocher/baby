@@ -5,11 +5,14 @@ import { besoinParJournee } from './boutique';
 import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, TENUES, tirerLeDoudouPrefere, type TenueId } from './objets';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
 import { tirerLaPersonnalite } from './personnalite';
+import type { PetitBonheurId } from './petitsBonheurs';
 import { sceneSpeciale } from './scenes';
 
 export interface OptionsDeNaissance {
   /** Le Trousseau de naissance n'est offert qu'au premier Bébé du Parent. */
   trousseau?: boolean;
+  /** Les Petits bonheurs exclusifs déjà débloqués par la Famille (Cadeaux de Rentrée). */
+  petitsBonheurs?: readonly PetitBonheurId[];
 }
 
 /** La première Journée s'ouvre sur Mamie qui remet le Trousseau de naissance. */
@@ -36,7 +39,7 @@ export function naitre(
   choix: ChoixDeNaissance,
   graine: number,
   date?: string,
-  { trousseau = true }: OptionsDeNaissance = {},
+  { trousseau = true, petitsBonheurs = [] }: OptionsDeNaissance = {},
 ): EtatPartie {
   const [cri, apresCri] = tirerEntier(semer(graine), VARIANTES_DE_CRI);
   // Le berceau, la table à langer et la baignoire en qualité simple, un doudou et une tenue par saison pour le Stade 0-6.
@@ -60,6 +63,7 @@ export function naitre(
     },
     mamie: { premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
     personnalite,
+    petitsBonheursDebloques: [...petitsBonheurs],
     deblocages: [],
     lassitude: {},
     premieresFois: [],
