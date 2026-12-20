@@ -41,7 +41,7 @@ Un trait caché, tiré au hasard à la naissance, qui favorise un **Domaine** et
 _À éviter_ : caractère, classe
 
 **Doudou préféré** :
-Le doudou que le **Bébé** préfère parmi ceux qu'il possède, caché jusqu'à ce que le **Parent** le découvre. C'est lui que le **Bébé** perd lors de l'**Événement** « doudou perdu ».
+Le doudou que le **Bébé** préfère parmi ceux qu'il possède, caché jusqu'à ce que le **Parent** le découvre. C'est lui que le **Bébé** perd lors de l'**Imprévu** « doudou perdu ». Le **Parent** le découvre en consolant le **Bébé** avec le bon doudou.
 
 **Naissance** :
 L'arrivée d'un nouveau **Bébé**, où le **Parent** choisit son prénom, son sexe (fille ou garçon) et son apparence (peau, cheveux, yeux). Ces choix ne changent plus ensuite. Elle laisse une **Case** de naissance en tête de l'**Album**.
@@ -69,8 +69,16 @@ _À éviter_ : action, interaction, tâche
 Le **Soin** qui termine la **Journée**. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
 
 **Événement** :
-Un imprévu qui survient pendant la **Journée** ou la nuit (couche sale, réveil nocturne, doudou perdu) et demande un **Soin**.
+Ce qui arrive au **Bébé** sans que le **Parent** l'ait choisi, et qui ajoute sa **Case** à la **Planche**. C'est soit un **Imprévu**, soit un **Petit bonheur**.
 _À éviter_ : incident, quête
+
+**Imprévu** :
+Un **Événement** qui demande un **Soin** (couche sale → changer, doudou perdu…). Tant que le **Parent** n'y a pas répondu, il reste en attente et la **Jauge** concernée baisse plus vite. Une réponse immédiate rapporte un peu d'**Épanouissement**. Il s'efface au **Coucher**. Le réveil nocturne est un imprévu de la nuit, montré au début de la **Journée** suivante, qui ne demande rien et retire un peu d'énergie.
+_À éviter_ : problème, alerte, urgence
+
+**Petit bonheur** :
+Un **Événement** offert, qui ne demande aucun **Soin** et ne coûte pas de temps (il chante tout seul, il fait coucou au chat). C'est souvent par lui que le **Parent** devine la **Personnalité**.
+_À éviter_ : bonus, récompense, surprise
 
 **Journal** :
 La liste horodatée, à l'heure du **Bébé**, des **Soins** et **Événements** de la **Journée**. Elle s'affiche en **Planche** : chaque Soin ou Événement y devient une **Case** de BD.
