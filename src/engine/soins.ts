@@ -1,5 +1,7 @@
+import { stadeDuBebe, type Stade } from './age';
 import { qualiteDeLEmplacement, type Emplacement } from './boutique';
-import type { Case, Consommable, Coucher, EtatPartie, Evenement, Expression, Jauges } from './etat';
+import { estJouetOuLivre, JOUETS_ET_LIVRES, type JouetOuLivreId } from './objets';
+import type { Case, Consommable, Coucher, Epanouissement, EtatPartie, Evenement, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
@@ -7,11 +9,15 @@ import { clesDeTexteDesAnniversaires } from './rythme';
 import {
   BAISSE_PAR_MINUTE,
   BONUS_DE_PORTION,
+  BONUS_DU_DOMAINE_PRINCIPAL,
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
   EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
   FIN_JOURNEE,
+  GAIN_D_UN_STADE_PASSE,
+  GAIN_SANS_OBJET,
+  GAIN_SELON_LA_QUALITE,
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
@@ -85,7 +91,7 @@ interface DefinitionSoin {
   /** Ce déblocage raccourcit le Soin à sa durée courte. */
   raccourci?: Deblocage;
   /** Le Soin utilise un jouet ou un livre, soumis à la Lassitude. */
-  lassant?: true;
+  lassant?: 'jouet' | 'livre';
   /** Le consommable dont le Soin utilise une unité (Nourrir : l'aliment choisi). */
   consomme?: Consommable;
   /** L'emplacement d'équipement dont le meilleur objet possédé sert au Soin. */
@@ -98,8 +104,8 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   changer: { consomme: 'couches', emplacement: 'tableALanger' },
   pot: { verrou: 'pot', emplacement: 'pot' },
   nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
-  histoire: { lassant: true },
-  jouer: { lassant: true },
+  histoire: { lassant: 'livre' },
+  jouer: { lassant: 'jouet' },
   bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire' },
   balade: { emplacement: 'poussette' },
   sieste: { emplacement: 'couchage' },
@@ -148,6 +154,15 @@ export interface ChoixDuSoin {
   histoireLongue: boolean;
   /** Aliments au choix (Nourrir, dès 6 mois). */
   aliments: readonly Aliment[];
+  /** Les jouets (Jouer) ou les livres (Histoire) possédés ; le Parent peut aussi n'en prendre aucun. */
+  objets: readonly JouetOuLivreId[];
+}
+
+/** Les jouets ou les livres possédés que ce Soin peut utiliser. */
+function objetsDuSoin(etat: EtatPartie, soin: SoinId): JouetOuLivreId[] {
+  const famille = SOINS[soin].lassant;
+  if (famille === undefined) return [];
+  return etat.objets.filter((objet): objet is JouetOuLivreId => estJouetOuLivre(objet) && JOUETS_ET_LIVRES[objet].famille === famille);
 }
 
 export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
@@ -155,13 +170,14 @@ export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
     durees: CALIBRAGE_DES_SOINS[soin].durees ?? [],
     histoireLongue: soin === 'histoire' && etat.deblocages.includes('histoireLongue'),
     aliments: soin === 'nourrir' && estDebloque(etat, 'aliments') ? ALIMENTS : [],
+    objets: objetsDuSoin(etat, soin),
   };
 }
 
 /** Le Soin n'a aucune option à choisir : il se fait en un seul toucher. */
 export function soinSansOption(etat: EtatPartie, soin: SoinId): boolean {
   const choix = choixDuSoin(etat, soin);
-  return choix.durees.length === 0 && !choix.histoireLongue && choix.aliments.length === 0;
+  return choix.durees.length === 0 && !choix.histoireLongue && choix.aliments.length === 0 && choix.objets.length === 0;
 }
 
 /** Le Soin n'est plus verrouillé (le Pot attend « Premier mot »). */
@@ -205,7 +221,27 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
   if (options.aliment !== undefined && options.aliment !== 'lait' && !choix.aliments.includes(options.aliment)) {
     return false;
   }
+  if (options.objet !== undefined && !(choix.objets as readonly string[]).includes(options.objet)) return false;
   return true;
+}
+
+const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
+
+/**
+ * Ce que le jouet ou le livre fait au gain : sa Qualité, un peu moins s'il est d'un Stade passé,
+ * et davantage dans son Domaine principal. Sans objet, le gain est moindre.
+ */
+function gainsAvecLObjet(etat: EtatPartie, gains: Partial<Epanouissement>, objet: string | undefined): Partial<Epanouissement> {
+  if (objet === undefined || !estJouetOuLivre(objet)) return multiplier(gains, GAIN_SANS_OBJET);
+  const { qualite, stade, domaine } = JOUETS_ET_LIVRES[objet];
+  const passe = STADES.indexOf(stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+  const facteur = GAIN_SELON_LA_QUALITE[qualite] * (passe ? GAIN_D_UN_STADE_PASSE : 1);
+  const avecDomaine = { ...gains, [domaine]: (gains[domaine] ?? 0) * BONUS_DU_DOMAINE_PRINCIPAL };
+  return multiplier(avecDomaine, facteur);
+}
+
+function multiplier(gains: Partial<Epanouissement>, facteur: number): Partial<Epanouissement> {
+  return Object.fromEntries(Object.entries(gains).map(([domaine, gain]) => [domaine, gain * facteur]));
 }
 
 /**
@@ -267,10 +303,11 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
-  const gains =
+  const gainsDuSoin =
     aliment && dansLesPortions(etat, aliment)
       ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
       : calibrage.gains;
+  const gains = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
   const epanouissement = faireEpanouir(etat.epanouissement, gains, facteur);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };

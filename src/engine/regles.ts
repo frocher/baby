@@ -212,3 +212,15 @@ export const SEUIL_GROGNON = 35;
 
 /** Une saison du Bébé dure environ 6 Journées (spec §6, Météo). */
 export const JOURNEES_PAR_SAISON = 6;
+
+/** Jouets et livres : leur Qualité multiplie l'Épanouissement gagné (pas la durée). */
+export const GAIN_SELON_LA_QUALITE: Record<Qualite, number> = { simple: 1, bon: 1.25, super: 1.5 };
+
+/** Jouer ou lire « sans rien » reste possible, mais rapporte moins qu'avec un objet simple. */
+export const GAIN_SANS_OBJET = 0.8;
+
+/** Un jouet ou un livre d'un Stade passé rapporte un peu moins. */
+export const GAIN_D_UN_STADE_PASSE = 0.85;
+
+/** Le Domaine principal du jouet ou du livre gagne davantage (facteur sur le gain de ce Domaine). */
+export const BONUS_DU_DOMAINE_PRINCIPAL = 1.5;

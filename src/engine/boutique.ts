@@ -1,6 +1,7 @@
 import { stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
+import { estJouetOuLivre, JOUETS_ET_LIVRES, type JouetOuLivre, type JouetOuLivreId } from './objets';
 import { estDebloque, type DeblocageParAge } from './premieresFois';
 import { sceneSpeciale } from './scenes';
 import { tirerCase, type Deblocage } from './soins';
@@ -56,13 +57,24 @@ export const EQUIPEMENTS = {
 
 export type EquipementId = keyof typeof EQUIPEMENTS;
 
-/** Ce qui se vend à la Boutique : un lot de consommable ou un équipement. */
-export type Article = Consommable | EquipementId;
+/** Ce qui se vend à la Boutique : un lot de consommable, un équipement ou un objet du Bébé. */
+export type Article = Consommable | EquipementId | JouetOuLivreId;
 
 const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 
-function estEquipement(article: Article): article is EquipementId {
-  return article in EQUIPEMENTS;
+function estEquipement(article: string): article is EquipementId {
+  return Object.hasOwn(EQUIPEMENTS, article);
+}
+
+/** Les objets durables (équipement et objets du Bébé) ; les autres articles sont des consommables. */
+function estObjetDurable(article: Article): article is Exclude<Article, Consommable> {
+  return estEquipement(article) || estJouetOuLivre(article);
+}
+
+function prixDeBase(article: Article): number {
+  if (estEquipement(article)) return PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite];
+  if (estJouetOuLivre(article)) return PRIX_DE_L_EQUIPEMENT[JOUETS_ET_LIVRES[article].qualite];
+  return LOTS[article].prix;
 }
 
 /** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
@@ -105,19 +117,27 @@ export function journeesRestantes(etat: EtatPartie, consommable: Consommable): n
 
 /** Le prix d'un article au Stade du Bébé : +25 % par Stade. */
 export function prix(etat: EtatPartie, article: Article): number {
-  const base = estEquipement(article) ? PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite] : LOTS[article].prix;
+  const base = prixDeBase(article);
   const rang = rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
   return Math.round(base * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
 }
 
 /**
  * L'article est en vente : les consommables utiles au Stade (les aliments dès 6 mois),
- * l'équipement arrivé avec son Stade ou sa Première fois.
+ * l'équipement, les jouets et les livres arrivés avec leur Stade ou leur Première fois
+ * (tableau 7.2) ; un jouet ou un livre d'un Stade passé reste en vente.
  */
 export function enVente(etat: EtatPartie, article: Article): boolean {
-  if (!estEquipement(article)) return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
-  const { deblocage }: Equipement = EQUIPEMENTS[article];
-  return deblocage === undefined || estDebloque(etat, deblocage);
+  if (estEquipement(article)) {
+    const { deblocage }: Equipement = EQUIPEMENTS[article];
+    return deblocage === undefined || estDebloque(etat, deblocage);
+  }
+  if (estJouetOuLivre(article)) {
+    const { stade, deblocage }: JouetOuLivre = JOUETS_ET_LIVRES[article];
+    const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+    return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
+  }
+  return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
 }
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
@@ -140,7 +160,7 @@ export class AchatImpossible extends Error {
 export function acheter(etat: EtatPartie, article: Article): EtatPartie {
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
   const sous = etat.sous - prix(etat, article);
-  if (estEquipement(article)) return { ...etat, sous, objets: [...etat.objets, article] };
+  if (estObjetDurable(article)) return { ...etat, sous, objets: [...etat.objets, article] };
   return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
 

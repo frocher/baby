@@ -22,6 +22,7 @@ import {
 const nouveauNe = (): EtatPartie => ({
   ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42),
   deblocages: ['pot'],
+  objets: ['mobileMusical', 'miroirDEveil', 'imagierEnTissu', 'livreDeBain'],
   stock: { couches: 50, lait: 50, legumes: 50, fruits: 50, feculents: 50, laitages: 50, toilette: 50 },
 });
 const avecJauges = (jauges: Partial<Jauges>, etat = nouveauNe()): EtatPartie => ({
@@ -111,50 +112,50 @@ describe('Lassitude', () => {
 
   it('la 3ᵉ utilisation du même jouet dans la Journée rapporte au plus la moitié du gain', () => {
     const etat = apres([
-      ['jouer', { objet: 'cubes' }],
-      ['jouer', { objet: 'cubes' }],
+      ['jouer', { objet: 'miroirDEveil' }],
+      ['jouer', { objet: 'miroirDEveil' }],
     ]);
 
-    expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeLessThanOrEqual(gain(etat, 'jouer', { objet: 'hochet' }) / 2 + ARRONDI);
+    expect(gain(etat, 'jouer', { objet: 'miroirDEveil' })).toBeLessThanOrEqual(gain(etat, 'jouer', { objet: 'mobileMusical' }) / 2 + ARRONDI);
   });
 
   it('la 2ᵉ utilisation rapporte encore le plein gain', () => {
-    const etat = apres([['jouer', { objet: 'cubes' }]]);
+    const etat = apres([['jouer', { objet: 'miroirDEveil' }]]);
 
-    expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'hochet' }));
+    expect(gain(etat, 'jouer', { objet: 'miroirDEveil' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'mobileMusical' }));
   });
 
   it('vaut aussi pour les livres', () => {
     const etat = apres([
-      ['histoire', { objet: 'imagier' }],
-      ['histoire', { objet: 'imagier' }],
+      ['histoire', { objet: 'imagierEnTissu' }],
+      ['histoire', { objet: 'imagierEnTissu' }],
     ]);
 
-    expect(gain(etat, 'histoire', { objet: 'imagier' })).toBeLessThanOrEqual(
-      gain(etat, 'histoire', { objet: 'comptines' }) / 2 + ARRONDI,
+    expect(gain(etat, 'histoire', { objet: 'imagierEnTissu' })).toBeLessThanOrEqual(
+      gain(etat, 'histoire', { objet: 'livreDeBain' }) / 2 + ARRONDI,
     );
   });
 
   describe('au fil des Journées', () => {
     const jour = (n: number): MomentLocal => ({ annee: 2026, mois: 12, jour: n, heure: 9, minute: 0 });
-    /** Lou joue 3 fois aux cubes le 1ᵉʳ jour, puis la partie est rouverte `nuits` jours plus tard. */
+    /** Lou joue 3 fois avec le miroir d'éveil le 1ᵉʳ jour, puis la partie est rouverte `nuits` jours plus tard. */
     const apresNuits = (nuits: number) => {
       let etat = ouvrir(avecJauges(partout(80)), jour(1));
-      for (let i = 0; i < 3; i++) etat = appliquerSoin(etat, 'jouer', { objet: 'cubes' }).etat;
+      for (let i = 0; i < 3; i++) etat = appliquerSoin(etat, 'jouer', { objet: 'miroirDEveil' }).etat;
       for (let n = 1; n <= nuits; n++) etat = avecJauges(partout(80), ouvrir(etat, jour(1 + n)));
-      return appliquerSoin(etat, 'jouer', { objet: 'cubes' }).etat;
+      return appliquerSoin(etat, 'jouer', { objet: 'miroirDEveil' }).etat;
     };
 
     it('le lendemain, la Lassitude ne s\'est pas encore effacée', () => {
       const etat = apresNuits(1);
 
-      expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeLessThan(gain(etat, 'jouer', { objet: 'hochet' }));
+      expect(gain(etat, 'jouer', { objet: 'miroirDEveil' })).toBeLessThan(gain(etat, 'jouer', { objet: 'mobileMusical' }));
     });
 
     it('elle s\'efface en 2 Journées', () => {
       const etat = apresNuits(2);
 
-      expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'hochet' }));
+      expect(gain(etat, 'jouer', { objet: 'miroirDEveil' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'mobileMusical' }));
     });
   });
 
