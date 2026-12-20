@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
-import { useAffichage } from './accessibilite/affichage';
+import { useAffichage } from './accessibilite/useAffichage';
 import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
