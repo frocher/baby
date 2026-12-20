@@ -8,6 +8,7 @@ import {
   estJouetOuLivre,
   estTenue,
   JOUETS_ET_LIVRES,
+  objetsSortis,
   saisonEtStadeDeLaTenue,
   type ChaussuresId,
   type ColorisDeTenue,
@@ -99,8 +100,8 @@ function prixDeBase(article: Article): number {
 
 /** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
 export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement): Qualite | undefined {
-  const possedees = etat.objets
-    .filter((objet): objet is EquipementId => objet in EQUIPEMENTS)
+  const possedees = objetsSortis(etat)
+    .filter((objet): objet is EquipementId => estEquipement(objet))
     .map((objet): Equipement => EQUIPEMENTS[objet])
     .filter((equipement) => equipement.emplacement === emplacement)
     .map((equipement) => QUALITES.indexOf(equipement.qualite));

@@ -5,6 +5,7 @@ import {
   estDoudou,
   estJouetOuLivre,
   JOUETS_ET_LIVRES,
+  objetsSortis,
   tenueAdaptee,
   type DoudouId,
   type JouetOuLivreId,
@@ -177,7 +178,7 @@ export interface ChoixDuSoin {
 }
 
 function doudousDuSoin(etat: EtatPartie, soin: SoinId): DoudouId[] {
-  return SOINS[soin].doudou ? etat.objets.filter(estDoudou) : [];
+  return SOINS[soin].doudou ? objetsSortis(etat).filter(estDoudou) : [];
 }
 
 /** Le doudou pris si le Parent ne choisit pas : le premier possédé. */
@@ -189,7 +190,7 @@ export function doudouParDefaut(etat: EtatPartie, soin: SoinId): DoudouId | unde
 function objetsDuSoin(etat: EtatPartie, soin: SoinId): JouetOuLivreId[] {
   const famille = SOINS[soin].lassant;
   if (famille === undefined) return [];
-  return etat.objets.filter((objet): objet is JouetOuLivreId => estJouetOuLivre(objet) && JOUETS_ET_LIVRES[objet].famille === famille);
+  return objetsSortis(etat).filter((objet): objet is JouetOuLivreId => estJouetOuLivre(objet) && JOUETS_ET_LIVRES[objet].famille === famille);
 }
 
 export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
@@ -257,7 +258,7 @@ function effetHabille(etat: EtatPartie, soin: SoinId, effet: Partial<Jauges>): P
 /** La tenue de la saison et les chaussures de marche rendent la Balade plus profitable. */
 function facteurDeBalade(etat: EtatPartie): number {
   const tenue = tenueAdaptee(etat) ? BONUS_DE_TENUE_ADAPTEE : 1;
-  const chaussures = etat.objets.includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
+  const chaussures = objetsSortis(etat).includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
   return tenue * chaussures;
 }
 

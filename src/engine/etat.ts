@@ -126,6 +126,8 @@ export interface EtatPartie {
   stock: Record<Consommable, number>;
   /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */
   objets: string[];
+  /** Les objets possédés que le Parent a rangés : ils ne servent plus, jusqu'à ce qu'il les ressorte. */
+  ranges: string[];
   /** Le Coloris de chaque tenue possédée (par identifiant de tenue). */
   coloris: Record<string, string>;
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */

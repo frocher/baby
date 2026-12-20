@@ -138,7 +138,7 @@ export function tropPetite(etat: EtatPartie, tenue: TenueId): boolean {
 /** Les tenues possédées à la taille du Bébé. */
 function tenuesASaTaille(etat: EtatPartie): TenueId[] {
   const stade = stadeDuBebe(etat.bebe.ageSemaines);
-  return etat.objets.filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
+  return objetsSortis(etat).filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
 }
 
 /** Ce que porte le Bébé : la tenue de la saison s'il l'a, sinon une autre tenue à sa taille. */
@@ -165,4 +165,31 @@ export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: Colo
 export function tenueAdaptee(etat: EtatPartie): boolean {
   const tenue = tenuePortee(etat);
   return tenue !== undefined && saisonEtStadeDeLaTenue(tenue).saison === saisonDuBebe(etat);
+}
+
+/** Les objets possédés et sortis : un objet rangé n'est ni utilisé, ni proposé, ni porté. */
+export function objetsSortis(etat: EtatPartie): string[] {
+  return etat.objets.filter((objet) => !etat.ranges.includes(objet));
+}
+
+export function estRange(etat: EtatPartie, objet: string): boolean {
+  return etat.ranges.includes(objet);
+}
+
+export class RangementImpossible extends Error {
+  constructor(objet: string) {
+    super(objet);
+    this.name = 'RangementImpossible';
+  }
+}
+
+/** Range un objet possédé : il reste à la Famille (ni revente ni destruction), sans servir. */
+export function ranger(etat: EtatPartie, objet: string): EtatPartie {
+  if (!etat.objets.includes(objet)) throw new RangementImpossible(objet);
+  return estRange(etat, objet) ? etat : { ...etat, ranges: [...etat.ranges, objet] };
+}
+
+/** Ressort un objet rangé. */
+export function sortir(etat: EtatPartie, objet: string): EtatPartie {
+  return { ...etat, ranges: etat.ranges.filter((o) => o !== objet) };
 }

@@ -4,6 +4,11 @@ import {
   appliquerSoin,
   changerDeColoris,
   choixDuSoin,
+  estRange,
+  possede,
+  qualiteDeLEmplacement,
+  ranger,
+  sortir,
   METEOS,
   ouvrir,
   tenueAdaptee,
@@ -381,5 +386,47 @@ describe('Balade et tenue', () => {
 
   it('les chaussures de marche donnent un bonus à la Balade', () => {
     expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBeGreaterThan(gain(enEte(['tenue-ete-0-6'])));
+  });
+});
+
+describe('Ranger un objet', () => {
+  const lou = (): EtatPartie => {
+    const etat = riche();
+    return { ...etat, objets: [...etat.objets, 'hochet', 'culbuto', 'doudouOurs', 'berceauCododo'] };
+  };
+
+  it('un objet rangé reste possédé : il ne se rachète pas, et on peut le ressortir', () => {
+    const etat = lou();
+    const range = ranger(etat, 'culbuto');
+
+    expect(estRange(range, 'culbuto')).toBe(true);
+    expect(possede(range, 'culbuto')).toBe(true);
+    expect(achatPossible(range, 'culbuto')).toBe(false);
+    expect(range.sous).toBe(etat.sous);
+    expect(range.journee.minute).toBe(etat.journee.minute);
+    expect(estRange(sortir(range, 'culbuto'), 'culbuto')).toBe(false);
+  });
+
+  it('un jouet ou un doudou rangé n\'est plus proposé', () => {
+    const etat = ranger(ranger(lou(), 'culbuto'), 'doudouOurs');
+
+    expect(choixDuSoin(etat, 'jouer').objets).toEqual(['hochet']);
+    expect(soinPossible(etat, 'jouer', { objet: 'culbuto' })).toBe(false);
+    expect(choixDuSoin(etat, 'calin').doudous).toEqual(['doudouLapin']);
+  });
+
+  it('l\'équipement rangé n\'est plus utilisé', () => {
+    expect(qualiteDeLEmplacement(lou(), 'couchage')).toBe('super');
+    expect(qualiteDeLEmplacement(ranger(lou(), 'berceauCododo'), 'couchage')).toBe('simple');
+  });
+
+  it('une tenue rangée n\'est plus portée', () => {
+    const etat = { ...lou(), naissance: { ...lou().naissance, date: '2026-07-01' } };
+
+    expect(tenuePortee(ranger(etat, 'tenue-ete-0-6'))).not.toBe('tenue-ete-0-6');
+  });
+
+  it('on ne range que ce qu\'on possède', () => {
+    expect(() => ranger(lou(), 'toboggan')).toThrow();
   });
 });
