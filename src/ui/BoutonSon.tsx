@@ -1,11 +1,16 @@
 import { useIntl } from 'react-intl';
+import { useJeu } from '../etat/store';
 import { lecteurSon } from '../son';
-import { useReglage } from './reglage';
 
-/** Bouton bascule « Couper le son » : dans l'en-tête de la Journée et dans Réglages. */
+/**
+ * Bouton bascule « Couper le son » : dans l'en-tête de la Journée et dans Réglages.
+ * Il montre le réglage déjà enregistré : recharger aussitôt après un toucher garde le choix.
+ */
 export function BoutonSon() {
   const intl = useIntl();
-  const [coupe, couper] = useReglage('sonCoupe');
+  const coupe = useJeu((s) => s.preferences.reglages.sonCoupe);
+  const modifierReglages = useJeu((s) => s.modifierReglages);
+  const couper = (sonCoupe: boolean) => void modifierReglages({ sonCoupe });
   return (
     <button
       type="button"
