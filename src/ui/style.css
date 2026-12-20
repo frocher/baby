@@ -1,4 +1,7 @@
 :root {
+  /* Lettrage BD des Cases ; « police lisible » le remplace par une police sans empattement. */
+  --police-lisible: 'Atkinson Hyperlegible', Verdana, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lettrage: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Relief', system-ui, sans-serif;
   --papier: #fdf6ec;
   --encre: #1f1a17;
   --encre-douce: #4a403a;
@@ -13,6 +16,27 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Taille du texte (#39) : tout est en rem, la Planche passe donc à moins de Cases par rangée. */
+html[data-taille='grand'] {
+  font-size: 125%;
+}
+
+html[data-taille='tresGrand'] {
+  font-size: 150%;
+}
+
+html[data-police='lisible'] {
+  --lettrage: var(--police-lisible);
+}
+
+html[data-police='lisible'] body {
+  font-family: var(--police-lisible);
+}
+
+.case {
+  font-family: var(--lettrage);
 }
 
 body {
@@ -533,15 +557,34 @@ button:disabled {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .case-derniere {
-    animation: pose 200ms ease-out;
-  }
+/* Animations (#39) : le CSS ne lit jamais prefers-reduced-motion, seulement data-mouvement
+   posé sur <html> par useAffichage (l'appareil par défaut, ou le réglage manuel).
+   En mouvement réduit, les Cases arrivent en fondu ; rien ne secoue ni ne clignote. */
+html[data-mouvement='normal'] .case-derniere {
+  animation: pose 260ms ease-out;
+}
 
-  @keyframes pose {
-    from {
-      opacity: 0;
-    }
+html[data-mouvement='reduit'] .case-derniere {
+  animation: fondu 200ms ease-out;
+}
+
+html[data-mouvement='reduit'] *,
+html[data-mouvement='reduit'] ::before,
+html[data-mouvement='reduit'] ::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
+}
+
+@keyframes pose {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(-1.5deg) scale(0.96);
+  }
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
   }
 }
 

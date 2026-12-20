@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { useAffichage } from './accessibilite/affichage';
 import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
@@ -21,6 +22,7 @@ export function App() {
 }
 
 function Jeu() {
+  useAffichage();
   const statut = useJeu((s) => s.statut);
   const partie = useJeu((s) => s.partie);
   const demarrer = useJeu((s) => s.demarrer);

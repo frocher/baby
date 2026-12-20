@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { auditer } from './accessibilite';
 import { faireNaitre } from './naissance';
 
@@ -44,3 +44,89 @@ test.describe('sur mobile', () => {
     await auditer(page, 'Journée avec une Case');
   });
 });
+
+async function taillePolice(element: Locator) {
+  return parseFloat(await element.evaluate((e) => (globalThis as unknown as { getComputedStyle: (e: unknown) => { fontSize: string } }).getComputedStyle(e).fontSize));
+}
+
+/** Nombre de Cases sur la première rangée de la Planche. */
+async function casesParRangee(page: Page) {
+  // offsetTop : la position dans la grille, sans la translation de l'animation d'arrivée
+  const boites = await page.getByTestId('case').evaluateAll((cases) => cases.map((c) => (c as unknown as { offsetTop: number }).offsetTop));
+  return boites.filter((haut) => haut === boites[0]).length;
+}
+
+test.describe('Réglages d’affichage', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('un texte plus grand réorganise la Planche au lieu de rapetisser les bulles, et la police lisible remplace le lettrage', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    for (const soin of [/Câlin/, /Nourrir/, /Changer/]) await page.getByRole('button', { name: soin }).click();
+    await expect(page.getByTestId('case')).toHaveCount(3);
+    const avant = await casesParRangee(page);
+    const bulleAvant = await taillePolice(page.locator('.bulle').first());
+    expect(avant).toBe(3);
+
+    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Réglages' }).click();
+    const taille = page.getByRole('radiogroup', { name: 'Taille du texte' });
+    await expect(taille.getByLabel('Normale')).toBeChecked();
+    await taille.getByLabel('Très grande').check();
+    await page.getByLabel('Police lisible').check();
+    await auditer(page, 'Réglages en très grand texte');
+    await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+
+    await expect(page.locator('html')).toHaveAttribute('data-taille', 'tresGrand');
+    expect(await casesParRangee(page)).toBeLessThan(avant);
+    const bulleApres = await taillePolice(page.locator('.bulle').first());
+    expect(bulleApres).toBeGreaterThan(bulleAvant);
+    await expect(page.locator('.bulle').first()).not.toHaveCSS('font-family', /Comic/);
+    await auditer(page, 'Journée en très grand texte');
+
+    // Les réglages sont gardés
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-taille', 'tresGrand');
+    await expect(page.locator('html')).toHaveAttribute('data-police', 'lisible');
+  });
+
+  test('les animations suivent l’appareil, sauf réglage manuel : en mouvement réduit, les Cases arrivent en fondu', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    await expect(page.locator('html')).toHaveAttribute('data-mouvement', 'reduit');
+    await page.getByRole('button', { name: /Câlin/ }).click();
+    expect(await proprietesAnimees(page)).toEqual(['opacity']);
+
+    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Réglages' }).click();
+    const animations = page.getByRole('radiogroup', { name: 'Animations' });
+    await expect(animations.getByLabel("Comme l'appareil")).toBeChecked();
+    await animations.getByLabel('Normales').check();
+    await expect(page.locator('html')).toHaveAttribute('data-mouvement', 'normal');
+    await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+    await page.getByRole('button', { name: /Nourrir/ }).click();
+    expect(await proprietesAnimees(page)).toContain('transform');
+
+    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Réglages' }).click();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await animations.getByLabel('Réduites').check();
+    await expect(page.locator('html')).toHaveAttribute('data-mouvement', 'reduit');
+  });
+});
+
+/**
+ * Les propriétés CSS que les animations de la dernière Case font bouger, lues dans ses
+ * @keyframes (script en texte : la configuration des e2e n'a pas les types du DOM).
+ */
+async function proprietesAnimees(page: Page): Promise<string[]> {
+  await expect(page.locator('.case-derniere')).toHaveCount(1);
+  return page.evaluate(`(() => {
+    const noms = getComputedStyle(document.querySelector('.case-derniere')).animationName.split(',').map((n) => n.trim()).filter((n) => n !== 'none');
+    const proprietes = new Set();
+    for (const feuille of document.styleSheets) for (const regle of feuille.cssRules) {
+      if (regle instanceof CSSKeyframesRule && noms.includes(regle.name)) {
+        for (const etape of regle.cssRules) for (let i = 0; i < etape.style.length; i++) proprietes.add(etape.style[i]);
+      }
+    }
+    return [...proprietes].sort();
+  })()`);
+}
