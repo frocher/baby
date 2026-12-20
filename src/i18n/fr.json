@@ -34,6 +34,13 @@
   "journee.repere": "{age} · {heure}",
   "journee.finie": "{prenom} dort à poings fermés. À demain !",
 
+  "son.couper": "Couper le son",
+  "credits.titre": "Crédits",
+  "credits.sons": "Sons",
+  "credits.licence.cc0": "licence CC0 (domaine public)",
+  "credits.licence.domaine-public": "domaine public",
+  "credits.berceuse": "La berceuse est jouée en boîte à musique synthétisée dans ton navigateur : aucun enregistrement, aucune IA. Les bruitages Kenney sont convertis en MP3, sans autre retouche.",
+
   "case.recitatif": "{heure} — {soin}",
 
   "case.calin.bulle.1": "Areuh !",

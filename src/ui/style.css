@@ -306,3 +306,41 @@ button:disabled {
     }
   }
 }
+
+/* Son (#38) */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bouton-son {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 1.25rem;
+  background: none;
+  border: 2px solid var(--encre);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.credits {
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.credits summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.credits h2 {
+  font-size: 1rem;
+}
