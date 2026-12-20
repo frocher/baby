@@ -95,10 +95,12 @@ export const applique: ProfilDeParent = {
         if (jauges.energie < 40) besoins.push({ soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
         if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
         const soir = etat.journee.minute >= 18 * 60;
+        // Les histoires longues dès qu'elles sont débloquées.
+        const histoire = avecObjet('histoire', memoire.moinsUtilise(affaires.livres), choixDuSoin(etat, 'histoire').histoireLongue ? { histoireLongue: true } : {});
         const eveil: Geste[] = soir
-          ? [{ soin: 'bain' }, avecObjet('histoire', memoire.moinsUtilise(affaires.livres)), { soin: 'calin' }]
+          ? [{ soin: 'bain' }, histoire, { soin: 'calin' }]
           : [
-              avecObjet('histoire', memoire.moinsUtilise(affaires.livres)),
+              histoire,
               avecObjet('jouer', memoire.moinsUtilise(affaires.jouets), { duree: 30 }),
               { soin: 'balade' },
               { soin: 'calin' },

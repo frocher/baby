@@ -32,8 +32,8 @@ export const JAUGES_DE_NAISSANCE: Jauges = {
 /** Baisse de chaque Jauge par minute de l'heure du Bébé. */
 export const BAISSE_PAR_MINUTE: Jauges = {
   energie: 0.05,
-  satiete: 0.2,
-  proprete: 0.15,
+  satiete: 0.16,
+  proprete: 0.12,
   amusement: 0.15,
 };
 
@@ -42,7 +42,7 @@ export const BAISSE_PAR_MINUTE: Jauges = {
  * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
  */
 export const FATIGUE_PAR_STADE: Record<Stade, number> = {
-  '0-6': 3.5,
+  '0-6': 4,
   '6-12': 2.3,
   '12-18': 1.6,
   '18-36': 1,
