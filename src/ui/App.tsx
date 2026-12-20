@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { RegionDAnnonces } from './accessibilite/Annonces';
 import { useAffichage } from './accessibilite/useAffichage';
 import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
@@ -17,6 +18,7 @@ export function App() {
     <IntlProvider locale="fr" messages={fr}>
       <Jeu />
       <Credits />
+      <RegionDAnnonces />
     </IntlProvider>
   );
 }

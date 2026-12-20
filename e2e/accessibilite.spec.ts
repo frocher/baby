@@ -130,3 +130,40 @@ async function proprietesAnimees(page: Page): Promise<string[]> {
     return [...proprietes].sort();
   })()`);
 }
+
+test.describe('lecteur d’écran', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('la Planche se lit comme une histoire : Cases ordonnées, texte complet, nouveautés annoncées poliment', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+
+    // Jauges lues en pourcentage, l'icône reste décorative
+    await expect(page.getByRole('list', { name: 'Jauges' })).toMatchAriaSnapshot(`
+      - list "Jauges":
+        - listitem: /Énergie \\d+ %/
+        - listitem: /Satiété \\d+ %/
+        - listitem: /Propreté \\d+ %/
+        - listitem: /Amusement \\d+ %/
+    `);
+
+    const annonces = page.getByTestId('annonces');
+    await expect(annonces).toHaveAttribute('aria-live', 'polite');
+    await page.getByRole('button', { name: /Câlin/ }).click();
+    await expect(annonces).toHaveText(/^8 h — Câlin\. .*« .+ » .+/);
+    await page.getByRole('button', { name: /Nourrir/ }).click();
+    await expect(annonces).toHaveText(/^8 h 10 — Nourrir\. /);
+
+    // La Planche : une liste ordonnée, chaque Case dans l'ordre de lecture (heure, scène, bulle, voix off)
+    const planche = page.getByRole('list').filter({ has: page.getByTestId('case') });
+    await expect(planche).toHaveJSProperty('tagName', 'OL');
+    await expect(planche).not.toHaveAttribute('aria-live');
+    await expect(page.getByTestId('case').nth(1)).toMatchAriaSnapshot(`
+      - listitem:
+        - paragraph: 8 h 10 — Nourrir
+        - img /Lou boit son biberon/
+        - paragraph
+        - paragraph
+    `);
+  });
+});
