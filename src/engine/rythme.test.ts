@@ -30,7 +30,7 @@ describe('Jour de jeu', () => {
     expect(ouvrir(couche, le(21, 3, 59))).toEqual(couche);
 
     const lendemain = ouvrir(couche, le(21, 4));
-    expect(lendemain.journee).toEqual({ minute: 8 * 60, terminee: false, journal: [], jour: '2026-12-21', coucher: null });
+    expect(lendemain.journee).toEqual({ minute: 8 * 60, terminee: false, meteo: expect.any(String), journal: [], jour: '2026-12-21', coucher: null });
     expect(lendemain.bebe.ageSemaines).toBe(2);
   });
 
@@ -39,7 +39,7 @@ describe('Jour de jeu', () => {
 
     const lendemain = ouvrir(enPlan, le(21, 7));
 
-    expect(lendemain.journee).toEqual({ minute: 8 * 60, terminee: false, journal: [], jour: '2026-12-21', coucher: null });
+    expect(lendemain.journee).toEqual({ minute: 8 * 60, terminee: false, meteo: expect.any(String), journal: [], jour: '2026-12-21', coucher: null });
     expect(lendemain.bebe.ageSemaines).toBe(2);
   });
 });

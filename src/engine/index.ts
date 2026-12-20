@@ -34,6 +34,7 @@ export {
   JOUETS_ET_LIVRES,
   saisonEtStadeDeLaTenue,
   TENUES,
+  tenueAdaptee,
   tenuePortee,
   tirerLeDoudouPrefere,
   tropPetite,
@@ -65,3 +66,5 @@ export {
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
 export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
 export type { CaseSpecialeIllustree, Saison } from './scenes';
+export { METEOS } from './meteo';
+export type { Meteo } from './meteo';

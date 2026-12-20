@@ -48,7 +48,7 @@ export function naitre(
   return {
     version: 1,
     bebe: { prenom: choix.prenom, sexe: choix.sexe, ageSemaines: 0 },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, ...(trousseau && { ouverture: CASE_DU_TROUSSEAU }) },
+    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour: null, coucher: null, meteo: null, ...(trousseau && { ouverture: CASE_DU_TROUSSEAU }) },
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard,
     naissance: {

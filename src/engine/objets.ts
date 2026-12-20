@@ -160,3 +160,9 @@ export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: Colo
   if (!etat.objets.includes(tenue) || !COLORIS_DE_TENUE.includes(coloris)) throw new ColorisImpossible(tenue);
   return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }
+
+/** La tenue portée est celle de la saison : la Balade en profite. */
+export function tenueAdaptee(etat: EtatPartie): boolean {
+  const tenue = tenuePortee(etat);
+  return tenue !== undefined && saisonEtStadeDeLaTenue(tenue).saison === saisonDuBebe(etat);
+}

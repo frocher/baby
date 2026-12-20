@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   APPARENCE_PAR_DEFAUT,
   CHEVEUX,
+  METEOS,
   PEAUX,
   PREMIERES_FOIS,
   SOINS_DISPONIBLES,
@@ -50,6 +51,7 @@ export const schemaPartie = z.object({
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
+    meteo: z.enum(METEOS).nullable().default(null),
     ouverture: z
       .object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string(), scene: z.string().optional() })
       .optional(),

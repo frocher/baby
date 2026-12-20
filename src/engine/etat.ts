@@ -1,5 +1,6 @@
 import type { Apparence } from './apparence';
 import type { Hasard } from './hasard';
+import type { Meteo } from './meteo';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
 
@@ -45,6 +46,8 @@ export interface Journee {
   jour: string | null;
   /** Comment le Bébé a été couché, une fois la Journée terminée. */
   coucher: Coucher | null;
+  /** Le temps qu'il fait, tiré à l'ouverture de la Journée ; `null` avant. */
+  meteo: Meteo | null;
   /** Case spéciale offerte en tête de la Planche (la Case de Mamie à la première Journée, les anniversaires). */
   ouverture?: CaseSpeciale;
 }

@@ -6,6 +6,8 @@
 import type { Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Consommable, Epanouissement, Jauges } from './etat';
+import type { Meteo } from './meteo';
+import type { Saison } from './scenes';
 import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
@@ -236,3 +238,20 @@ export const PRIX_D_UNE_TENUE = 60;
 
 /** Prix de base des chaussures de marche. */
 export const PRIX_DES_CHAUSSURES = 100;
+
+/** Les Météos possibles de chaque saison, une entrée par chance égale (le tirage est uniforme). */
+export const METEOS_PAR_SAISON: Record<Saison, readonly Meteo[]> = {
+  printemps: ['soleil', 'soleil', 'nuages', 'nuages', 'pluie', 'pluie'],
+  ete: ['soleil', 'soleil', 'soleil', 'soleil', 'nuages', 'pluie'],
+  automne: ['soleil', 'nuages', 'nuages', 'pluie', 'pluie', 'pluie'],
+  hiver: ['neige', 'neige', 'nuages', 'nuages', 'pluie', 'soleil'],
+};
+
+/** Balade avec la tenue de la saison : l'Épanouissement gagné est multiplié par ce bonus. */
+export const BONUS_DE_TENUE_ADAPTEE = 1.25;
+
+/** Balade sans tenue adaptée : un peu d'amusement en moins, sans jamais rendre malade. */
+export const MALUS_DE_TENUE_INADAPTEE = 5;
+
+/** Balade avec les chaussures de marche : l'Épanouissement gagné est multiplié par ce bonus. */
+export const BONUS_DES_CHAUSSURES = 1.15;

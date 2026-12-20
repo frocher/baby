@@ -4,6 +4,10 @@ import {
   appliquerSoin,
   changerDeColoris,
   choixDuSoin,
+  METEOS,
+  ouvrir,
+  tenueAdaptee,
+  type MomentLocal,
   COLORIS_DE_TENUE,
   TENUES,
   tenuePortee,
@@ -321,5 +325,61 @@ describe('Tenues et Coloris', () => {
     expect(tenuePortee(etat)).toBe('tenue-ete-0-6');
     expect(tenuePortee({ ...etat, objets: ['tenue-hiver-0-6'] })).toBe('tenue-hiver-0-6');
     expect(tenuePortee(aAge(etat, DEBUT_DU_STADE['6-12']))).toBeUndefined();
+  });
+});
+
+describe('Météo', () => {
+  const le = (jour: number): MomentLocal => ({ annee: 2026, mois: 7, jour, heure: 9, minute: 0 });
+  const neLe = (date: string, graine = 42): EtatPartie => naitre({ prenom: 'Lou', sexe: 'fille' }, graine, date);
+  const meteosDeLaSaison = (date: string) =>
+    new Set(Array.from({ length: 40 }, (_, graine) => ouvrir(neLe(date, graine), le(1)).journee.meteo));
+
+  it('chaque Journée a sa Météo, tirée à son ouverture', () => {
+    expect(neLe('2026-07-01').journee.meteo).toBeNull();
+    expect(METEOS).toContain(ouvrir(neLe('2026-07-01'), le(1)).journee.meteo);
+  });
+
+  it('elle suit la saison du Bébé : jamais de neige en été, de la neige en hiver', () => {
+    expect(meteosDeLaSaison('2026-07-01').has('neige')).toBe(false);
+    expect(meteosDeLaSaison('2026-01-10').has('neige')).toBe(true);
+  });
+
+  it('elle change d\'une Journée à l\'autre et se garde dans la sauvegarde', () => {
+    let etat = ouvrir(neLe('2026-04-01'), le(1));
+    const meteos = new Set<string | null>();
+    for (let jour = 2; jour <= 12; jour++) {
+      etat = ouvrir(appliquerSoin(etat, 'coucher').etat, le(jour));
+      meteos.add(etat.journee.meteo);
+      expect(ouvrir(etat, le(jour)).journee.meteo).toBe(etat.journee.meteo);
+    }
+    expect(meteos.size).toBeGreaterThan(1);
+  });
+});
+
+describe('Balade et tenue', () => {
+  /** Lou, née en juillet : c'est l'été. */
+  const enEte = (objets: string[]): EtatPartie => {
+    const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42, '2026-07-01');
+    return { ...etat, objets, jauges: { energie: 80, satiete: 80, proprete: 80, amusement: 60 } };
+  };
+  const balade = (etat: EtatPartie) => appliquerSoin(etat, 'balade').etat;
+  const gain = (etat: EtatPartie) => epanouissementTotal(balade(etat).epanouissement);
+
+  it('une tenue adaptée à la saison rend la Balade plus profitable', () => {
+    expect(tenueAdaptee(enEte(['tenue-ete-0-6']))).toBe(true);
+    expect(gain(enEte(['tenue-ete-0-6']))).toBeGreaterThan(gain(enEte(['tenue-hiver-0-6'])));
+  });
+
+  it('une tenue inadaptée coûte un peu d\'amusement, sans plus', () => {
+    const adaptee = balade(enEte(['tenue-ete-0-6'])).jauges;
+    const inadaptee = balade(enEte(['tenue-hiver-0-6'])).jauges;
+
+    expect(inadaptee.amusement).toBeLessThan(adaptee.amusement);
+    expect(inadaptee.amusement).toBeGreaterThanOrEqual(adaptee.amusement - 10);
+    expect({ ...inadaptee, amusement: 0 }).toEqual({ ...adaptee, amusement: 0 });
+  });
+
+  it('les chaussures de marche donnent un bonus à la Balade', () => {
+    expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBeGreaterThan(gain(enEte(['tenue-ete-0-6'])));
   });
 });
