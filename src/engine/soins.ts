@@ -26,6 +26,7 @@ import {
   DEBUT_SOINS_DU_SOIR,
   EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
+  FATIGUE_PAR_STADE,
   FIN_JOURNEE,
   GAIN_D_UN_STADE_PASSE,
   GAIN_SANS_OBJET,
@@ -348,7 +349,9 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const doudou = options.doudou ?? doudouParDefaut(etat, soin);
   const objetDuSoin = SOINS[soin].lassant ? options.objet : doudou;
-  const jauges = faireEvoluer(etat.jauges, duree, effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou)), echelle);
+  const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
+  const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
+  const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue);
   const expression = expressionDuBebe(jauges);
   const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
   const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }), ...(objetDuSoin && { objet: objetDuSoin }), scene: sceneDuSoin(etat, soin, jauges) };
@@ -427,9 +430,9 @@ function qualiteDuCoucher(journal: readonly Case[]): Coucher {
   return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
-function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number): Jauges {
-  const suivante = (nom: keyof Jauges) =>
-    borner(jauges[nom] - BAISSE_PAR_MINUTE[nom] * duree + (effet[nom] ?? 0) * echelle);
+function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, echelle: number, fatigue: number): Jauges {
+  const baisse = (nom: keyof Jauges) => BAISSE_PAR_MINUTE[nom] * (nom === 'energie' ? fatigue : 1);
+  const suivante = (nom: keyof Jauges) => borner(jauges[nom] - baisse(nom) * duree + (effet[nom] ?? 0) * echelle);
   return {
     energie: suivante('energie'),
     satiete: suivante('satiete'),

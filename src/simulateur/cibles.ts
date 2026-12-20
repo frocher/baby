@@ -1,0 +1,134 @@
+import { SOINS_DISPONIBLES, type Stade } from '../engine';
+import { PROFILS, repetitif } from './profils';
+import type { Geste, ProfilDeParent } from './simulateur';
+import { sonderLassitude, type MesuresDeLassitude } from './sondes';
+import { simulerProfil, type Synthese } from './synthese';
+
+export type NomDeProfil = keyof typeof PROFILS;
+
+/** Les enfances simulées, calculées à la demande et gardées pour toutes les cibles. */
+export class Simulation {
+  private readonly syntheses = new Map<string, Synthese>();
+  private lassitude: MesuresDeLassitude | undefined;
+
+  constructor(readonly graines: readonly number[]) {}
+
+  /** La synthèse d'un des 4 profils, ou d'un profil d'essai (sur moins de graines s'il est déterministe). */
+  de(profil: NomDeProfil | ProfilDeParent, graines = this.graines): Synthese {
+    const leProfil = typeof profil === 'string' ? PROFILS[profil] : profil;
+    let synthese = this.syntheses.get(leProfil.nom);
+    if (!synthese) {
+      synthese = simulerProfil(leProfil, graines);
+      this.syntheses.set(leProfil.nom, synthese);
+    }
+    return synthese;
+  }
+
+  sondeDeLassitude(): MesuresDeLassitude {
+    this.lassitude ??= sonderLassitude();
+    return this.lassitude;
+  }
+}
+
+/**
+ * Une cible de calibrage (spec, section 16) : une mesure et ses bornes, tolérance comprise.
+ * Une cible dont la mécanique n'existe pas encore indique le ticket qui l'apportera (`attendue`) :
+ * elle reste listée et mesurée si possible, mais n'est pas vérifiée.
+ */
+export interface Cible {
+  famille: string;
+  nom: string;
+  mesurer?: (simulation: Simulation) => number;
+  min?: number;
+  max?: number;
+  /** Ticket qui apportera la mécanique ou le réglage nécessaire. */
+  attendue?: string;
+  /** Pourquoi la cible est attendue : ce qui manque encore. */
+  raison?: string;
+  /** Unité d'affichage dans le rapport. */
+  unite?: '%' | '';
+}
+
+const minimum = (valeurs: readonly number[]) => Math.min(...valeurs);
+const siestes = (simulation: Simulation, stade: Stade) => simulation.de('applique').siestesParStade[stade] ?? 0;
+const journeesCompletes = (synthese: Synthese) => synthese.journees.filter((journee) => !journee.abandonnee);
+
+/** Le moins de jouets et livres différents utilisés en une Journée par l'Optimiseur, quand il en possède au moins 3 (0 s'il n'en possède jamais autant). */
+function objetsDistinctsDeLOptimiseur(simulation: Simulation): number {
+  const journees = journeesCompletes(simulation.de('optimiseur')).filter((j) => j.objetsDisponibles >= 3);
+  return journees.length === 0 ? 0 : minimum(journees.map((j) => j.objetsDistincts));
+}
+
+/** Ce que rapporte une Journée à répéter un seul geste, rapporté à une Journée variée de l'Appliqué. */
+function soinMiracle(simulation: Simulation): number {
+  const gestes: Geste[] = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin) => ({ soin }));
+  const variee = simulation.de('applique').moyennes.epanouissementParJournee;
+  // Le Répétitif ne tire rien au hasard : quelques enfances suffisent.
+  const graines = simulation.graines.slice(0, 5);
+  return Math.max(...gestes.map((geste) => simulation.de(repetitif(geste), graines).moyennes.epanouissementParJournee / variee));
+}
+
+/** Les cibles de la spec (section 16). Ajouter une cible ici l'ajoute au rapport et à la CI. */
+export const CIBLES: readonly Cible[] = [
+  // Rythme
+  { famille: 'Rythme', nom: "l'Appliqué donne 18 à 24 Soins par Journée", mesurer: (s) => s.de('applique').moyennes.soins, min: 18, max: 24 },
+  { famille: 'Rythme', nom: "l'Appliqué utilise au moins 90 % des 720 minutes", mesurer: (s) => s.de('applique').moyennes.minutes / 720, min: 0.9, unite: '%' },
+  { famille: 'Rythme', nom: "l'Appliqué fait 2 à 3 siestes par Journée au premier Stade", mesurer: (s) => siestes(s, '0-6'), min: 2, max: 3 },
+  { famille: 'Rythme', nom: "l'Appliqué fait une sieste par Journée au dernier Stade", mesurer: (s) => siestes(s, '18-36'), min: 0.75, max: 1.4 },
+
+  // Bien-être moyen
+  { famille: 'Bien-être', nom: "Bien-être moyen de l'Optimiseur entre 75 et 90 %", mesurer: (s) => s.de('optimiseur').moyennes.bienEtre / 100, min: 0.75, max: 0.9, unite: '%' },
+  { famille: 'Bien-être', nom: "Bien-être moyen de l'Appliqué entre 75 et 90 %", mesurer: (s) => s.de('applique').moyennes.bienEtre / 100, min: 0.75, max: 0.9, unite: '%' },
+  {
+    famille: 'Bien-être',
+    nom: 'Bien-être moyen du Distrait entre 50 et 65 %',
+    mesurer: (s) => s.de('distrait').moyennes.bienEtre / 100,
+    min: 0.5,
+    max: 0.65,
+    unite: '%',
+    attendue: '#40',
+    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Même un Coucher raté à 70 de malus (réveil à 20 % d'énergie) laisse le Distrait à 65,3 %. Il manque la baisse accélérée pendant un Imprévu sans réponse (#31) et le réveil nocturne",
+  },
+  {
+    famille: 'Bien-être',
+    nom: 'Bien-être moyen du Négligent entre 30 et 45 %',
+    mesurer: (s) => s.de('negligent').moyennes.bienEtre / 100,
+    min: 0.3,
+    max: 0.45,
+    unite: '%',
+    attendue: '#40',
+    raison: 'même cause que pour le Distrait : sa Journée tient en 2 heures, ses Jauges ont peu le temps de baisser (Imprévus #31)',
+  },
+
+  // Jauge à 0 %
+  { famille: 'Jauge à 0 %', nom: "jamais chez l'Appliqué", mesurer: (s) => s.de('applique').parts.jaugeAZero, max: 0, unite: '%' },
+  { famille: 'Jauge à 0 %', nom: 'dans moins de 10 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.jaugeAZero, max: 0.1, unite: '%' },
+
+  // Lassitude
+  { famille: 'Lassitude', nom: '3ᵉ utilisation dans la Journée : au plus la moitié du gain', mesurer: (s) => s.sondeDeLassitude().troisiemeUtilisation, max: 0.5, unite: '%' },
+  { famille: 'Lassitude', nom: 'encore sensible le lendemain', mesurer: (s) => s.sondeDeLassitude().apresUneNuit, max: 0.95, unite: '%' },
+  { famille: 'Lassitude', nom: 'effacée en 2 Journées', mesurer: (s) => s.sondeDeLassitude().apresDeuxNuits, min: 0.95, unite: '%' },
+
+  // Pas de Soin miracle
+  { famille: 'Pas de Soin miracle', nom: "répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée", mesurer: soinMiracle, max: 0.5, unite: '%' },
+  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents (dès qu'il en possède 3)", mesurer: (s) => objetsDistinctsDeLOptimiseur(s), min: 3, attendue: '#40', raison: "depuis les vrais objets (#30), l'Optimiseur dépense ses Sous en consommables et en équipement et ne possède jamais 3 jouets ou livres : prix et revenus à recaler" },
+  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur donne chaque Journée au moins 6 Soins distincts", mesurer: (s) => minimum(journeesCompletes(s.de('optimiseur')).map((j) => j.soinsDistincts)), min: 6 },
+
+  // Cibles dont la mécanique arrive avec les tickets suivants.
+  { famille: 'Mérite', nom: "l'Optimiseur dépasse l'Appliqué d'au plus 15 % d'Épanouissement total", mesurer: (s) => s.de('optimiseur').moyennes.epanouissementFinal / s.de('applique').moyennes.epanouissementFinal - 1, max: 0.15, unite: '%', attendue: '#40', raison: "l'Optimiseur enchaîne les Soins courts avec des jouets neufs ; à revoir avec les objets (#30), les Événements (#31) et les Mentions (#34)" },
+  { famille: 'Mérite', nom: "l'Optimiseur obtient une Mention de plus dans moins de 20 % des parties", attendue: '#34' },
+  { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", attendue: '#32' },
+  { famille: 'Héritage', nom: "un Appliqué tout équipé en super gagne au plus 10 % de plus qu'avec le Trousseau", attendue: '#34' },
+  { famille: 'Premières fois', nom: "l'Appliqué et le Distrait les atteignent toutes, le Négligent au moins 13 sur 15, aux âges visés", attendue: '#33' },
+  { famille: 'Mentions', nom: 'répartition des Mentions par profil', attendue: '#34' },
+  { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Appliqué", mesurer: (s) => s.de('applique').parts.colisDeMamie, max: 0, unite: '%' },
+  { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.colisDeMamie, max: 0, unite: '%' },
+  { famille: 'Économie', nom: 'Colis de Mamie : au plus 5 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.colisDeMamie, max: 0.05, unite: '%' },
+  { famille: 'Économie', nom: "l'Appliqué achète un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon, environ la moitié en super", attendue: '#34', raison: 'la Rentrée (#34) et les jouets, livres et doudous (#30)' },
+  { famille: 'Événements', nom: '1 à 2 Imprévus par Journée, réveil nocturne, doudou perdu', attendue: '#31' },
+];
+
+/** La cible passe-t-elle avec cette valeur ? */
+export function atteinte(cible: Cible, valeur: number): boolean {
+  return (cible.min === undefined || valeur >= cible.min) && (cible.max === undefined || valeur <= cible.max);
+}

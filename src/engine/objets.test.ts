@@ -186,7 +186,9 @@ describe('Jouer et Histoire avec un objet', () => {
 
     expect(ancien).toBeLessThan(deSonAge);
     expect(ancien).toBeGreaterThan(deSonAge / 2);
-    expect(gain(avec(['hochet']), 'jouer', { objet: 'hochet' })).toBeCloseTo(deSonAge);
+    // À 0-6 mois, le hochet rapporte autant que la balle sensorielle.
+    const nouveauNe = avec(['hochet', 'balleSensorielle']);
+    expect(gain(nouveauNe, 'jouer', { objet: 'hochet' })).toBeCloseTo(gain(nouveauNe, 'jouer', { objet: 'balleSensorielle' }));
   });
 
   it('la Lassitude s\'applique par objet', () => {

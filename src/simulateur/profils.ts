@@ -1,0 +1,371 @@
+import {
+  achatPossible,
+  acheter,
+  appliquerSoin,
+  besoinParJournee,
+  CHAUSSURES_DE_MARCHE,
+  consommablesARacheter,
+  JOUETS_ET_LIVRES,
+  saisonDuBebe,
+  TENUES,
+  type Article,
+  type JouetOuLivreId,
+  EQUIPEMENTS,
+  enVente,
+  prix,
+  qualiteDeLEmplacement,
+  refaireLePlein,
+  type EquipementId,
+  type Qualite,
+  bienEtre,
+  choixDuSoin,
+  dureeDuSoin,
+  epanouissementTotal,
+  SOINS_DISPONIBLES,
+  soinPossible,
+  type EtatPartie,
+  type Jauges,
+  type OptionsDeSoin,
+  type SoinId,
+} from '../engine';
+import type { Affaires } from './affaires';
+import { ABANDONNER, type Geste, type Parent, type ProfilDeParent } from './simulateur';
+import type { Tirage } from './tirage';
+
+const VINGT_HEURES = 20 * 60;
+const COUCHER: Geste = { soin: 'coucher' };
+
+/** Le geste est faisable et finit avant 20 h (sinon le Bébé s'endort seul : Coucher forcé). */
+export function faisable(etat: EtatPartie, geste: Geste): boolean {
+  if (!soinPossible(etat, geste.soin, geste.options)) return false;
+  return geste.soin === 'coucher' || etat.journee.minute + dureeDuSoin(etat, geste.soin, geste.options) < VINGT_HEURES;
+}
+
+/** Ce qui se passe dans la tête du Parent pendant la Journée en cours. */
+class MemoireDuJour {
+  private jour: string | null = null;
+  gestes = 0;
+  private utilisations = new Map<string, number>();
+
+  /** Remet la mémoire à zéro quand une nouvelle Journée commence. */
+  suivre(etat: EtatPartie): void {
+    if (etat.journee.jour === this.jour) return;
+    this.jour = etat.journee.jour;
+    this.gestes = 0;
+    this.utilisations.clear();
+  }
+
+  noter(geste: Geste): Geste {
+    this.gestes += 1;
+    const objet = geste.options?.objet;
+    if (objet) this.utilisations.set(objet, (this.utilisations.get(objet) ?? 0) + 1);
+    return geste;
+  }
+
+  /** L'objet le moins utilisé aujourd'hui (le premier à égalité). */
+  moinsUtilise(objets: readonly string[]): string | undefined {
+    return [...objets].sort((a, b) => (this.utilisations.get(a) ?? 0) - (this.utilisations.get(b) ?? 0))[0];
+  }
+
+  fois(soin: SoinId, etat: EtatPartie): number {
+    return etat.journee.journal.filter((vignette) => vignette.soin === soin).length;
+  }
+}
+
+/** Nourrir avec l'aliment le moins donné aujourd'hui, pour suivre les portions. */
+function nourrir(etat: EtatPartie): Geste {
+  const aliments = choixDuSoin(etat, 'nourrir').aliments;
+  if (aliments.length === 0) return { soin: 'nourrir' };
+  const donnes = (aliment: string) => etat.journee.journal.filter((vignette) => vignette.aliment === aliment).length;
+  const aliment = [...aliments].sort((a, b) => donnes(a) - donnes(b))[0];
+  return { soin: 'nourrir', options: aliment ? { aliment } : {} };
+}
+
+/** La liste commencée au rang `tour` : le Parent varie ses activités. */
+function tourner<T>(liste: readonly T[], tour: number): T[] {
+  const debut = liste.length === 0 ? 0 : tour % liste.length;
+  return [...liste.slice(debut), ...liste.slice(0, debut)];
+}
+
+function avecObjet(soin: 'jouer' | 'histoire', objet: string | undefined, options: OptionsDeSoin = {}): Geste {
+  return { soin, options: objet ? { ...options, objet } : options };
+}
+
+const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
+
+/** Sous gardés de côté pour les consommables avant d'acheter de l'équipement. */
+const RESERVE_POUR_LE_PLEIN = 100;
+
+/**
+ * Courses d'un Parent prévoyant : refaire le plein chaque matin, puis améliorer l'équipement
+ * (l'amélioration la moins chère d'abord) s'il reste de quoi refaire le plein le lendemain.
+ */
+function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
+  let courant = refaireLePlein(etat);
+  for (;;) {
+    const ameliorations = (Object.keys(EQUIPEMENTS) as EquipementId[])
+      .filter((article) => {
+        const { emplacement, qualite } = EQUIPEMENTS[article];
+        const actuelle = qualiteDeLEmplacement(courant, emplacement);
+        const meilleure = actuelle === undefined || QUALITES.indexOf(qualite) > QUALITES.indexOf(actuelle);
+        return meilleure && enVente(courant, article) && achatPossible(courant, article);
+      })
+      .filter((article) => courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN)
+      .sort((a, b) => prix(courant, a) - prix(courant, b));
+    const article = ameliorations[0] ?? objetDuBebeAAcheter(courant);
+    if (article === undefined) return courant;
+    courant = acheter(courant, article);
+  }
+}
+
+/**
+ * Une fois l'équipement à jour : un jouet ou un livre (le moins cher d'abord), sinon la tenue
+ * de la saison et les chaussures de marche, en gardant de quoi refaire le plein.
+ */
+function objetDuBebeAAcheter(etat: EtatPartie): Article | undefined {
+  const abordable = (article: Article) =>
+    enVente(etat, article) && achatPossible(etat, article) && etat.sous - prix(etat, article) >= RESERVE_POUR_LE_PLEIN;
+  const moinsCher = (articles: readonly Article[]) => articles.filter(abordable).sort((a, b) => prix(etat, a) - prix(etat, b))[0];
+  const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(etat)}-`) && enVente(etat, tenue));
+  return (
+    moinsCher(Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]) ??
+    moinsCher([...(tenueDeSaison ? [tenueDeSaison] : []), CHAUSSURES_DE_MARCHE])
+  );
+}
+
+/** Courses du Distrait : il ne refait le plein que quand Mamie le lui rappelle. */
+function coursesSurRappel(etat: EtatPartie): EtatPartie {
+  return consommablesARacheter(etat).length > 0 ? refaireLePlein(etat) : etat;
+}
+
+/** Courses du Négligent : « que le nécessaire », un lot de ce qui ne suffira pas pour la Journée. */
+function coursesDuStrictNecessaire(etat: EtatPartie): EtatPartie {
+  return consommablesARacheter(etat).reduce(
+    (courant, consommable) =>
+      courant.stock[consommable] < besoinParJournee(courant.bebe.ageSemaines, consommable) &&
+      achatPossible(courant, consommable)
+        ? acheter(courant, consommable)
+        : courant,
+    etat,
+  );
+}
+
+/** « Jauges hautes » : l'Appliqué répond à un besoin dès que sa Jauge passe sous ce niveau (la sieste, sous 40 %). */
+const SEUIL_DE_L_APPLIQUE = 65;
+
+/**
+ * Appliqué : garde les Jauges hautes, varie jouets et livres, donne des soins du soir
+ * et remplit sa Journée (~20 Soins). Il réagit aux Jauges, il ne suit pas de script.
+ */
+export const applique: ProfilDeParent = {
+  nom: 'Appliqué',
+  adopter(): Parent {
+    const memoire = new MemoireDuJour();
+    return {
+      faireLesCourses: coursesPrevoyantes,
+      decider(etat, affaires) {
+        memoire.suivre(etat);
+        const { jauges } = etat;
+        const besoins: Geste[] = [];
+        if (jauges.satiete < SEUIL_DE_L_APPLIQUE) besoins.push(nourrir(etat));
+        if (jauges.proprete < SEUIL_DE_L_APPLIQUE) besoins.push({ soin: soinPossible(etat, 'pot') ? 'pot' : 'changer' });
+        if (jauges.energie < 40) besoins.push({ soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
+        if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
+        const soir = etat.journee.minute >= 18 * 60;
+        // Les histoires longues dès qu'elles sont débloquées.
+        const histoire = avecObjet('histoire', memoire.moinsUtilise(affaires.livres), choixDuSoin(etat, 'histoire').histoireLongue ? { histoireLongue: true } : {});
+        const eveil: Geste[] = soir
+          ? [{ soin: 'bain' }, histoire, { soin: 'calin' }]
+          : [
+              histoire,
+              avecObjet('jouer', memoire.moinsUtilise(affaires.jouets), { duree: 30 }),
+              { soin: 'balade' },
+              { soin: 'calin' },
+            ];
+        // Un seul bain par Journée.
+        const aFaire = eveil.filter((geste) => geste.soin !== 'bain' || memoire.fois('bain', etat) === 0);
+        const rotation = tourner(aFaire, memoire.gestes);
+        const geste = [...besoins, ...rotation].find((candidat) => faisable(etat, candidat));
+        if (!geste || etat.journee.minute >= 19 * 60 + 30) return memoire.noter(COUCHER);
+        return memoire.noter(geste);
+      },
+    };
+  },
+};
+
+/** Le Soin qui répond à chaque Jauge. */
+const SOIN_DE_LA_JAUGE: Record<keyof Jauges, SoinId> = {
+  energie: 'sieste',
+  satiete: 'nourrir',
+  proprete: 'changer',
+  amusement: 'jouer',
+};
+
+/** Les gestes qui répondent au besoin du Bébé le plus pressant d'abord. */
+function gestesParBesoin(etat: EtatPartie, jouet: string | undefined): Geste[] {
+  const jauges = Object.keys(SOIN_DE_LA_JAUGE) as (keyof Jauges)[];
+  return [...jauges]
+    .sort((a, b) => etat.jauges[a] - etat.jauges[b])
+    .map((jauge): Geste => {
+      const soin = SOIN_DE_LA_JAUGE[jauge];
+      if (soin === 'nourrir') return nourrir(etat);
+      if (soin === 'jouer') return avecObjet('jouer', jouet);
+      return { soin };
+    });
+}
+
+/** Un geste quelconque parmi les Soins faisables (hors Coucher), sans option choisie. */
+function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jouet: string | undefined): Geste | undefined {
+  const gestes = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher')
+    .map((soin): Geste => {
+      if (soin === 'jouer') return avecObjet('jouer', jouet);
+      if (soin === 'histoire') return avecObjet('histoire', affaires.livres[0]);
+      return { soin };
+    })
+    .filter((geste) => faisable(etat, geste));
+  return gestes.length === 0 ? undefined : tirage.parmi(gestes);
+}
+
+/** « Un peu au hasard » : le Distrait ne répond au besoin que quand le Bébé réclame, sous ce niveau. */
+const URGENCE_DU_DISTRAIT = 20;
+
+/**
+ * Distrait : 8 à 12 Soins un peu au hasard (il ne répond au besoin du Bébé que quand il réclame),
+ * 1 Journée sur 3 laissée en plan, et souvent le même jouet.
+ */
+export const distrait: ProfilDeParent = {
+  nom: 'Distrait',
+  adopter(tirage): Parent {
+    const memoire = new MemoireDuJour();
+    let soinsDuJour = 0;
+    let abandon = false;
+    return {
+      faireLesCourses: coursesSurRappel,
+      decider(etat, affaires) {
+        memoire.suivre(etat);
+        if (memoire.gestes === 0) {
+          soinsDuJour = tirage.entre(8, 12);
+          abandon = tirage.chance(1 / 3);
+        }
+        const jouet = tirage.chance(0.7) || affaires.jouets.length === 0 ? affaires.jouets[0] : tirage.parmi(affaires.jouets);
+        const reste = soinsDuJour - memoire.gestes;
+        if (reste <= 0) return ABANDONNER;
+        if (reste === 1 && !abandon) return memoire.noter(COUCHER);
+        const urgence = Math.min(...Object.values(etat.jauges)) < URGENCE_DU_DISTRAIT;
+        const geste = urgence
+          ? gestesParBesoin(etat, jouet).find((candidat) => faisable(etat, candidat))
+          : gesteAuHasard(etat, tirage, affaires, jouet);
+        return memoire.noter(geste ?? COUCHER);
+      },
+    };
+  },
+};
+
+/**
+ * Négligent : 4 à 6 Soins, toujours les mêmes, dans le même ordre, avec le même jouet.
+ * Il oublie toujours le même besoin (satiété, propreté ou amusement : l'énergie remonte chaque nuit).
+ */
+export const negligent: ProfilDeParent = {
+  nom: 'Négligent',
+  adopter(tirage): Parent {
+    const memoire = new MemoireDuJour();
+    const oubliee = tirage.parmi<keyof Jauges>(['satiete', 'proprete', 'amusement']);
+    const routine = (['satiete', 'proprete', 'amusement'] as const).filter((jauge) => jauge !== oubliee);
+    let soinsDuJour = 0;
+    return {
+      faireLesCourses: coursesDuStrictNecessaire,
+      decider(etat, affaires) {
+        memoire.suivre(etat);
+        if (memoire.gestes === 0) soinsDuJour = tirage.entre(4, 6);
+        if (memoire.gestes >= soinsDuJour - 1) return memoire.noter(COUCHER);
+        const jauge = routine[memoire.gestes % routine.length] ?? 'satiete';
+        const soin = SOIN_DE_LA_JAUGE[jauge];
+        const geste = soin === 'jouer' ? avecObjet('jouer', affaires.jouets[0]) : { soin };
+        return memoire.noter(faisable(etat, geste) ? geste : COUCHER);
+      },
+    };
+  },
+};
+
+/** Tous les gestes que l'Optimiseur envisage : chaque Soin avec chacune de ses options. */
+function gestesEnvisageables(etat: EtatPartie, jouet: string | undefined, livre: string | undefined): Geste[] {
+  return SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').flatMap((soin): Geste[] => {
+    const choix = choixDuSoin(etat, soin);
+    const objet = soin === 'jouer' ? jouet : soin === 'histoire' ? livre : undefined;
+    const base: OptionsDeSoin = objet ? { objet } : {};
+    const variantes: OptionsDeSoin[] = [
+      ...(choix.durees.length > 0 ? choix.durees.map((duree) => ({ ...base, duree })) : [base]),
+      ...(choix.histoireLongue ? [{ ...base, histoireLongue: true }] : []),
+      ...choix.aliments.map((aliment) => ({ ...base, aliment })),
+    ];
+    return variantes.map((options) => ({ soin, options }));
+  });
+}
+
+/**
+ * Valeur, en Épanouissement, d'un point de Bien-être gardé jusqu'à la fin de la Journée,
+ * par minute restante : l'Optimiseur sait que le Bien-être multiplie tous les gains à venir.
+ */
+const VALEUR_DU_BIEN_ETRE = 0.003;
+/** Une Jauge à 0 % freine fortement l'Épanouissement : l'Optimiseur l'évite. */
+const PENALITE_JAUGE_VIDE = 20;
+
+function jaugeVide(etat: EtatPartie): boolean {
+  return Object.values(etat.jauges).some((valeur) => valeur <= 0);
+}
+
+/**
+ * Optimiseur : à chaque Soin, essaie tous les gestes possibles et garde celui qui rapporte
+ * le plus d'Épanouissement par minute de l'heure du Bébé, en comptant ce que le Bien-être
+ * gardé rapportera d'ici la fin de la Journée. Sert à détecter les stratégies dégénérées.
+ */
+export const optimiseur: ProfilDeParent = {
+  nom: 'Optimiseur',
+  adopter(): Parent {
+    const memoire = new MemoireDuJour();
+    return {
+      faireLesCourses: coursesPrevoyantes,
+      decider(etat, affaires) {
+        memoire.suivre(etat);
+        const avant = epanouissementTotal(etat.epanouissement);
+        let meilleur: { geste: Geste; score: number } | undefined;
+        const gestes = gestesEnvisageables(etat, memoire.moinsUtilise(affaires.jouets), memoire.moinsUtilise(affaires.livres));
+        for (const geste of gestes) {
+          if (!faisable(etat, geste)) continue;
+          const apres = appliquerSoin(etat, geste.soin, geste.options).etat;
+          const duree = apres.journee.minute - etat.journee.minute;
+          const restant = VINGT_HEURES - apres.journee.minute;
+          const valeur =
+            epanouissementTotal(apres.epanouissement) -
+            avant +
+            VALEUR_DU_BIEN_ETRE * restant * (bienEtre(apres.jauges) - bienEtre(etat.jauges)) -
+            (jaugeVide(apres) ? PENALITE_JAUGE_VIDE : 0);
+          const score = valeur / duree;
+          if (!meilleur || score > meilleur.score) meilleur = { geste, score };
+        }
+        return memoire.noter(meilleur?.geste ?? COUCHER);
+      },
+    };
+  },
+};
+
+/** Les 4 profils de Parent de la spec (section 16). Ajouter un profil ici le fait jouer par le simulateur. */
+export const PROFILS = { optimiseur, applique, distrait, negligent } satisfies Record<string, ProfilDeParent>;
+
+
+/**
+ * Répète toute la Journée le même geste (même Soin, même jouet ou livre), puis couche le Bébé :
+ * sert à vérifier qu'aucun Soin n'est miraculeux.
+ */
+export function repetitif(geste: Geste): ProfilDeParent {
+  const objet = geste.options?.objet;
+  return {
+    nom: `Répétitif (${geste.soin}${objet ? ` avec ${objet}` : ''})`,
+    adopter(): Parent {
+      return {
+        faireLesCourses: coursesPrevoyantes,
+        decider: (etat) => (faisable(etat, geste) ? geste : COUCHER),
+      };
+    },
+  };
+}
