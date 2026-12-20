@@ -44,6 +44,7 @@ export {
   saisonEtStadeDeLaTenue,
   sortir,
   TENUES,
+  saisonsDesTenuesAdaptees,
   tenueAdaptee,
   tenuePortee,
   tirerLeDoudouPrefere,

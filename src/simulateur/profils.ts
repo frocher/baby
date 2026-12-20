@@ -8,6 +8,7 @@ import {
   consommablesARacheter,
   JOUETS_ET_LIVRES,
   saisonDuBebe,
+  saisonsDesTenuesAdaptees,
   TENUES,
   type Article,
   type JouetOuLivreId,
@@ -153,8 +154,8 @@ function jouetsEtLivresSouhaites(etat: EtatPartie): JouetOuLivreId[] {
 /**
  * Courses d'un Parent prévoyant : refaire le plein chaque matin en gardant une réserve, puis, par
  * ordre de priorité, l'équipement jusqu'à « bon » (des Jauges qui remontent mieux), les bons jouets
- * et livres (les meilleurs d'abord), l'équipement super, les jouets et livres simples, enfin la
- * tenue de la saison et les chaussures.
+ * et livres (les meilleurs d'abord), l'équipement super, les jouets et livres simples, enfin une
+ * tenue adaptée à la Météo du jour et les chaussures.
  * Il épargne pour la priorité du moment plutôt que de dépenser au fil de l'eau, sauf s'il n'a pas
  * assez de jouets et de livres pour varier. Il garde toujours de quoi refaire le plein.
  */
@@ -164,7 +165,11 @@ function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
   let courant = { ...plein, sous: plein.sous + reserve };
   for (;;) {
     const abordable = (article: Article) => achatPossible(courant, article) && courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN;
-    const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(courant)}-`) && enVente(courant, tenue));
+    // Une tenue adaptée à la Météo du jour, s'il n'en a aucune à la taille du Bébé.
+    const pourLaMeteo = saisonsDesTenuesAdaptees(courant.journee.meteo, saisonDuBebe(courant)).flatMap((saison) =>
+      TENUES.filter((tenue) => tenue.startsWith(`tenue-${saison}-`) && enVente(courant, tenue)),
+    );
+    const tenueDeSaison = pourLaMeteo.some((tenue) => possede(courant, tenue)) ? undefined : pourLaMeteo[0];
     const jouetsEtLivres = jouetsEtLivresSouhaites(courant);
     const deQualite = (objet: JouetOuLivreId) => JOUETS_ET_LIVRES[objet].qualite !== 'simple';
     const souhaits: Article[] = [

@@ -20,6 +20,7 @@ import {
   COLORIS_DE_TENUE,
   TENUES,
   tenuePortee,
+  type Meteo,
   tropPetite,
   DOUDOUS,
   soinSansOption,
@@ -412,6 +413,17 @@ describe('Balade et tenue', () => {
   it('une tenue adaptée à la saison rend la Balade plus profitable', () => {
     expect(tenueAdaptee(enEte(['tenue-ete-0-6']))).toBe(true);
     expect(gain(enEte(['tenue-ete-0-6']))).toBeGreaterThan(gain(enEte(['tenue-hiver-0-6'])));
+  });
+
+  it('la tenue adaptée suit la Météo du jour : sous la pluie d\'été, il faut la tenue d\'automne', () => {
+    const sous = (etat: EtatPartie, meteo: Meteo): EtatPartie => ({ ...etat, journee: { ...etat.journee, meteo } });
+
+    expect(tenueAdaptee(sous(enEte(['tenue-ete-0-6']), 'soleil'))).toBe(true);
+    expect(tenueAdaptee(sous(enEte(['tenue-ete-0-6']), 'pluie'))).toBe(false);
+    expect(tenueAdaptee(sous(enEte(['tenue-automne-0-6']), 'pluie'))).toBe(true);
+    // Le Bébé porte la tenue adaptée, s'il l'a.
+    expect(tenuePortee(sous(enEte(['tenue-ete-0-6', 'tenue-automne-0-6']), 'pluie'))).toBe('tenue-automne-0-6');
+    expect(tenuePortee(sous(enEte(['tenue-ete-0-6', 'tenue-automne-0-6']), 'soleil'))).toBe('tenue-ete-0-6');
   });
 
   it('une tenue inadaptée coûte un peu d\'amusement, sans plus', () => {

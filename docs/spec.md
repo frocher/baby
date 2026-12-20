@@ -202,7 +202,7 @@ Détail : [« Monnaie, objets et boutique »](https://github.com/frocher/baby/is
   - **prime de Rentrée**, plus forte selon la Mention.
 - **Repères** : une Journée de consommables coûte environ 70 Sous. Objets durables : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super ; **+25 % par Stade**.
 - **Colis de Mamie** : si un consommable essentiel (couches, lait, aliments) manque au début d'une Journée et que le Parent n'a pas de quoi le racheter, Mamie dépose un colis de dépannage, mis en scène par une Case. On n'est jamais bloqué.
-- **Météo** légère par Journée, qui suit les saisons du Bébé (une saison ≈ 6 Journées). Une tenue adaptée donne un bonus à la Balade ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade.
+- **Météo** légère par Journée, qui suit les saisons du Bébé (une saison ≈ 6 Journées). Une tenue adaptée donne un bonus à la Balade ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade. Une tenue est **adaptée** quand sa saison convient à la Météo du jour : neige → hiver ; pluie → automne ou hiver ; soleil → été ou printemps (hiver par un soleil d'hiver) ; nuages → la saison du Bébé. Le Bébé porte une tenue adaptée à sa taille s'il en possède une.
 - **Ni usure, ni péremption, ni revente, ni destruction.** On peut **ranger** un objet.
 - **Sous en fin de parcours** : aucune dépense ajoutée exprès pour les éponger. Avoir tout acheté est une petite victoire.
 

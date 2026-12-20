@@ -6,6 +6,7 @@ import { rangDuStade, STADES, stadeDe, type Stade } from './age';
 import type { EquipementId, Qualite } from './boutique';
 import type { TresorId } from './cadeaux';
 import type { Domaine, EtatPartie } from './etat';
+import type { Meteo } from './meteo';
 import { tirerEntier, type Hasard } from './hasard';
 import { SAISONS, saisonDuBebe, type Saison } from './saisons';
 import { varianteSansTirage } from './textes';
@@ -167,11 +168,38 @@ function tenuesASaTaille(etat: EtatPartie): TenueId[] {
   return objetsSortis(etat).filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
 }
 
-/** Ce que porte le Bébé : la tenue de la saison s'il l'a, sinon une autre tenue à sa taille. */
+/**
+ * Les tenues adaptées à la Météo du jour (spec §6) : chaude sous la neige, chaude ou de mi-saison
+ * sous la pluie, légère au soleil (sauf en hiver) ; sous les nuages, ou avant que la Journée ait sa
+ * Météo, la tenue de la saison.
+ */
+export function saisonsDesTenuesAdaptees(meteo: Meteo | null, saison: Saison): readonly Saison[] {
+  switch (meteo) {
+    case 'neige':
+      return ['hiver'];
+    case 'pluie':
+      return ['automne', 'hiver'];
+    case 'soleil':
+      return saison === 'hiver' ? ['hiver'] : ['ete', 'printemps'];
+    default:
+      return [saison];
+  }
+}
+
+function adaptees(etat: EtatPartie): readonly Saison[] {
+  return saisonsDesTenuesAdaptees(etat.journee.meteo, saisonDuBebe(etat));
+}
+
+/** Ce que porte le Bébé : une tenue adaptée à la Météo s'il en a, sinon celle de la saison, sinon une autre à sa taille. */
 export function tenuePortee(etat: EtatPartie): TenueId | undefined {
   const tenues = tenuesASaTaille(etat);
   const saison = saisonDuBebe(etat);
-  return tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ?? tenues[0];
+  const pourLaMeteo = adaptees(etat);
+  return (
+    tenues.find((t) => pourLaMeteo.includes(saisonEtStadeDeLaTenue(t).saison)) ??
+    tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ??
+    tenues[0]
+  );
 }
 
 export class ColorisImpossible extends Error {
@@ -192,10 +220,10 @@ export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: Colo
   return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }
 
-/** La tenue portée est celle de la saison : la Balade en profite. */
+/** La tenue portée est adaptée à la Météo du jour : la Balade en profite. */
 export function tenueAdaptee(etat: EtatPartie): boolean {
   const tenue = tenuePortee(etat);
-  return tenue !== undefined && saisonEtStadeDeLaTenue(tenue).saison === saisonDuBebe(etat);
+  return tenue !== undefined && adaptees(etat).includes(saisonEtStadeDeLaTenue(tenue).saison);
 }
 
 /** Les objets possédés et sortis : un objet rangé n'est ni utilisé, ni proposé, ni porté. */
