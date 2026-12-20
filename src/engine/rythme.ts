@@ -1,5 +1,6 @@
 import type { EtatPartie } from './etat';
 import {
+  ALLOCATION,
   DEBUT_JOURNEE,
   ENERGIE_AU_REVEIL,
   MALUS_COUCHER_RATE,
@@ -34,7 +35,7 @@ export function jourDeJeu(moment: MomentLocal): string {
  */
 export function ouvrir(etat: EtatPartie, maintenant: MomentLocal): EtatPartie {
   const jour = jourDeJeu(maintenant);
-  if (!etat.journee.jour) return { ...etat, journee: { ...etat.journee, jour } };
+  if (!etat.journee.jour) return { ...etat, sous: etat.sous + ALLOCATION, journee: { ...etat.journee, jour } };
   // Dates ISO : l'ordre alphabétique est l'ordre chronologique.
   if (jour <= etat.journee.jour) return etat;
   return journeeSuivante(etat, jour);
@@ -49,6 +50,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
     ...etat,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
+    sous: etat.sous + ALLOCATION,
     bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
   };

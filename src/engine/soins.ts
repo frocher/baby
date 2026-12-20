@@ -1,4 +1,4 @@
-import type { Case, Coucher, EtatPartie, Expression, Jauges } from './etat';
+import type { Case, Consommable, Coucher, EtatPartie, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import {
@@ -64,17 +64,19 @@ interface DefinitionSoin {
   raccourci?: Deblocage;
   /** Le Soin utilise un jouet ou un livre, soumis à la Lassitude. */
   lassant?: true;
+  /** Le consommable dont le Soin utilise une unité (Nourrir : l'aliment choisi). */
+  consomme?: Consommable;
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: {},
-  changer: {},
+  changer: { consomme: 'couches' },
   pot: { verrou: 'pot' },
-  nourrir: { raccourci: 'nourrirSeul' },
+  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait' },
   histoire: { lassant: true },
   jouer: { lassant: true },
-  bain: { raccourci: 'seLaveLesMains' },
+  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette' },
   balade: {},
   sieste: {},
   coucher: { termineLaJournee: true },
@@ -162,6 +164,21 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
   return true;
 }
 
+/**
+ * Ce que le Bébé mange si le Parent ne choisit pas : du lait s'il en reste,
+ * sinon le premier aliment proposé encore en stock.
+ */
+export function alimentParDefaut(etat: EtatPartie): Aliment {
+  if (etat.stock.lait > 0) return 'lait';
+  return choixDuSoin(etat, 'nourrir').aliments.find((aliment) => etat.stock[aliment] > 0) ?? 'lait';
+}
+
+/** Le consommable que ce Soin utilise, s'il en utilise un. */
+function consommableDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Consommable | undefined {
+  if (soin === 'nourrir') return options.aliment ?? alimentParDefaut(etat);
+  return SOINS[soin].consomme;
+}
+
 export class SoinImpossible extends Error {
   constructor(soin: SoinId) {
     super(soin);
@@ -176,6 +193,8 @@ export class SoinImpossible extends Error {
 export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): boolean {
   if (etat.journee.terminee) return false;
   if (!soinDebloque(etat, soin) || !optionsValides(etat, soin, options)) return false;
+  const consommable = consommableDuSoin(etat, soin, options);
+  if (consommable !== undefined && etat.stock[consommable] < 1) return false;
   return SOINS[soin].termineLaJournee === true || etat.journee.minute + dureeDuSoin(etat, soin, options) <= FIN_JOURNEE;
 }
 
@@ -185,7 +204,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const calibrage = CALIBRAGE_DES_SOINS[soin];
   const duree = dureeDuSoin(etat, soin, options);
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
-  const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
+  const aliment = soin === 'nourrir' ? (options.aliment ?? alimentParDefaut(etat)) : undefined;
+  const consommable = consommableDuSoin(etat, soin, options);
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
   const expression = expressionDuBebe(jauges);
@@ -209,6 +229,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     jauges,
     epanouissement,
     lassitude,
+    stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },
     journee: {
       ...etat.journee,
       minute,

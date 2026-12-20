@@ -3,7 +3,8 @@
  * Ce sont des valeurs provisoires ; le simulateur (#28) les réglera jusqu'à ce que
  * les cibles de calibrage passent (spec, section 16).
  */
-import type { Epanouissement, Jauges } from './etat';
+import type { Stade } from './age';
+import type { Consommable, Epanouissement, Jauges } from './etat';
 import type { Aliment, SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
@@ -110,3 +111,36 @@ export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial
 
 /** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
 export const BONUS_DE_PORTION = 1.5;
+
+/** Allocation : les Sous reçus à chaque nouvelle Journée, toujours le même montant. */
+export const ALLOCATION = 100;
+
+/** Couches utilisées par Journée, selon le Stade. */
+export const COUCHES_PAR_JOURNEE: Record<Stade, number> = { '0-6': 6, '6-12': 5, '12-18': 4, '18-36': 3 };
+
+/** Bains par Journée (une unité de produits de toilette chacun). */
+export const BAINS_PAR_JOURNEE = 1;
+
+/** Le Trousseau de naissance offre de quoi tenir ce nombre de Journées en couches et en lait. */
+export const JOURNEES_DU_TROUSSEAU = 3;
+
+/** Les consommables se vendent en lots : nombre d'unités et prix de base (au premier Stade). */
+export const LOTS: Record<Consommable, { unites: number; prix: number }> = {
+  couches: { unites: 10, prix: 50 },
+  lait: { unites: 6, prix: 36 },
+  legumes: { unites: 5, prix: 20 },
+  fruits: { unites: 5, prix: 20 },
+  feculents: { unites: 5, prix: 20 },
+  laitages: { unites: 5, prix: 20 },
+  // Un flacon de 10 Bains.
+  toilette: { unites: 10, prix: 80 },
+};
+
+/** Les prix de la Boutique montent de 25 % à chaque Stade. */
+export const HAUSSE_DES_PRIX_PAR_STADE = 0.25;
+
+/** « Refaire le plein » achète de quoi tenir ce nombre de Journées. */
+export const JOURNEES_DU_PLEIN = 5;
+
+/** Mamie rappelle de refaire le plein quand il reste moins de Journées que ce seuil. */
+export const SEUIL_DU_RAPPEL = 2;

@@ -82,4 +82,11 @@ export interface EtatPartie {
    * La Journée suivante (#27) doit l'effacer en 2 Journées environ.
    */
   lassitude: Record<string, number>;
+  /** Les Sous du Parent, à dépenser à la Boutique. */
+  sous: number;
+  /** Les consommables en stock, à l'unité : un Soin en consomme une. */
+  stock: Record<Consommable, number>;
 }
+
+/** Les consommables : couches, lait, les 4 catégories d'aliments et les produits de toilette (à l'unité : un Bain). */
+export type Consommable = Aliment | 'couches' | 'toilette';
