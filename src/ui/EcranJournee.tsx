@@ -9,6 +9,7 @@ import {
   type Jauges,
 } from '../engine';
 import { useJeu } from '../etat/store';
+import { BoutonSon } from './BoutonSon';
 import { valeursHeure } from './heure';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
@@ -65,6 +66,7 @@ function EnTete({ partie }: { partie: EtatPartie }) {
           );
         })}
       </ul>
+      <BoutonSon />
     </header>
   );
 }

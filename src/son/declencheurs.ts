@@ -1,0 +1,20 @@
+import type { EtatPartie } from '../engine';
+import type { BruitageId } from './bruitages';
+
+/** Un Bruitage, ou la berceuse en boîte à musique (seule musique du jeu). */
+export type SonId = BruitageId | 'berceuse';
+
+/**
+ * Sons qui accompagnent le passage d'une partie à la suivante.
+ * Aucune musique pendant la Journée : la berceuse ne vient qu'avec le Coucher.
+ * (La Rentrée, les achats, les Premières fois… brancheront leurs sons ici.)
+ */
+export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | undefined): SonId[] {
+  if (!apres || avant === apres) return [];
+  if (!avant) return ['page-tourne'];
+
+  const sons: SonId[] = [];
+  if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
+  if (apres.journee.terminee && !avant.journee.terminee) sons.push('berceuse');
+  return sons;
+}
