@@ -83,11 +83,13 @@ export {
   soinSansOption,
 } from './soins';
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
-export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
+export { SAISONS, saisonDuBebe } from './saisons';
+export { sceneSpeciale } from './scenes';
 export { clesDesScenes } from './catalogueDesScenes';
 export { PALIERS, palierDuBebe } from './textes';
 export type { Palier } from './textes';
-export type { CaseSpecialeIllustree, Saison } from './scenes';
+export type { CaseSpecialeIllustree } from './scenes';
+export type { Saison } from './saisons';
 export { METEOS } from './meteo';
 export type { Meteo } from './meteo';
 export { estUnImprevu, estUnImprevuDeLaJournee, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';

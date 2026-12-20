@@ -6,7 +6,7 @@ import { rangDuStade, STADES, stadeDe, type Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Domaine, EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
-import { SAISONS, saisonDuBebe, type Saison } from './scenes';
+import { SAISONS, saisonDuBebe, type Saison } from './saisons';
 import type { Deblocage } from './soins';
 
 export interface JouetOuLivre {

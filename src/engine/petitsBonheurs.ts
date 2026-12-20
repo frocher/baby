@@ -11,7 +11,7 @@ import { expressionDuBebe } from './epanouissement';
 import type { Case, Domaine, EtatPartie } from './etat';
 import { tirerEntier, tirerUneChance } from './hasard';
 import { CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE, FIN_JOURNEE, POIDS_DU_PETIT_BONHEUR_FAVORISE } from './regles';
-import { saisonDuBebe, type Saison } from './scenes';
+import { saisonDuBebe, type Saison } from './saisons';
 import { tirerCaseDEvenement } from './soins';
 
 export type PetitBonheurDeBase = 'goutteTout' | 'eclabousse' | 'observeUnOiseau' | 'chanteToutSeul' | 'danse';

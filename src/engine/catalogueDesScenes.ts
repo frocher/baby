@@ -5,7 +5,7 @@
 import { PREMIERES_FOIS, moisMinimum } from './premieresFois';
 import { IDS_DES_IMPREVUS, IMPREVUS } from './imprevus';
 import { IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS } from './petitsBonheurs';
-import { SAISONS, SOINS_GROGNONS, sceneDEvenement, sceneSpeciale } from './scenes';
+import { cleDeSceneDuSoin, sceneDEvenement, sceneSpeciale, variantesDeScene } from './scenes';
 import { SOINS_DISPONIBLES, stadesDuSoin } from './soins';
 import { ANNIVERSAIRES } from './regles';
 import { MOIS_DE_FIN_DU_STADE, STADES, type Stade } from './age';
@@ -18,17 +18,14 @@ function stadesDeLImprevu(id: (typeof IDS_DES_IMPREVUS)[number]): readonly Stade
 
 export function clesDesScenes(): string[] {
   const desSoins = SOINS_DISPONIBLES.flatMap((soin) =>
-    stadesDuSoin(soin).flatMap((stade) => {
-      if (soin === 'balade') return SAISONS.map((saison) => `balade.${saison}.${stade}`);
-      return SOINS_GROGNONS.includes(soin) ? [`${soin}.${stade}`, `${soin}.${stade}.grognon`] : [`${soin}.${stade}`];
-    }),
+    stadesDuSoin(soin).flatMap((stade) => variantesDeScene(soin).map((variante) => cleDeSceneDuSoin(soin, stade, variante))),
   );
   const desEvenements = [
     ...IDS_DES_IMPREVUS.flatMap((id) => stadesDeLImprevu(id).map((stade) => sceneDEvenement(id, stade))),
     ...STADES.map((stade) => sceneDEvenement('reveilNocturne', stade)),
     ...IDS_DES_PETITS_BONHEURS.flatMap((id) => PETITS_BONHEURS[id].stades.map((stade) => sceneDEvenement(id, stade))),
   ];
-  const SPECIALES = [
+  const speciales = [
     sceneSpeciale({ type: 'naissance' }),
     sceneSpeciale({ type: 'trousseau' }),
     sceneSpeciale({ type: 'rentree' }),
@@ -37,5 +34,5 @@ export function clesDesScenes(): string[] {
     ...STADES.map((id) => sceneSpeciale({ type: 'colisDeMamie', id })),
     ...ANNIVERSAIRES.map((mois) => sceneSpeciale({ type: 'anniversaire', ans: mois / 12 })),
   ];
-  return [...desSoins, ...desEvenements, ...SPECIALES];
+  return [...desSoins, ...desEvenements, ...speciales];
 }

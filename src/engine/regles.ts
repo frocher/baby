@@ -9,7 +9,7 @@ import type { Consommable, Epanouissement, Jauges } from './etat';
 import type { ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
 import type { Mention } from './rentree';
-import type { Saison } from './scenes';
+import type { Saison } from './saisons';
 import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
@@ -107,10 +107,11 @@ export const RENDEMENT_DE_LA_DUREE = 0.75;
 export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
 
 /**
- * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure du
- * besoin : gain entier quand la Jauge a perdu au moins cet écart, nul quand elle est pleine (#40).
+ * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure de
+ * ce qui manque à leur Jauge : gain entier quand elle a perdu au moins cet écart, nul quand elle
+ * est pleine (#40).
  */
-export const ECART_DU_BESOIN = 40;
+export const ECART_DE_LA_JAUGE = 40;
 
 /** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
 export const FREIN_JAUGE_VIDE = 0.25;
