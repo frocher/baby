@@ -41,8 +41,8 @@
 
   "naissance.case.recitatif": "Le {date}",
   "naissance.case.voixOff.1": "{prenom} est {sexe, select, fille {née} other {né}}. Bienvenue, petit bout.",
-  "naissance.case.voixOff.2": "Le premier cri de {prenom}, et le monde entier change de couleur.",
-  "naissance.case.voixOff.3": "{prenom} ouvre les yeux sur toi. Bienvenue, petite merveille.",
+  "naissance.case.voixOff.2": "{prenom} est {sexe, select, fille {née} other {né}}, et le monde entier change de couleur.",
+  "naissance.case.voixOff.3": "{prenom} est {sexe, select, fille {née} other {né}} et ouvre les yeux sur toi. Bienvenue, petite merveille.",
   "naissance.cri.1": "Ouiiiin !",
   "naissance.cri.2": "Ouin ouin !",
   "naissance.cri.3": "Aaaaah !",
