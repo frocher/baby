@@ -17,7 +17,7 @@ Une tranche d'âge du **Bébé** (0-6, 6-12, 12-18 et 18-36 mois), avec sa propr
 _À éviter_ : niveau, phase, âge (pour la tranche)
 
 **Jauge** :
-Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**.
+Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**. Changer, le Pot, le Bain et Nourrir ne font progresser l'**Épanouissement** qu'à la mesure de ce qui manque à leur jauge. Une jauge basse freine l'**Épanouissement**, de plus en plus fort jusqu'à 0 %.
 _À éviter_ : stat, besoin, indicateur
 
 **Bien-être** :
@@ -33,7 +33,7 @@ Une des cinq parts de l'**Épanouissement** : alimentation, hygiène, curiosité
 _À éviter_ : axe d'éveil, compétence, aptitude, marche (remplacé par motricité)
 
 **Première fois** :
-Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Épanouissement** et d'âge. Une première fois peut débloquer de nouveaux **Soins** et reste dans l'**Album**.
+Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Épanouissement** et d'âge. Passé l'âge minimum, la condition d'**Épanouissement** s'efface peu à peu en 4 mois : une première fois n'est jamais ratée, seulement retardée. Une première fois peut débloquer de nouveaux **Soins** et reste dans l'**Album**.
 _À éviter_ : jalon, succès, achievement, étape
 
 **Personnalité** :
@@ -66,7 +66,7 @@ Une action du **Parent** sur le **Bébé** (nourrir, changer, bain, sieste, câl
 _À éviter_ : action, interaction, tâche
 
 **Coucher** :
-Le **Soin** qui termine la **Journée**. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
+Le **Soin** qui termine la **Journée**. Couché avant 20 h, le **Bébé** dort les heures restantes, pendant lesquelles ses **Jauges** (hors énergie) baissent deux fois moins vite. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
 
 **Événement** :
 Ce qui arrive au **Bébé** sans que le **Parent** l'ait choisi, et qui ajoute sa **Case** à la **Planche**. C'est soit un **Imprévu**, soit un **Petit bonheur**.

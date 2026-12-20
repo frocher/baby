@@ -33,6 +33,7 @@ Détail : [« Boucle de jeu principale et besoins du bébé »](https://github.c
 - **4 Jauges** : énergie, satiété, propreté, amusement, en pourcentage. Elles ne bougent **qu'avec l'heure du Bébé** (les minutes consommées par les Soins), jamais pendant l'absence du Parent.
 - **Bien-être** = moyenne simple des 4 Jauges. Il **multiplie** l'Épanouissement gagné par chaque Soin.
 - **Épanouissement** sur **5 Domaines** : alimentation, hygiène, curiosité, langage, motricité. Le total est la somme des Domaines. Chaque Soin fait monter un ou deux Domaines.
+- **Selon le besoin** : Changer, le Pot, le Bain et Nourrir ne font progresser l'hygiène ou l'alimentation qu'à la mesure de ce qui manque à leur Jauge (rien si elle est pleine, tout le gain quand elle est bien entamée) : on ne gagne rien à changer un Bébé propre.
 - **Rendements décroissants** :
   - **Lassitude** : la 3ᵉ utilisation du même jouet ou livre dans la Journée rapporte au plus la moitié du gain ; elle s'efface en 2 Journées environ ;
   - un Domaine très développé progresse plus lentement.
@@ -83,7 +84,7 @@ Détail : [« Rythme du temps et durée des soins »](https://github.com/frocher
 
 ### 3.4 Coucher et Journée suivante
 
-- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**).
+- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**). Couché avant 20 h, le Bébé vit endormi les heures qui restaient : ses Jauges (hors énergie) baissent pendant ce temps, **deux fois moins vite** qu'éveillé.
 - Un Coucher **bâclé** (sans soins du soir), forcé par 20 h, ou forcé par une Journée laissée inachevée jusqu'au lendemain réel, fait démarrer la Journée suivante avec moins d'énergie.
 - Une fois le Bébé couché, la Journée suivante est jouable **le lendemain réel à 4 h, heure locale**.
 - Une Journée laissée en plan se reprend telle quelle le même jour réel. Si le Parent revient le lendemain après 4 h, elle se termine par un Coucher forcé et une nouvelle Journée commence.
@@ -152,7 +153,7 @@ Détail : [« Premières fois, Stades et Rentrée »](https://github.com/frocher
 
 ### 5.1 Premières fois
 
-Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un âge minimum. **Jamais ratée**, seulement retardée. L'Album note l'âge, avec « **en avance !** » si elle arrive dans les 2 semaines suivant l'âge minimum. Chacune donne une **prime de Sous** et sa propre **Case** en grand format.
+Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un âge minimum. **Jamais ratée**, seulement retardée : passé l'âge minimum, le seuil baisse peu à peu et s'efface **4 mois** plus tard. L'Album note l'âge, avec « **en avance !** » si elle arrive dans les 2 semaines suivant l'âge minimum. Chacune donne une **prime de Sous** et sa propre **Case** en grand format.
 
 | Première fois | Condition | Débloque |
 |---|---|---|
@@ -492,7 +493,7 @@ Détail : [« Cibles de calibrage et profils de Parent »](https://github.com/fr
 - **Lassitude** : 3ᵉ utilisation dans la Journée ≤ moitié du gain ; effacée en ~2 Journées.
 - **Événements** : 1 à 2 Imprévus par Journée en moyenne et 2 à 4 « doudou perdu » par enfance, chez l'Appliqué comme chez l'Optimiseur ; réveil nocturne au plus une Journée sur 5. Le Distrait et le Négligent en vivent moins : ils laissent les Imprévus en attente, et un seul attend à la fois.
 
-**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; niveau d'une Jauge basse où le frein commence ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; bonus des aliments en morceaux et de la marche en balade ; portions alimentaires par âge.
+**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges (et pendant le sommeil d'un Coucher avant 20 h) et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine, et écart de Jauge qui donne le gain entier aux Soins « selon le besoin » ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois et délai où ils s'effacent (4 mois) ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; niveau d'une Jauge basse où le frein commence ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; bonus des aliments en morceaux et de la marche en balade ; portions alimentaires par âge.
 
 ---
 
