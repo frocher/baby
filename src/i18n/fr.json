@@ -147,5 +147,39 @@
   "case.coucherForce.bulle.3": "…",
   "case.coucherForce.voixOff.1": "Pas le temps d'une berceuse : {prenom} s'est {sexe, select, fille {endormie} other {endormi}} comme une masse.",
   "case.coucherForce.voixOff.2": "{prenom} n'a pas attendu le rituel du soir. Demain, on {sexe, select, fille {la} other {le}} couchera plus tôt.",
-  "case.coucherForce.voixOff.3": "Les yeux se sont fermés d'eux-mêmes. La Journée est finie."
+  "case.coucherForce.voixOff.3": "Les yeux se sont fermés d'eux-mêmes. La Journée est finie.",
+
+  "reglages.ouvrir": "Réglages",
+  "reglages.titre": "Réglages",
+  "reglages.retourJournee": "Retour à la Journée",
+  "reglages.retourNaissance": "Retour",
+  "reglages.son": "Son",
+
+  "sauvegarde.titre": "Sauvegarde",
+  "sauvegarde.explication": "Ta partie est enregistrée sur cet appareil. Exporte-la dans un fichier pour la garder à l'abri ou la reprendre ailleurs.",
+  "sauvegarde.dernierExport": "Dernier export : le {date}",
+  "sauvegarde.jamaisExportee": "Jamais exportée",
+  "sauvegarde.exporter": "Exporter la partie",
+  "sauvegarde.importer": "Importer une sauvegarde",
+  "sauvegarde.dejaUneSauvegarde": "J'ai déjà une sauvegarde",
+  "sauvegarde.confirmerRemplacement": "Remplacer la partie de {actuel} par celle de {prenom} ({age}) ? L'ancienne partie est gardée en copie de secours.",
+  "sauvegarde.confirmerReprise": "Reprendre la partie de {prenom} ({age}) ?",
+  "sauvegarde.remplacer": "Remplacer",
+  "sauvegarde.reprendre": "Reprendre la partie",
+  "sauvegarde.annuler": "Annuler",
+  "sauvegarde.refus.illisible": "Ce fichier est illisible : ce n'est pas une sauvegarde de Bébé en Cases.",
+  "sauvegarde.refus.pasUneSauvegarde": "Ce fichier n'est pas une sauvegarde de Bébé en Cases.",
+  "sauvegarde.refus.invalide": "Cette sauvegarde est abîmée : impossible de la reprendre. Ta partie actuelle n'a pas bougé.",
+  "sauvegarde.refus.tropRecente": "Cette sauvegarde vient d'une version plus récente du jeu. Recharge la page pour mettre le jeu à jour, puis réessaie.",
+
+  "installation.titre": "Pour ne jamais perdre {prenom}…",
+  "installation.texte": "Installe le jeu sur ton écran d'accueil : {prenom} t'attendra bien au chaud, même sans réseau.",
+  "installation.astuce": "Dans le menu de ton navigateur, choisis « Ajouter à l'écran d'accueil » ou « Installer ».",
+  "installation.installer": "Installer le jeu",
+  "installation.compris": "Compris",
+
+  "rappelExport.journees": "Ça fait un moment ! Exporte la partie de {prenom} pour la garder à l'abri.",
+  "rappelExport.rentree": "{prenom} a bien grandi, mets son Album à l'abri.",
+  "rappelExport.exporter": "Exporter maintenant",
+  "rappelExport.plusTard": "Plus tard"
 }

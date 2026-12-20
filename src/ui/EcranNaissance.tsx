@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import type { Sexe } from '../engine';
 import { useJeu } from '../etat/store';
 
-export function EcranNaissance() {
+export function EcranNaissance({ ouvrirReglages }: { ouvrirReglages: () => void }) {
   const intl = useIntl();
   const faireNaitre = useJeu((s) => s.faireNaitre);
   const [prenom, setPrenom] = useState('');
@@ -61,6 +61,10 @@ export function EcranNaissance() {
           <FormattedMessage id="naissance.valider" />
         </button>
       </form>
+      {/* Lien discret vers l'import ; #35 le déplacera sur l'écran-titre. */}
+      <button type="button" className="lien" onClick={ouvrirReglages}>
+        <FormattedMessage id="sauvegarde.dejaUneSauvegarde" />
+      </button>
     </main>
   );
 }

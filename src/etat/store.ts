@@ -10,17 +10,32 @@ import {
   type OptionsDeSoin,
   type SoinId,
 } from '../engine';
-import { chargerPartie, enregistrerPartie } from './sauvegarde';
+import { preparerFichierExport, type FichierExport } from './instantane';
+import { lirePreferences, type Preferences, type SuiviSauvegarde } from './preferences';
+import { chargerPartie, chargerPreferences, enregistrerPartie, enregistrerPreferences } from './sauvegarde';
+import { apresExport, apresJourneeJouee, apresRentree, journeeTerminee, reporterRappel } from './suivi';
 
 interface EtatDuJeu {
   /** Tant que la sauvegarde n'est pas relue, rien n'est affiché ni écrit. */
   statut: 'chargement' | 'pret';
   partie: EtatPartie | undefined;
+  /** Réglages et suivi des sauvegardes, hors de l'instantané de partie. */
+  preferences: Preferences;
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
   soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
   /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
   reprendre: () => Promise<void>;
+  /** Remplace la partie par une partie importée (déjà validée) ; l'ancienne devient la copie de secours. */
+  importer: (partie: EtatPartie) => Promise<void>;
+  /** Prépare le fichier à télécharger et note la date de l'export. */
+  exporter: () => Promise<FichierExport | undefined>;
+  reporterRappelExport: () => Promise<void>;
+  fermerInvitationInstallation: () => Promise<void>;
+  /** À appeler à chaque Rentrée (#34) : déclenche le rappel d'export. */
+  signalerRentree: () => Promise<void>;
+  /** Modifie les réglages (son, guidage, accessibilité…) et les enregistre. */
+  modifierReglages: (changements: Partial<Preferences['reglages']>) => Promise<void>;
 }
 
 /** La date et l'heure locales de l'appareil : le moteur, lui, ne lit jamais l'horloge. */
@@ -56,26 +71,50 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     }
   }
 
+  /** Même règle pour les préférences : enregistrer d'abord, afficher ensuite. */
+  async function changerPreferences(calculer: (p: Preferences) => Preferences) {
+    const preferences = calculer(getState().preferences);
+    await enregistrerPreferences(preferences);
+    setState({ preferences });
+  }
+
+  const changerSuivi = (calculer: (s: SuiviSauvegarde) => SuiviSauvegarde) =>
+    changerPreferences((p) => ({ ...p, sauvegarde: calculer(p.sauvegarde) }));
+
+  /** Compte les Journées jouées ; après le premier Coucher, demande le stockage persistant. */
+  async function noterJourneeJouee(avant: EtatPartie | undefined, apres: EtatPartie | undefined) {
+    if (!journeeTerminee(avant, apres)) return;
+    if (!getState().preferences.sauvegarde.persistanceDemandee) {
+      void navigator.storage?.persist?.().catch(() => false);
+    }
+    await changerSuivi(apresJourneeJouee);
+  }
+
   return {
     statut: 'chargement',
     partie: undefined,
+    preferences: lirePreferences(undefined),
 
     async demarrer() {
       if (getState().statut === 'pret') return;
-      const sauvegardee = await chargerPartie();
+      const [sauvegardee, preferences] = await Promise.all([chargerPartie(), chargerPreferences()]);
+      setState({ preferences });
       const partie = sauvegardee && ouvrir(sauvegardee, maintenant());
       // La Journée ouverte (ou close par un Coucher forcé) est enregistrée avant d'être montrée.
       if (partie && partie !== sauvegardee) await enregistrerPartie(partie);
       setState({ statut: 'pret', partie });
+      await noterJourneeJouee(sauvegardee, partie);
     },
 
     async reprendre() {
+      const avant = getState().partie;
       await remplacer(() => {
         const { partie } = getState();
         if (!partie) return undefined;
         const ouverte = ouvrir(partie, maintenant());
         return ouverte === partie ? undefined : ouverte;
       });
+      await noterJourneeJouee(avant, getState().partie);
     },
 
     async faireNaitre(choix) {
@@ -84,6 +123,7 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     },
 
     async soigner(soin, options = {}) {
+      const avant = getState().partie;
       await remplacer(() => {
         const { partie } = getState();
         if (!partie) return undefined;
@@ -92,6 +132,27 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
         if (ouverte !== partie) return ouverte;
         return soinPossible(partie, soin, options) ? appliquerSoin(partie, soin, options).etat : undefined;
       });
+      await noterJourneeJouee(avant, getState().partie);
     },
+
+    async importer(partie) {
+      // Une sauvegarde d'hier reprend comme au chargement : la Journée suivante s'ouvre.
+      await remplacer(() => ouvrir(partie, maintenant()));
+    },
+
+    async exporter() {
+      const { partie } = getState();
+      if (!partie) return undefined;
+      const le = new Date();
+      const fichier = preparerFichierExport(partie, le);
+      await changerSuivi((s) => apresExport(s, le));
+      return fichier;
+    },
+
+    reporterRappelExport: () => changerSuivi(reporterRappel),
+    fermerInvitationInstallation: () => changerSuivi((s) => ({ ...s, invitationInstallation: false })),
+    signalerRentree: () => changerSuivi(apresRentree),
+    modifierReglages: (changements) =>
+      changerPreferences((p) => ({ ...p, reglages: { ...p.reglages, ...changements } as Preferences['reglages'] })),
   };
 });

@@ -13,6 +13,7 @@ import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { valeursHeure } from './heure';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -21,11 +22,11 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie }: { partie: EtatPartie }) {
+export function EcranJournee({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Navigation />
+      <Navigation ouvrirReglages={ouvrirReglages} />
       <Planche partie={partie} />
       <Soins partie={partie} />
     </div>
@@ -86,6 +87,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -102,6 +104,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }
@@ -135,7 +138,7 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
   );
 }
 
-function Navigation() {
+function Navigation({ ouvrirReglages }: { ouvrirReglages: () => void }) {
   const intl = useIntl();
   return (
     <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
@@ -144,6 +147,11 @@ function Navigation() {
           <a href="#planche" aria-current="page">
             <FormattedMessage id="ecran.journee" />
           </a>
+        </li>
+        <li>
+          <button type="button" onClick={ouvrirReglages}>
+            <FormattedMessage id="reglages.ouvrir" />
+          </button>
         </li>
       </ul>
     </nav>
