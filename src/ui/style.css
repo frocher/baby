@@ -742,3 +742,109 @@ button.lien {
 .section-reglages .bouton-son {
   margin-left: 0;
 }
+
+/* Premières fois et anniversaires : grandes Cases, sur toute la largeur de la Planche */
+.case-grande {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  max-height: 22rem;
+  min-height: 10rem;
+  justify-content: center;
+  background: #fffaf0;
+}
+
+.case-grande .bulle {
+  font-size: 1.5rem;
+}
+
+.case-premiere-fois .recitatif {
+  background: var(--accent);
+  color: #fff;
+}
+
+.prime {
+  margin-left: 0.25rem;
+  font-weight: 400;
+}
+
+/* Album */
+.album {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.album > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.album h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.75rem;
+}
+
+.album-premieres-fois {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.album-premieres-fois .case-grande {
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+.age-premiere-fois {
+  font-style: italic;
+}
+
+.en-avance {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.album-a-venir {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--encre-douce);
+}
+
+.bientot {
+  font-style: italic;
+}
+
+.courbe-croissance {
+  width: 100%;
+  height: 10rem;
+  display: block;
+}
+
+.fond-courbe {
+  fill: #fff;
+  stroke: var(--encre);
+  stroke-width: 0.5;
+}
+
+.repere-courbe {
+  stroke: var(--encre-douce);
+  stroke-width: 0.3;
+  stroke-dasharray: 2 2;
+}
+
+.trace-courbe {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.legende-courbe {
+  margin: 0.5rem 0 0;
+}

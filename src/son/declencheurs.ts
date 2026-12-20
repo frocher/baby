@@ -7,7 +7,7 @@ export type SonId = BruitageId | 'berceuse';
 /**
  * Sons qui accompagnent le passage d'une partie à la suivante.
  * Aucune musique pendant la Journée : la berceuse ne vient qu'avec le Coucher.
- * (La Rentrée, les achats, les Premières fois… brancheront leurs sons ici.)
+ * (La Rentrée, les achats… brancheront leurs sons ici.)
  */
 export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | undefined): SonId[] {
   if (!apres || avant === apres) return [];
@@ -18,6 +18,7 @@ export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | un
 
   const sons: SonId[] = [];
   if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
+  if (apres.premieresFois.length > avant.premieresFois.length) sons.push('premiere-fois');
   if (apres.journee.terminee && !avant.journee.terminee) sons.push('berceuse');
   return sons;
 }

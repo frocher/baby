@@ -1,5 +1,7 @@
-import type { EtatPartie } from './etat';
+import type { CaseSpeciale, EtatPartie } from './etat';
+import { ageDuBebe } from './age';
 import {
+  ANNIVERSAIRES,
   DEBUT_JOURNEE,
   ENERGIE_AU_REVEIL,
   MALUS_COUCHER_RATE,
@@ -45,14 +47,41 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   // Une Journée encore en cours se termine par un Coucher forcé.
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
+  const ageSemaines = etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE;
   return {
     ...etat,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
-    bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
+    bebe: { ...etat.bebe, ageSemaines },
     mamie: { ...etat.mamie, premiereJournee: false },
-    journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
+    journee: {
+      minute: DEBUT_JOURNEE,
+      terminee: false,
+      journal: [],
+      jour,
+      coucher: null,
+      ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
+    },
   };
+}
+
+/** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
+function ouvertureDAnniversaire(avant: number, apres: number): { ouverture?: CaseSpeciale } {
+  const mois = ANNIVERSAIRES.find((m) => ageDuBebe(avant).mois < m && ageDuBebe(apres).mois >= m);
+  return mois === undefined ? {} : { ouverture: caseDAnniversaire(mois) };
+}
+
+function caseDAnniversaire(mois: number): CaseSpeciale {
+  return {
+    recitatif: `case.anniversaire.${mois}.recitatif`,
+    bulle: `case.anniversaire.${mois}.bulle`,
+    voixOff: `case.anniversaire.${mois}.voixOff`,
+  };
+}
+
+/** Les clés de texte des Cases d'anniversaire. */
+export function clesDeTexteDesAnniversaires(): string[] {
+  return ANNIVERSAIRES.flatMap((mois) => Object.values(caseDAnniversaire(mois)));
 }
 
 /** La Lassitude s'atténue chaque nuit. */
