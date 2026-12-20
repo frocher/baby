@@ -35,6 +35,6 @@ export function naitre(choix: ChoixDeNaissance, graine: number, date?: string): 
       ...(date === undefined ? {} : { date }),
       cri: `naissance.cri.${cri + 1}`,
     },
-    mamie: { guidage: true, soinsDonnes: 0, lieuxVisites: [] },
+    mamie: { guidage: true, premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
   };
 }

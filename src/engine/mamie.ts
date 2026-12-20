@@ -4,12 +4,12 @@ import { effetDuSoin, SOINS_DISPONIBLES, soinPossible, soinTermineLaJournee, typ
 
 /**
  * Le Soin que Mamie met en évidence : celui qui remonte le plus la Jauge la plus basse.
- * Jamais le Coucher, qui finirait la Journée. Rien une fois les premiers Soins passés
- * ou si le guidage est désactivé.
+ * Jamais le Coucher, qui finirait la Journée. Seulement pendant les premiers Soins
+ * de la toute première Journée, et si le guidage est actif.
  */
 export function soinConseille(etat: EtatPartie): SoinId | undefined {
-  const { guidage, soinsDonnes } = etat.mamie;
-  if (!guidage || soinsDonnes >= SOINS_GUIDES_PAR_MAMIE) return undefined;
+  const { guidage, premiereJournee, soinsDonnes } = etat.mamie;
+  if (!guidage || !premiereJournee || soinsDonnes >= SOINS_GUIDES_PAR_MAMIE) return undefined;
   const candidats = SOINS_DISPONIBLES.filter((soin) => !soinTermineLaJournee(soin) && soinPossible(etat, soin));
   const jaugesSoignables = (Object.keys(etat.jauges) as (keyof Jauges)[])
     .filter((jauge) => candidats.some((soin) => (effetDuSoin(soin)[jauge] ?? 0) > 0))

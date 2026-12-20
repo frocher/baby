@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, reglerGuidage, soinConseille, visiter, type EtatPartie, type Jauges, type SoinId } from './index';
+import { appliquerSoin, naitre, ouvrir, reglerGuidage, soinConseille, visiter, type EtatPartie, type Jauges, type SoinId } from './index';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42, '2026-12-20');
 
@@ -49,6 +49,14 @@ describe('Guidage de Mamie', () => {
     expect(soinConseille(apresTrois)).toBeDefined();
 
     expect(soinConseille(soigner(apresTrois, 'calin'))).toBeUndefined();
+  });
+
+  it('ne guide que la toute première Journée', () => {
+    const soir = { annee: 2026, mois: 12, jour: 20, heure: 21, minute: 0 };
+    const lendemain = { annee: 2026, mois: 12, jour: 21, heure: 7, minute: 0 };
+    const premiere = soigner(ouvrir(nouveauNe(), soir), 'calin', 'coucher');
+
+    expect(soinConseille(ouvrir(premiere, lendemain))).toBeUndefined();
   });
 
   it('se tait quand le guidage est désactivé dans les Réglages, et reprend si on le réactive', () => {

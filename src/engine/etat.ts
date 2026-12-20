@@ -85,6 +85,8 @@ export type LieuDeMamie = 'boutique' | 'album' | 'evenement';
 export interface Mamie {
   /** Réglage « guidage de Mamie ». */
   guidage: boolean;
+  /** Mamie ne guide que pendant la toute première Journée. */
+  premiereJournee: boolean;
   /** Soins donnés depuis la Naissance : Mamie conseille les premiers. */
   soinsDonnes: number;
   /** Lieux déjà visités, où Mamie ne reparle plus. */
