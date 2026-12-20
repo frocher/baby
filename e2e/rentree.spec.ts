@@ -44,6 +44,7 @@ test('la Rentrée : annonce la veille, scène de Rentrée, devinette, Bulletin, 
   await page.getByRole('button', { name: /Coucher/ }).click();
   await expect(page.getByTestId('case').last()).toContainText('La Rentrée');
   await expect(page.getByRole('button', { name: /Coucher/ })).toHaveCount(0);
+  await auditer(page, 'scène de Rentrée');
 
   // « Devine sa Personnalité » avant la révélation.
   await page.getByRole('button', { name: /devine la Personnalité de Lou/ }).click();
@@ -81,6 +82,7 @@ test('la Rentrée : annonce la veille, scène de Rentrée, devinette, Bulletin, 
   await page.getByRole('button', { name: "Oui, c'est lui !" }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sacha' })).toBeVisible();
   await expect(page.getByTestId('case-mamie')).toContainText('Lou fait les présentations');
+  await auditer(page, "accueil par l'aînée");
 
   // La Famille garde Lou, son Bulletin, son Album, et le Trésor.
   await page.getByRole('button', { name: 'Famille' }).click();
