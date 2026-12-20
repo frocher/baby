@@ -5,12 +5,17 @@ import {
   bienEtre,
   epanouissementTotal,
   PRIME_DE_PREMIERE_FOIS,
+  stadeDuBebe,
   type Bebe,
   type Case,
   type EtatPartie,
   type Jauges,
 } from '../engine';
 import { BoutonSon } from './BoutonSon';
+import { expressionDuFilet } from './cases/filet';
+import { Illustration } from './cases/Illustration';
+import { formatDeLaScene } from './cases/manifeste';
+import { presentationDeLaCase } from './cases/presentation';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { RappelDeMamie } from './Boutique';
@@ -94,16 +99,25 @@ function Planche({ partie }: { partie: EtatPartie }) {
       </h2>
       <RappelDeMamie partie={partie} />
       {journee.ouverture && (
-        <article className="case case-mamie" data-testid="case-mamie">
-          <p className="recitatif">
-            <FormattedMessage id={journee.ouverture.recitatif} />
-          </p>
-          <p className="bulle">
-            <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-          </p>
-          <p className="voix-off">
-            <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-          </p>
+        <article className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
+          <Illustration
+            scene={journee.ouverture.scene}
+            apparence={partie.naissance.apparence}
+            bebe={bebe}
+            stade={stadeDuBebe(bebe.ageSemaines)}
+            expression="content"
+          />
+          <div className="texte-case">
+            <p className="recitatif">
+              <FormattedMessage id={journee.ouverture.recitatif} />
+            </p>
+            <p className="bulle">
+              <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+            </p>
+            <p className="voix-off">
+              <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+            </p>
+          </div>
         </article>
       )}
       <RappelExport partie={partie} />
@@ -115,7 +129,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
       {/* Toujours montée, même vide : une région live insérée déjà remplie n'est pas annoncée. */}
       <ol className="cases" aria-live="polite">
         {journee.journal.map((vignette, i) => (
-          <VueCase key={i} vignette={vignette} derniere={i === journee.journal.length - 1} bebe={bebe} />
+          <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
       </ol>
       {journee.terminee && (
@@ -128,24 +142,48 @@ function Planche({ partie }: { partie: EtatPartie }) {
   );
 }
 
-function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
+function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; partie: EtatPartie }) {
+  const { bebe } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   const premiereFois = vignette.premiereFois !== undefined;
-  const classes = ['case', premiereFois && 'case-grande case-premiere-fois', derniere && 'case-derniere'];
+  const format = vignette.scene ? formatDeLaScene(vignette.scene) : premiereFois ? 'paysage' : 'carre';
+  const { large, derniere, bulle, onomatopee } = presentationDeLaCase(vignette, rang, partie.journee.journal.length);
+  const classes = [
+    'case',
+    'case-illustree',
+    `format-${format}`,
+    premiereFois && 'case-grande case-premiere-fois',
+    large && format === 'carre' && 'case-large',
+    derniere && 'case-derniere',
+  ];
   return (
-    <li className={classes.filter(Boolean).join(' ')} data-testid="case">
-      <RecitatifDeCase vignette={vignette} bebe={bebe} />
-      {vignette.expression !== 'content' && (
-        <p className={`expression expression-${vignette.expression}`}>
-          <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case" data-scene={vignette.scene} data-format={format}>
+      <Illustration
+        scene={vignette.scene}
+        apparence={partie.naissance.apparence}
+        bebe={bebe}
+        stade={stadeDuBebe(bebe.ageSemaines)}
+        expression={expressionDuFilet(vignette)}
+      />
+      <div className="texte-case">
+        <RecitatifDeCase vignette={vignette} bebe={bebe} />
+        {vignette.expression !== 'content' && (
+          <p className={`expression expression-${vignette.expression}`}>
+            <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
+          </p>
+        )}
+        <p className={bulle === 'cri' ? 'bulle bulle-cri' : 'bulle'}>
+          <FormattedMessage id={vignette.bulle} values={valeurs} />
         </p>
-      )}
-      <p className="bulle">
-        <FormattedMessage id={vignette.bulle} values={valeurs} />
-      </p>
-      <p className="voix-off">
-        <FormattedMessage id={vignette.voixOff} values={valeurs} />
-      </p>
+        {onomatopee && (
+          <p className="onomatopee" aria-hidden="true">
+            <FormattedMessage id={onomatopee} />
+          </p>
+        )}
+        <p className="voix-off">
+          <FormattedMessage id={vignette.voixOff} values={valeurs} />
+        </p>
+      </div>
     </li>
   );
 }

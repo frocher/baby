@@ -1,4 +1,5 @@
 import { ageDuBebe } from './age';
+import { sceneSpeciale } from './scenes';
 import { epanouissementTotal } from './epanouissement';
 import type { Case, Domaine, EtatPartie } from './etat';
 import {
@@ -117,6 +118,7 @@ export function franchirUnePremiereFois(etat: EtatPartie): [EtatPartie, Case | u
   const vignette: Case = {
     minute: etat.journee.minute,
     premiereFois: id,
+    scene: sceneSpeciale({ type: 'premiereFois', id }),
     bulle: cleDeTexte(id, 'bulle'),
     voixOff: cleDeTexte(id, 'voixOff'),
     expression: 'content',

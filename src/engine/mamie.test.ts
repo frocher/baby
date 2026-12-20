@@ -19,6 +19,7 @@ describe('Première Journée : Mamie et le Trousseau', () => {
       recitatif: 'mamie.trousseau.recitatif',
       bulle: 'mamie.trousseau.bulle',
       voixOff: 'mamie.trousseau.voixOff',
+      scene: 'trousseau',
     });
     expect(journee.journal).toEqual([]);
   });

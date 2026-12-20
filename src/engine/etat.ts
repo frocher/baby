@@ -54,6 +54,8 @@ export interface CaseSpeciale {
   recitatif: string;
   bulle: string;
   voixOff: string;
+  /** Clé de la scène illustrée. */
+  scene?: string;
 }
 
 /**
@@ -85,6 +87,8 @@ export interface Case {
   expression: Expression;
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
+  /** Clé de la scène illustrée (Soin, Stade, saison, humeur), figée à la création de la Case. */
+  scene?: string;
 }
 
 export interface EtatPartie {

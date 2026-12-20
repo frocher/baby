@@ -835,6 +835,96 @@ button.lien {
   margin-left: 0;
 }
 
+/* Cases illustrées (#36) : la scène en fond, le texte HTML par-dessus. Le format est un
+   minimum (aspect-ratio) : un texte long agrandit la Case au lieu d'être coupé. */
+.case-illustree,
+.case-mamie.format-paysage,
+.case-naissance.format-paysage {
+  padding: 0.5rem;
+  /* min-height auto, sans overflow: hidden : sinon aspect-ratio n'est plus un minimum et le texte est coupé */
+  min-height: auto;
+  isolation: isolate;
+}
+
+.format-carre {
+  aspect-ratio: 1;
+}
+
+.format-portrait {
+  aspect-ratio: 3 / 4;
+}
+
+.format-paysage {
+  aspect-ratio: 16 / 9;
+}
+
+.illustration {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--fond-case);
+}
+
+/* Une Case sur quatre s'élargit sur toute la rangée : la scène carrée est recadrée. */
+.case-large {
+  grid-column: 1 / -1;
+  aspect-ratio: 2 / 1;
+}
+
+/* Les Événements ont des Cases hautes. */
+.format-portrait {
+  grid-row: span 2;
+}
+
+.illustration .scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.filet .apercu-bebe {
+  width: auto;
+  height: 100%;
+  background: none;
+  border: 0;
+}
+
+.texte-case {
+  display: contents;
+}
+
+.case-illustree .recitatif,
+.case-illustree .voix-off {
+  font-size: 0.8125rem;
+}
+
+.onomatopee {
+  align-self: flex-start;
+  padding-left: 0.5rem;
+  margin: auto 0 !important;
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: #fff;
+  -webkit-text-stroke: 1.5px var(--encre);
+  transform: rotate(-8deg);
+}
+
+/* Les cris s'affichent dans des bulles hérissées. */
+.bulle-cri {
+  border-radius: 0;
+  border: 0;
+  padding: 0.875rem 1.25rem;
+  background: var(--encre);
+  clip-path: polygon(
+    0% 15%, 12% 20%, 10% 0%, 28% 14%, 40% 0%, 50% 14%, 64% 0%, 72% 16%, 90% 2%, 88% 22%, 100% 20%,
+    92% 40%, 100% 55%, 90% 66%, 100% 86%, 82% 80%, 76% 100%, 62% 84%, 50% 100%, 38% 84%, 24% 100%,
+    20% 82%, 2% 92%, 8% 70%, 0% 58%, 8% 42%
+  );
+  color: #fff;
+}
+
 /* Premières fois et anniversaires : grandes Cases, sur toute la largeur de la Planche */
 .case-grande {
   grid-column: 1 / -1;
@@ -939,4 +1029,11 @@ button.lien {
 
 .legende-courbe {
   margin: 0.5rem 0 0;
+}
+
+/* Grandes Cases illustrées (Premières fois) : la scène 16:9 est recadrée en hauteur. */
+.case-grande.case-illustree {
+  aspect-ratio: auto;
+  max-height: none;
+  min-height: min(22rem, 56vw);
 }
