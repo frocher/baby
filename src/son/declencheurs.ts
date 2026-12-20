@@ -13,6 +13,9 @@ export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | un
   if (!apres || avant === apres) return [];
   if (!avant) return ['page-tourne'];
 
+  // Journée suivante : la Planche d'hier se tourne, celle du jour commence vide.
+  if (avant.journee.jour && apres.journee.jour !== avant.journee.jour) return ['page-tourne'];
+
   const sons: SonId[] = [];
   if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
   if (apres.journee.terminee && !avant.journee.terminee) sons.push('berceuse');

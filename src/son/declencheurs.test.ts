@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, type EtatPartie, type SoinId } from '../engine';
+import { appliquerSoin, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
 import { sonsAJouer } from './declencheurs';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
@@ -19,6 +19,14 @@ describe('sons joués quand la partie change', () => {
 
   it('la Naissance tourne la première page', () => {
     expect(sonsAJouer(undefined, nouveauNe())).toEqual(['page-tourne']);
+  });
+
+  it('la Journée suivante tourne la page, sans relancer la berceuse', () => {
+    const lundi: MomentLocal = { annee: 2026, mois: 12, jour: 21, heure: 9, minute: 0 };
+    const mardi: MomentLocal = { ...lundi, jour: 22 };
+    const couche = soigner(ouvrir(nouveauNe(), lundi), 'calin', 'coucher');
+
+    expect(sonsAJouer(couche, ouvrir(couche, mardi))).toEqual(['page-tourne']);
   });
 
   it('rien ne sonne si la partie ne change pas', () => {
