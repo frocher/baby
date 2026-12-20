@@ -248,6 +248,9 @@ button:disabled {
 
 .expression {
   align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
   font-weight: 600;
 }
 

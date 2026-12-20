@@ -21,6 +21,31 @@ export async function auditer(page: Page, ecran: string) {
   );
   expect(lisibles, `Violations d'accessibilité sur l'écran « ${ecran} »`).toEqual([]);
   expect(await ciblesTropPetites(page), `Cibles de moins de ${CIBLE_MINIMALE} px sur l'écran « ${ecran} »`).toEqual([]);
+  expect(await texteSansFondSurScene(page), `Texte posé sur une scène sans fond opaque, écran « ${ecran} »`).toEqual([]);
+}
+
+/**
+ * Le texte posé sur une scène (spec §14) : axe ne sait pas mesurer un contraste sur une image,
+ * on exige donc que chaque texte lisible d'une Case illustrée ait un fond opaque (le sien ou celui
+ * d'un parent dans la Case). Les onomatopées, décoratives et `aria-hidden`, en sont exemptées.
+ */
+export async function texteSansFondSurScene(page: Page): Promise<string[]> {
+  return page.evaluate(`(() => {
+    const opaque = (e) => { const c = getComputedStyle(e).backgroundColor.match(/[\\d.]+/g); return c && (c.length < 4 || Number(c[3]) === 1); };
+    const fautifs = [];
+    for (const illustration of document.querySelectorAll('.illustration')) {
+      const vignette = illustration.parentElement;
+      const marcheur = document.createTreeWalker(vignette, NodeFilter.SHOW_TEXT);
+      for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+        const e = n.parentElement;
+        if (!n.textContent.trim() || illustration.contains(e) || e.closest('[aria-hidden="true"], .visuellement-cache')) continue;
+        let fond = false;
+        for (let a = e; a && a !== vignette; a = a.parentElement) if (opaque(a)) { fond = true; break; }
+        if (!fond) fautifs.push(e.className + ' « ' + n.textContent.trim().slice(0, 30) + ' »');
+      }
+    }
+    return fautifs;
+  })()`);
 }
 
 /**
