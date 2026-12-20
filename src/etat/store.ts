@@ -85,7 +85,11 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     async soigner(soin) {
       await remplacer(() => {
         const { partie } = getState();
-        return partie && soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        if (!partie) return undefined;
+        // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
+        const ouverte = ouvrir(partie, maintenant());
+        if (ouverte !== partie) return ouverte;
+        return soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
       });
     },
   };
