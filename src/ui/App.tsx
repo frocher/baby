@@ -21,9 +21,20 @@ function Jeu() {
   const [ecran, setEcran] = useState<'jeu' | 'reglages'>('jeu');
   const ouvrirReglages = () => setEcran('reglages');
 
+  const reprendre = useJeu((s) => s.reprendre);
+
   useEffect(() => {
     void demarrer();
   }, [demarrer]);
+
+  // Le jeu resté ouvert pendant la nuit : la Journée suivante s'ouvre au retour sur l'onglet.
+  useEffect(() => {
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') void reprendre();
+    };
+    document.addEventListener('visibilitychange', auRetour);
+    return () => document.removeEventListener('visibilitychange', auRetour);
+  }, [reprendre]);
 
   if (statut === 'chargement') {
     return (

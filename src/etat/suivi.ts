@@ -1,3 +1,4 @@
+import type { EtatPartie } from '../engine';
 import type { SuiviSauvegarde } from './preferences';
 
 /** Règles du suivi des sauvegardes côté Parent (spec §10.4). Fonctions pures. */
@@ -42,4 +43,13 @@ export function rappelExport(suivi: SuiviSauvegarde): RappelExport | null {
   if (suivi.journeesJouees < suivi.rappelReporteJusqua) return null;
   if (suivi.rentreeAExporter) return 'rentree';
   return suivi.journeesJouees - suivi.journeesAuDernierExport >= JOURNEES_ENTRE_RAPPELS ? 'journees' : null;
+}
+
+/**
+ * Vrai si une Journée commencée s'est terminée entre deux états : par un Coucher,
+ * ou d'un Coucher forcé quand le jour de jeu suivant l'a remplacée.
+ */
+export function journeeTerminee(avant: EtatPartie | undefined, apres: EtatPartie | undefined): boolean {
+  if (!avant || !apres || avant.journee.terminee || avant.journee.jour === null) return false;
+  return apres.journee.terminee || apres.journee.jour !== avant.journee.jour;
 }

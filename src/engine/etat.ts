@@ -28,7 +28,20 @@ export interface Journee {
   terminee: boolean;
   /** Le Journal de la Journée : ses Cases dans l'ordre, que l'interface affiche en Planche. */
   journal: Case[];
+  /**
+   * Jour de jeu (date locale décalée de 4 h, « AAAA-MM-JJ ») où la Journée a commencé ;
+   * `null` tant que le Parent ne l'a pas encore ouverte.
+   */
+  jour: string | null;
+  /** Comment le Bébé a été couché, une fois la Journée terminée. */
+  coucher: Coucher | null;
 }
+
+/**
+ * Un Coucher « soigné » suit des soins du soir ; « bâclé », il n'en a pas eu ;
+ * « forcé », le Bébé s'est endormi seul (20 h, ou Journée laissée en plan jusqu'au lendemain).
+ */
+export type Coucher = 'soigne' | 'bacle' | 'force';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
 export interface Case {

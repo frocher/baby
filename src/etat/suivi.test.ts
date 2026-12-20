@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { appliquerSoin, naitre, type EtatPartie } from '../engine';
 import { lirePreferences } from './preferences';
-import { apresExport, apresJourneeJouee, apresRentree, rappelExport, reporterRappel } from './suivi';
+import { apresExport, apresJourneeJouee, apresRentree, journeeTerminee, rappelExport, reporterRappel } from './suivi';
 
 const depart = () => lirePreferences(undefined).sauvegarde;
 const jouer = (n: number, suivi = depart()) => {
@@ -51,5 +52,31 @@ describe("Rappel d'export", () => {
     expect(rappelExport(reporterRappel(rentree))).toBeNull();
     expect(rappelExport(jouer(1, reporterRappel(rentree)))).toBe('rentree');
     expect(rappelExport(apresExport(rentree, new Date('2026-12-21T18:30:00Z')))).toBeNull();
+  });
+});
+
+describe('Journée jouée', () => {
+  const ouverte = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42) };
+  ouverte.journee = { ...ouverte.journee, jour: '2026-12-20' };
+  const couchee = appliquerSoin(ouverte, 'coucher').etat;
+  const lendemain = (etat: EtatPartie): EtatPartie => ({
+    ...etat,
+    journee: { ...etat.journee, jour: '2026-12-21', terminee: false, journal: [], coucher: null },
+  });
+
+  it('compte une Journée quand le Coucher la termine', () => {
+    expect(journeeTerminee(ouverte, couchee)).toBe(true);
+  });
+
+  it("compte une Journée laissée en plan que le lendemain termine d'un Coucher forcé", () => {
+    expect(journeeTerminee(ouverte, lendemain(ouverte))).toBe(true);
+  });
+
+  it('ne compte pas deux fois une Journée déjà couchée, ni un simple Soin, ni la première ouverture', () => {
+    expect(journeeTerminee(couchee, lendemain(couchee))).toBe(false);
+    expect(journeeTerminee(ouverte, appliquerSoin(ouverte, 'calin').etat)).toBe(false);
+    const neeSansJour = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+    expect(journeeTerminee(neeSansJour, ouverte)).toBe(false);
+    expect(journeeTerminee(undefined, ouverte)).toBe(false);
   });
 });

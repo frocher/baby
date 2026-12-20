@@ -6,12 +6,12 @@ import { rappelExport } from '../etat/suivi';
 import { installationPossible, installer, sAbonnerInstallation } from './installation';
 import { exporterEtTelecharger } from './telechargement';
 
-/** Case de fin du premier Coucher : invite à installer le jeu (spec §10.4). Hors du Journal. */
+/** Case de fin du premier Coucher (même forcé) : invite à installer le jeu (spec §10.4). Hors du Journal. */
 export function InvitationInstallation({ partie }: { partie: EtatPartie }) {
   const enAttente = useJeu((s) => s.preferences.sauvegarde.invitationInstallation);
   const fermer = useJeu((s) => s.fermerInvitationInstallation);
   const possible = useSyncExternalStore(sAbonnerInstallation, installationPossible);
-  if (!enAttente || !partie.journee.terminee) return null;
+  if (!enAttente) return null;
   const valeurs = { prenom: partie.bebe.prenom };
   return (
     <section className="case case-speciale" aria-labelledby="titre-installation">

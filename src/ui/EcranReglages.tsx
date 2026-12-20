@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent, type ComponentType } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import type { EtatPartie } from '../engine';
+import { ageDuBebe, type EtatPartie } from '../engine';
 import { lireFichierExport, type RaisonDuRefus } from '../etat/instantane';
 import { useJeu } from '../etat/store';
 import { exporterEtTelecharger } from './telechargement';
@@ -116,7 +116,7 @@ function ImportDeSauvegarde({ apresImport }: { apresImport: () => void }) {
                 prenom: etat.partie.bebe.prenom,
                 age: intl.formatMessage(
                   { id: 'bebe.age' },
-                  { semaines: etat.partie.bebe.ageSemaines, sexe: etat.partie.bebe.sexe },
+                  { ...ageDuBebe(etat.partie.bebe.ageSemaines), sexe: etat.partie.bebe.sexe },
                 ),
               }}
             />

@@ -2,15 +2,17 @@ import { create } from 'zustand';
 import {
   appliquerSoin,
   naitre,
+  ouvrir,
   soinPossible,
   type ChoixDeNaissance,
   type EtatPartie,
+  type MomentLocal,
   type SoinId,
 } from '../engine';
 import { preparerFichierExport, type FichierExport } from './instantane';
 import { lirePreferences, type Preferences, type SuiviSauvegarde } from './preferences';
 import { chargerPartie, chargerPreferences, enregistrerPartie, enregistrerPreferences } from './sauvegarde';
-import { apresExport, apresJourneeJouee, apresRentree, reporterRappel } from './suivi';
+import { apresExport, apresJourneeJouee, apresRentree, journeeTerminee, reporterRappel } from './suivi';
 
 interface EtatDuJeu {
   /** Tant que la sauvegarde n'est pas relue, rien n'est affiché ni écrit. */
@@ -21,6 +23,8 @@ interface EtatDuJeu {
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
   soigner: (soin: SoinId) => Promise<void>;
+  /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
+  reprendre: () => Promise<void>;
   /** Remplace la partie par une partie importée (déjà validée) ; l'ancienne devient la copie de secours. */
   importer: (partie: EtatPartie) => Promise<void>;
   /** Prépare le fichier à télécharger et note la date de l'export. */
@@ -31,6 +35,18 @@ interface EtatDuJeu {
   signalerRentree: () => Promise<void>;
   /** Modifie les réglages (son, guidage, accessibilité…) et les enregistre. */
   modifierReglages: (changements: Partial<Preferences['reglages']>) => Promise<void>;
+}
+
+/** La date et l'heure locales de l'appareil : le moteur, lui, ne lit jamais l'horloge. */
+function maintenant(): MomentLocal {
+  const date = new Date();
+  return {
+    annee: date.getFullYear(),
+    mois: date.getMonth() + 1,
+    jour: date.getDate(),
+    heure: date.getHours(),
+    minute: date.getMinutes(),
+  };
 }
 
 export const useJeu = create<EtatDuJeu>((setState, getState) => {
@@ -64,6 +80,15 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
   const changerSuivi = (calculer: (s: SuiviSauvegarde) => SuiviSauvegarde) =>
     changerPreferences((p) => ({ ...p, sauvegarde: calculer(p.sauvegarde) }));
 
+  /** Compte les Journées jouées ; après le premier Coucher, demande le stockage persistant. */
+  async function noterJourneeJouee(avant: EtatPartie | undefined, apres: EtatPartie | undefined) {
+    if (!journeeTerminee(avant, apres)) return;
+    if (!getState().preferences.sauvegarde.persistanceDemandee) {
+      void navigator.storage?.persist?.().catch(() => false);
+    }
+    await changerSuivi(apresJourneeJouee);
+  }
+
   return {
     statut: 'chargement',
     partie: undefined,
@@ -71,27 +96,42 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
 
     async demarrer() {
       if (getState().statut === 'pret') return;
-      const [partie, preferences] = await Promise.all([chargerPartie(), chargerPreferences()]);
-      setState({ statut: 'pret', partie, preferences });
+      const [sauvegardee, preferences] = await Promise.all([chargerPartie(), chargerPreferences()]);
+      setState({ preferences });
+      const partie = sauvegardee && ouvrir(sauvegardee, maintenant());
+      // La Journée ouverte (ou close par un Coucher forcé) est enregistrée avant d'être montrée.
+      if (partie && partie !== sauvegardee) await enregistrerPartie(partie);
+      setState({ statut: 'pret', partie });
+      await noterJourneeJouee(sauvegardee, partie);
+    },
+
+    async reprendre() {
+      const avant = getState().partie;
+      await remplacer(() => {
+        const { partie } = getState();
+        if (!partie) return undefined;
+        const ouverte = ouvrir(partie, maintenant());
+        return ouverte === partie ? undefined : ouverte;
+      });
+      await noterJourneeJouee(avant, getState().partie);
     },
 
     async faireNaitre(choix) {
       const [graine = 0] = crypto.getRandomValues(new Uint32Array(1));
-      await remplacer(() => naitre(choix, graine));
+      await remplacer(() => ouvrir(naitre(choix, graine), maintenant()));
     },
 
     async soigner(soin) {
       const avant = getState().partie;
       await remplacer(() => {
         const { partie } = getState();
-        return partie && soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        if (!partie) return undefined;
+        // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
+        const ouverte = ouvrir(partie, maintenant());
+        if (ouverte !== partie) return ouverte;
+        return soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
       });
-      const apres = getState().partie;
-      if (avant && apres !== avant && !avant.journee.terminee && apres?.journee.terminee) {
-        const premierCoucher = !getState().preferences.sauvegarde.persistanceDemandee;
-        if (premierCoucher) void navigator.storage?.persist?.().catch(() => false);
-        await changerSuivi(apresJourneeJouee);
-      }
+      await noterJourneeJouee(avant, getState().partie);
     },
 
     async importer(partie) {
@@ -101,9 +141,9 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     async exporter() {
       const { partie } = getState();
       if (!partie) return undefined;
-      const maintenant = new Date();
-      const fichier = preparerFichierExport(partie, maintenant);
-      await changerSuivi((s) => apresExport(s, maintenant));
+      const le = new Date();
+      const fichier = preparerFichierExport(partie, le);
+      await changerSuivi((s) => apresExport(s, le));
       return fichier;
     },
 

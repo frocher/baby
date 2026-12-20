@@ -15,7 +15,7 @@ const pourcentage = z.number().min(0).max(100);
 const schemaCase = z.object({
   minute: z.number(),
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
-  soin: z.enum(SOINS_DISPONIBLES as [SoinId, ...SoinId[]]),
+  soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]),
   bulle: z.string(),
   voixOff: z.string(),
 });
@@ -31,6 +31,8 @@ export const schemaPartie: z.ZodType<EtatPartie> = z.object({
     minute: z.number(),
     terminee: z.boolean(),
     journal: z.array(schemaCase),
+    jour: z.string().nullable().default(null),
+    coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
   }),
   jauges: z.object({
     energie: pourcentage,
