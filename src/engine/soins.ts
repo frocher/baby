@@ -10,6 +10,7 @@ import {
   type DoudouId,
   type JouetOuLivreId,
 } from './objets';
+import { derniereJournee, faireLaRentree } from './rentree';
 import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
@@ -368,6 +369,11 @@ export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeS
 export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): ResultatSoin {
   if (!soinPossible(etat, soin, options)) throw new SoinImpossible(soin);
   const { termineLaJournee = false } = SOINS[soin];
+  // Le soir de la dernière Journée, la scène de Rentrée remplace le Coucher.
+  if (termineLaJournee && derniereJournee(etat.bebe.ageSemaines)) {
+    const [rentree, caseDeRentree] = faireLaRentree(etat);
+    return { etat: rentree, cases: [caseDeRentree] };
+  }
   const calibrage = CALIBRAGE_DES_SOINS[soin];
   const duree = dureeDuSoin(etat, soin, options);
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
@@ -439,6 +445,10 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, duree);
     apres = avecPetitBonheur;
     if (caseDePetitBonheur) cases.push(caseDePetitBonheur);
+  }
+  if (!termineLaJournee && minute >= FIN_JOURNEE && derniereJournee(etat.bebe.ageSemaines)) {
+    const [rentree, caseDeRentree] = faireLaRentree(apres);
+    return { etat: rentree, cases: [...cases, caseDeRentree] };
   }
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.

@@ -86,10 +86,13 @@ export const DOUDOUS = [
   'doudouRenard',
 ] as const;
 
-export type DoudouId = (typeof DOUDOUS)[number];
+/** Le doudou tricoté par Mamie : un Trésor de famille (Cadeau de Rentrée), jamais en vente, mais un doudou comme les autres. */
+export const DOUDOU_TRICOTE = 'doudouTricote' as const;
+
+export type DoudouId = (typeof DOUDOUS)[number] | typeof DOUDOU_TRICOTE;
 
 export function estDoudou(objet: string): objet is DoudouId {
-  return (DOUDOUS as readonly string[]).includes(objet);
+  return (DOUDOUS as readonly string[]).includes(objet) || objet === DOUDOU_TRICOTE;
 }
 
 /** Le doudou du Trousseau de naissance. */
@@ -122,9 +125,16 @@ export function saisonEtStadeDeLaTenue(tenue: TenueId): { saison: Saison; stade:
   return { saison: saison as Saison, stade: stade.join('-') as Stade };
 }
 
-/** Les Coloris de tenue proposés à l'achat (les Cadeaux de Rentrée en ajouteront, #34). */
+/** Les Coloris de tenue proposés à l'achat. */
 export const COLORIS_DE_TENUE = ['sauge', 'ciel', 'coquelicot', 'moutarde', 'lavande', 'sable'] as const;
-export type ColorisDeTenue = (typeof COLORIS_DE_TENUE)[number];
+/** Les Coloris de tenue exclusifs, Cadeaux de Rentrée (#34) : utilisables dès qu'ils sont reçus. */
+export const COLORIS_DE_TENUE_DE_CADEAU = ['bleu-canard', 'jaune-poussin', 'rose-bonbon', 'vert-pomme', 'prune', 'corail'] as const;
+export type ColorisDeTenue = (typeof COLORIS_DE_TENUE)[number] | (typeof COLORIS_DE_TENUE_DE_CADEAU)[number];
+
+/** Les Coloris de tenue au choix : ceux de la Boutique, puis ceux que la Famille a reçus en Cadeau. */
+export function colorisDeTenueDisponibles(etat: Pick<EtatPartie, 'famille'>): ColorisDeTenue[] {
+  return [...COLORIS_DE_TENUE, ...COLORIS_DE_TENUE_DE_CADEAU.filter((c) => etat.famille.cadeaux.includes(c))];
+}
 
 /** Les chaussures de marche, en vente dès « Premiers pas » : bonus à la Balade. */
 export const CHAUSSURES_DE_MARCHE = 'chaussuresDeMarche' as const;
@@ -157,7 +167,7 @@ export class ColorisImpossible extends Error {
 
 /** Change le Coloris d'une tenue possédée, gratuitement et sans prendre de temps. */
 export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): EtatPartie {
-  if (!etat.objets.includes(tenue) || !COLORIS_DE_TENUE.includes(coloris)) throw new ColorisImpossible(tenue);
+  if (!etat.objets.includes(tenue) || !colorisDeTenueDisponibles(etat).includes(coloris)) throw new ColorisImpossible(tenue);
   return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }
 

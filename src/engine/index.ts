@@ -26,7 +26,10 @@ export {
   changerDeColoris,
   CHAUSSURES_DE_MARCHE,
   COLORIS_DE_TENUE,
+  COLORIS_DE_TENUE_DE_CADEAU,
+  colorisDeTenueDisponibles,
   ColorisImpossible,
+  DOUDOU_TRICOTE,
   DOUDOUS,
   estDoudou,
   estJouetOuLivre,
@@ -48,11 +51,11 @@ export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qua
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
-export { clesDeTexteDeNaissance, naitre } from './naissance';
+export { cheveuxDisponibles, clesDeTexteDAccueil, clesDeTexteDeNaissance, naitre, NaissanceImpossible, naitreDansLaFamille } from './naissance';
 export { proposerPrenom, surprendre } from './prenoms';
 export { clesDeTexteDeMamie, soinConseille, visiter } from './mamie';
 export type { ResultatVisite } from './mamie';
-export { APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, YEUX } from './apparence';
+export { APPARENCE_PAR_DEFAUT, CHEVEUX, CHEVEUX_DE_CADEAU, PEAUX, TOUS_LES_CHEVEUX, YEUX } from './apparence';
 export type { Apparence, Cheveux, Peau, Yeux } from './apparence';
 export {
   alimentParDefaut,
@@ -78,3 +81,18 @@ export { tirerLaPersonnalite } from './personnalite';
 export type { Personnalite } from './personnalite';
 export { estUnPetitBonheur, IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS } from './petitsBonheurs';
 export type { DefinitionPetitBonheur, PetitBonheurDeBase, PetitBonheurExclusif, PetitBonheurId } from './petitsBonheurs';
+export {
+  AGE_DE_LA_RENTREE,
+  bulletinDeRentree,
+  derniereJournee,
+  deviner,
+  FAMILLE_VIDE,
+  mentionDe,
+  MENTIONS,
+  ouvrirUnPaquet,
+  veilleDeLaRentree,
+} from './rentree';
+export type { AncienBebe, Bulletin, Famille, Mention } from './rentree';
+export { CATALOGUE_DES_CADEAUX, collectionComplete, estUnTresor, IDS_DES_CADEAUX, TRESORS } from './cadeaux';
+export type { CadeauId, CadeauRecu, CategorieDeCadeau, TresorId } from './cadeaux';
+export { PRIME_DE_RENTREE, PRIME_DU_CADEAU_DE_REMPLACEMENT, SEUILS_DES_MENTIONS } from './regles';

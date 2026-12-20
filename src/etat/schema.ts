@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import {
   APPARENCE_PAR_DEFAUT,
-  CHEVEUX,
+  TOUS_LES_CHEVEUX,
+  IDS_DES_CADEAUX,
+  MENTIONS,
+  type CadeauId,
   DOMAINES,
   IDS_DES_IMPREVUS,
   IDS_DES_PETITS_BONHEURS,
@@ -32,13 +35,53 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
-  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS]).optional(),
+  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS, 'rentree']).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
   aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
   scene: z.string().optional(),
   objet: z.string().optional(),
+});
+
+const schemaDomaines = z.enum(DOMAINES);
+const schemaPersonnalite = z.object({ favorise: schemaDomaines, freine: schemaDomaines });
+const schemaCadeau = z.enum(IDS_DES_CADEAUX as readonly CadeauId[] as [CadeauId, ...CadeauId[]]);
+const schemaEpanouissement = z.object({
+  alimentation: z.number().min(0),
+  hygiene: z.number().min(0),
+  curiosite: z.number().min(0),
+  langage: z.number().min(0),
+  motricite: z.number().min(0),
+});
+const schemaPremieresFois = z.array(
+  z.object({
+    id: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]),
+    ageSemaines: z.number().int().min(0),
+    case: schemaCase,
+  }),
+);
+const schemaNaissance = z.object({
+  apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(TOUS_LES_CHEVEUX), yeux: z.enum(YEUX) }),
+  date: z.string().optional(),
+  cri: z.string(),
+});
+
+/** Un ancien Bébé de la Famille (#34), avec son Bulletin de Rentrée. */
+const schemaAncienBebe = z.object({
+  bebe: z.object({ prenom: z.string().min(1), sexe: z.enum(['fille', 'garcon']), ageSemaines: z.number().int().min(0) }),
+  naissance: schemaNaissance,
+  premieresFois: schemaPremieresFois,
+  doudouPrefere: z.string().nullable(),
+  bulletin: z.object({
+    epanouissement: schemaEpanouissement,
+    personnalite: schemaPersonnalite,
+    devinette: schemaPersonnalite,
+    devinee: z.boolean(),
+    mention: z.enum(MENTIONS),
+    prime: z.number().min(0),
+    cadeaux: z.array(z.union([z.object({ id: schemaCadeau }), z.object({ prime: z.number().min(0) })])),
+  }),
 });
 
 export const schemaPartie = z.object({
@@ -112,7 +155,7 @@ export const schemaPartie = z.object({
   nuitsCalmes: z.number().int().min(0).default(0),
   naissance: z
     .object({
-      apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
+      apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(TOUS_LES_CHEVEUX), yeux: z.enum(YEUX) }),
       date: z.string().optional(),
       cri: z.string(),
     })
@@ -147,6 +190,16 @@ export const schemaPartie = z.object({
     .object({ favorise: z.enum(DOMAINES), freine: z.enum(DOMAINES) })
     .default({ favorise: 'curiosite', freine: 'hygiene' }),
   petitsBonheursDebloques: z.array(z.enum(IDS_DES_PETITS_BONHEURS)).default([]),
+  rentree: z
+    .discriminatedUnion('etape', [
+      z.object({ etape: z.literal('devinette') }),
+      z.object({ etape: z.literal('bulletin'), paquetsOuverts: z.number().int().min(0) }),
+    ])
+    .nullable()
+    .default(null),
+  famille: z
+    .object({ bebes: z.array(schemaAncienBebe), cadeaux: z.array(schemaCadeau) })
+    .default({ bebes: [], cadeaux: [] }),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

@@ -1,4 +1,4 @@
-import { DOMAINES, epanouissementTotal, type Domaine, type EtatPartie, type Stade } from '../engine';
+import { DOMAINES, epanouissementTotal, MENTIONS, type Bulletin, type Domaine, type EtatPartie, type Mention, type Stade } from '../engine';
 import { simulerEnfance, type BilanDeJournee, type ProfilDeParent } from './simulateur';
 
 /** Les enfances d'un profil, résumées : les cibles s'y mesurent, le rapport les affiche. */
@@ -7,8 +7,12 @@ export interface Synthese {
   enfances: number;
   /** Toutes les Journées de toutes les enfances, pour les cibles qui en ont besoin. */
   journees: BilanDeJournee[];
-  /** L'état de chaque enfance à 36 mois. */
+  /** L'état de chaque enfance à la Rentrée, Bulletin reçu. */
   finales: EtatPartie[];
+  /** Le Bulletin de Rentrée de chaque enfance. */
+  bulletins: Bulletin[];
+  /** Part des enfances (0 à 1) qui reçoivent chaque Mention. */
+  mentions: Record<Mention, number>;
   moyennes: {
     /** Par Journée non abandonnée. */
     soins: number;
@@ -37,6 +41,8 @@ export interface Synthese {
     doudouDecouvert: number;
     /** Enfances qui finissent avec le Domaine favorisé en tête et le Domaine freiné en dernier. */
     personnaliteLisible: number;
+    /** Enfances dont la Personnalité est devinée à la Rentrée. */
+    devinee: number;
   };
   /** Siestes moyennes par Journée non abandonnée, à chaque Stade. */
   siestesParStade: Partial<Record<Stade, number>>;
@@ -71,6 +77,8 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
     enfances: enfances.length,
     journees,
     finales: enfances.map((enfance) => enfance.etatFinal),
+    bulletins: enfances.map((enfance) => enfance.bulletin),
+    mentions: Object.fromEntries(MENTIONS.map((m) => [m, part(enfances, (e) => e.bulletin.mention === m)])) as Record<Mention, number>,
     moyennes: {
       soins: moyenneDes((j) => j.soins),
       minutes: moyenneDes((j) => j.minutes),
@@ -91,6 +99,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
       reveilNocturne: part(journees, (j) => j.reveilNocturne),
       doudouDecouvert: part(enfances, (enfance) => enfance.etatFinal.doudouPrefere !== null),
       personnaliteLisible: part(enfances, (enfance) => personnaliteLisible(enfance.etatFinal)),
+      devinee: part(enfances, (enfance) => enfance.bulletin.devinee),
     },
     siestesParStade: Object.fromEntries(
       stades.map((stade) => [stade, moyenneDes((j) => j.siestes, completes.filter((j) => j.stade === stade))]),

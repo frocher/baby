@@ -4,6 +4,7 @@ import type { Consommable, EtatPartie } from './etat';
 import {
   CHAUSSURES_DE_MARCHE,
   COLORIS_DE_TENUE,
+  DOUDOU_TRICOTE,
   estDoudou,
   estJouetOuLivre,
   estTenue,
@@ -170,7 +171,7 @@ export function enVente(etat: EtatPartie, article: Article): boolean {
     const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
     return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
   }
-  if (estDoudou(article)) return true;
+  if (estDoudou(article)) return article !== DOUDOU_TRICOTE;
   // Une tenue ne se vend qu'à la taille du Bébé.
   if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDuBebe(etat.bebe.ageSemaines);
   if (article === CHAUSSURES_DE_MARCHE) return estDebloque(etat, 'chaussuresDeMarche');

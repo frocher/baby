@@ -23,6 +23,13 @@ export const PALETTES: {
     brun: [ENCRE, '#22160f', '#3a281c', '#5a4131', '#80654f'],
     roux: [ENCRE, '#933a17', '#cb6530', '#e8905a', '#f6c09a'],
     noir: [ENCRE, '#0c0c0c', '#222222', '#3c3c3c', '#666666'],
+    // Coloris de cheveux, Cadeaux de Rentrée (#34).
+    cuivre: [ENCRE, '#7a3510', '#b5561f', '#dd8443', '#f3b47c'],
+    venitien: [ENCRE, '#9c5a2a', '#cf8c4e', '#eab57c', '#f8dcb6'],
+    platine: [ENCRE, '#9c958a', '#cfc8bb', '#ebe5d9', '#fbf8f1'],
+    acajou: [ENCRE, '#3e1510', '#66231a', '#8e3a2b', '#b8624c'],
+    'meche-bleue': [ENCRE, '#3a281c', '#5a4131', '#3f78b5', '#86b2df'],
+    'meche-rose': [ENCRE, '#3a281c', '#5a4131', '#d76a9a', '#f1b3cf'],
   },
   yeux: {
     marron: [ENCRE, '#3d2413', '#6b4423', '#9a6a3e', '#ffffff'],
@@ -40,6 +47,13 @@ export const PALETTES_DE_TENUE: Record<ColorisDeTenue, Palette> = {
   moutarde: [ENCRE, '#8a6514', '#c99a2e', '#e9cc7a', '#fcf6e4'],
   lavande: [ENCRE, '#5b4b82', '#9585c0', '#cbc1e4', '#f8f5fc'],
   sable: [ENCRE, '#7d6447', '#b59a78', '#dccab0', '#fbf7f0'],
+  // Coloris de tenue exclusifs, Cadeaux de Rentrée (#34).
+  'bleu-canard': [ENCRE, '#0f4f5c', '#2b8091', '#7cbcc8', '#eef8fa'],
+  'jaune-poussin': [ENCRE, '#9a7d0e', '#e2c22e', '#f6e27f', '#fffbe6'],
+  'rose-bonbon': [ENCRE, '#97405f', '#d97a9c', '#f2b8cc', '#fdf1f5'],
+  'vert-pomme': [ENCRE, '#4a7a16', '#82b83a', '#bfe08a', '#f6fbee'],
+  prune: [ENCRE, '#4a1f3d', '#7a3b67', '#b47ba3', '#f6eef4'],
+  corail: [ENCRE, '#94402c', '#e5735a', '#f6ae9c', '#fef3f0'],
 };
 
 /** Tenue mixte de la Naissance, et de tout Bébé sans tenue à sa taille. */

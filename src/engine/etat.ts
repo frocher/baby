@@ -1,4 +1,5 @@
 import type { Apparence } from './apparence';
+import type { Famille } from './rentree';
 import type { Hasard } from './hasard';
 import type { ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
@@ -77,7 +78,7 @@ export type Expression = 'content' | 'pleurs' | 'colere';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
 /** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus, les Petits bonheurs. */
-export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit | PetitBonheurId;
+export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit | PetitBonheurId | 'rentree';
 
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
@@ -146,7 +147,17 @@ export interface EtatPartie {
   personnalite: Personnalite;
   /** Les Petits bonheurs exclusifs débloqués (Cadeaux de Rentrée, #34), qui s'ajoutent à ceux de base. */
   petitsBonheursDebloques: PetitBonheurId[];
+  /** La Rentrée du Bébé (#34), une fois sa dernière Journée finie ; `null` avant. */
+  rentree: EtapeDeRentree | null;
+  /** La Famille (#34) : les anciens Bébés et les Cadeaux de Rentrée reçus, transmis d'un Bébé à l'autre. */
+  famille: Famille;
 }
+
+/**
+ * La Rentrée se vit en deux temps : le Parent devine la Personnalité, puis reçoit le Bulletin
+ * et ouvre ses paquets cadeaux un par un.
+ */
+export type EtapeDeRentree = { etape: 'devinette' } | { etape: 'bulletin'; paquetsOuverts: number };
 
 /** Les lieux où Mamie glisse une réplique, une seule fois, à la première visite. */
 export type LieuDeMamie = 'boutique' | 'album' | 'evenement';

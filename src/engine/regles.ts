@@ -8,6 +8,7 @@ import type { Qualite } from './boutique';
 import type { Consommable, Epanouissement, Jauges } from './etat';
 import type { ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
+import type { Mention } from './rentree';
 import type { Saison } from './scenes';
 import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
@@ -339,3 +340,25 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-
   '12-18': 0.35,
   '18-36': 0.45,
 };
+
+/**
+ * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
+ * simulateur : l'Appliqué autour du seuil le plus haut (≈ 5 840 à 36 mois), le Distrait vers 2 000,
+ * le Négligent vers 300. En dessous du premier seuil : « À son rythme ».
+ */
+export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
+  bienDansSesChaussons: 1000,
+  pleinDeCuriosite: 4000,
+  pretAConquerirLeMonde: 5840,
+};
+
+/** La prime de Rentrée, plus forte selon la Mention. */
+export const PRIME_DE_RENTREE: Readonly<Record<Mention, number>> = {
+  aSonRythme: 100,
+  bienDansSesChaussons: 200,
+  pleinDeCuriosite: 300,
+  pretAConquerirLeMonde: 400,
+};
+
+/** Catalogue épuisé : chaque Cadeau de Rentrée dû devient cette prime de Sous. */
+export const PRIME_DU_CADEAU_DE_REMPLACEMENT = 100;
