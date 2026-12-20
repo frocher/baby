@@ -10,6 +10,7 @@ import {
   SEUILS_DES_PREMIERES_FOIS,
 } from './regles';
 import type { Deblocage } from './soins';
+import { varianteSansTirage, VARIANTES_D_UN_EVENEMENT } from './textes';
 
 export type PremiereFoisId =
   | 'premierSourire'
@@ -90,13 +91,18 @@ export function estDebloque(etat: EtatPartie, deblocage: Deblocage | DeblocagePa
   return etat.deblocages.includes(deblocage);
 }
 
-function cleDeTexte(id: PremiereFoisId, partie: 'bulle' | 'voixOff'): string {
-  return `case.premiereFois.${id}.${partie}`;
+function cleDeTexte(id: PremiereFoisId, partie: 'bulle' | 'voixOff', variante: number): string {
+  return `case.premiereFois.${id}.${partie}.${variante + 1}`;
 }
+
+/** Sel de la variante d'une Première fois (voir `varianteSansTirage`). */
+const SEL_DES_PREMIERES_FOIS = 0x5eed01;
 
 /** Les clés de texte des grandes Cases de Premières fois. */
 export function clesDeTexteDesPremieresFois(): string[] {
-  return PREMIERES_FOIS.flatMap((id) => [cleDeTexte(id, 'bulle'), cleDeTexte(id, 'voixOff')]);
+  return PREMIERES_FOIS.flatMap((id) =>
+    Array.from({ length: VARIANTES_D_UN_EVENEMENT }, (_, i) => [cleDeTexte(id, 'bulle', i), cleDeTexte(id, 'voixOff', i)]).flat(),
+  );
 }
 
 function atteinte(etat: EtatPartie, id: PremiereFoisId): boolean {
@@ -115,12 +121,14 @@ export function franchirUnePremiereFois(etat: EtatPartie): [EtatPartie, Case | u
   const dejaVecues = new Set(etat.premieresFois.map((p) => p.id));
   const id = PREMIERES_FOIS.find((candidate) => !dejaVecues.has(candidate) && atteinte(etat, candidate));
   if (!id) return [etat, undefined];
+  // Bulle et voix off d'une même variante, écrites ensemble.
+  const variante = varianteSansTirage(etat.hasard, VARIANTES_D_UN_EVENEMENT, SEL_DES_PREMIERES_FOIS);
   const vignette: Case = {
     minute: etat.journee.minute,
     premiereFois: id,
     scene: sceneSpeciale({ type: 'premiereFois', id }),
-    bulle: cleDeTexte(id, 'bulle'),
-    voixOff: cleDeTexte(id, 'voixOff'),
+    bulle: cleDeTexte(id, 'bulle', variante),
+    voixOff: cleDeTexte(id, 'voixOff', variante),
     expression: 'content',
   };
   const nouveaux = PREMIERES_FOIS_DE_LA_SPEC[id].debloque.filter((d) => !etat.deblocages.includes(d));

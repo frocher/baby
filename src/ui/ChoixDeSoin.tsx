@@ -78,7 +78,7 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
           <FormattedMessage
             id="imprevu.aFaire"
             values={{
-              imprevu: <FormattedMessage id={`evenement.${imprevu}`} />,
+              imprevu: <FormattedMessage id={`evenement.${imprevu}`} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />,
               soin: reponses.map((soin) => intl.formatMessage({ id: `soin.${soin}` })).join(' / '),
             }}
           />

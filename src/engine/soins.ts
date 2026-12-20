@@ -15,7 +15,7 @@ import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouisse
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
-import { IDS_DES_IMPREVUS, repondreALImprevu, tirerUnImprevu, type EffetSurLImprevu } from './imprevus';
+import { IDS_DES_IMPREVUS, repondreALImprevu, tirerUnImprevu } from './imprevus';
 import {
   ACCELERATION_D_UN_IMPREVU,
   BAISSE_PAR_MINUTE,
@@ -40,6 +40,16 @@ import {
 import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './personnalite';
 import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
 import { sceneDuSoin } from './scenes';
+import {
+  palierDuBebe,
+  paliersDuStade,
+  STADES,
+  tirerSansRepeter,
+  variantes,
+  VARIANTES_D_UN_EVENEMENT,
+  VARIANTES_D_UN_SOIN,
+  type Palier,
+} from './textes';
 
 export type SoinId =
   | 'calin'
@@ -118,13 +128,15 @@ interface DefinitionSoin {
   consomme?: Consommable;
   /** L'emplacement d'équipement dont le meilleur objet possédé sert au Soin. */
   emplacement?: Emplacement;
+  /** Les Stades où le Soin peut se donner, s'ils ne le sont pas tous. */
+  stades?: readonly Stade[];
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: { doudou: true },
   changer: { consomme: 'couches', emplacement: 'tableALanger' },
-  pot: { verrou: 'pot', emplacement: 'pot' },
+  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'] },
   nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
   histoire: { lassant: 'livre' },
   jouer: { lassant: 'jouet' },
@@ -134,25 +146,39 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   coucher: { termineLaJournee: true, emplacement: 'couchage' },
 };
 
-/** Nombre de variantes de bulle et de voix off par Soin (la spec en vise 6, #41). */
-const VARIANTES_DE_TEXTE = 3;
-
-type PartieDeCase = 'bulle' | 'voixOff';
-
 /** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
 type SujetDeCase = SoinId | 'coucherForce' | Evenement;
 
 const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
 
-function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
-  return `case.${sujet}.${partie}.${variante + 1}`;
+function estUnSoin(sujet: SujetDeCase): sujet is SoinId {
+  return sujet in SOINS;
+}
+
+/** Les Stades où le Soin se donne (le Pot attend « Premier mot », pas avant 6 mois). */
+export function stadesDuSoin(soin: SoinId): readonly Stade[] {
+  return SOINS[soin].stades ?? STADES;
+}
+
+/** Les bulles possibles d'une Case : celles du palier de langage pour un Soin. */
+function bullesDuSujet(sujet: SujetDeCase, palier: Palier): string[] {
+  return estUnSoin(sujet)
+    ? variantes(`case.${sujet}.${palier}.bulle`, VARIANTES_D_UN_SOIN)
+    : variantes(`case.${sujet}.bulle`, VARIANTES_D_UN_EVENEMENT);
+}
+
+/** Les voix off possibles d'une Case : celles du Stade pour un Soin. */
+function voixOffDuSujet(sujet: SujetDeCase, stade: Stade): string[] {
+  return estUnSoin(sujet)
+    ? variantes(`case.${sujet}.${stade}.voixOff`, VARIANTES_D_UN_SOIN)
+    : variantes(`case.${sujet}.voixOff`, VARIANTES_D_UN_EVENEMENT);
 }
 
 const TONS: readonly TonDeLIndice[] = ['enthousiaste', 'boudeuse'];
 
-/** La bulle qui trahit la Personnalité : une enthousiaste et une boudeuse par Soin et par Domaine lié. */
-function cleDIndice(soin: SoinId, ton: TonDeLIndice, domaine: Domaine): string {
-  return `case.${soin}.${ton}.${domaine}`;
+/** La bulle qui trahit la Personnalité : une enthousiaste et une boudeuse par Soin, palier et Domaine lié. */
+function cleDIndice(soin: SoinId, palier: Palier, ton: TonDeLIndice, domaine: Domaine): string {
+  return `case.${soin}.${palier}.${ton}.${domaine}`;
 }
 
 /** Les Domaines que fait monter un Soin. */
@@ -160,22 +186,32 @@ function domainesDuSoin(soin: SoinId): Domaine[] {
   return Object.keys(CALIBRAGE_DES_SOINS[soin].gains) as Domaine[];
 }
 
+const BOUDERIES_DU_DOUDOU = variantes('case.doudouPerdu.boude', VARIANTES_D_UN_EVENEMENT);
+const RETROUVAILLES_DU_DOUDOU = variantes('case.doudouRetrouve.voixOff', VARIANTES_D_UN_EVENEMENT);
+
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
-  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce', ...EVENEMENTS];
-  const desSoins = sujets.flatMap((soin) =>
-    (['bulle', 'voixOff'] as const).flatMap((partie) =>
-      Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
-    ),
+  const desSoins = SOINS_DISPONIBLES.flatMap((soin) =>
+    stadesDuSoin(soin).flatMap((stade) => [
+      ...voixOffDuSujet(soin, stade),
+      ...paliersDuStade(stade).flatMap((palier) => [
+        ...bullesDuSujet(soin, palier),
+        ...domainesDuSoin(soin).flatMap((domaine) => TONS.map((ton) => cleDIndice(soin, palier, ton, domaine))),
+      ]),
+    ]),
   );
-  const desIndices = SOINS_DISPONIBLES.flatMap((soin) =>
-    domainesDuSoin(soin).flatMap((domaine) => TONS.map((ton) => cleDIndice(soin, ton, domaine))),
-  );
-  const duDoudouPerdu = Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => [
-    `case.doudouPerdu.boude.${i + 1}`,
-    `case.doudouRetrouve.voixOff.${i + 1}`,
-  ]).flat();
-  return [...desSoins, ...desIndices, ...duDoudouPerdu, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
+  const desEvenements = (['coucherForce', ...EVENEMENTS] as const).flatMap((sujet) => [
+    ...bullesDuSujet(sujet, '0-6'),
+    ...voixOffDuSujet(sujet, '0-6'),
+  ]);
+  return [
+    ...desSoins,
+    ...desEvenements,
+    ...BOUDERIES_DU_DOUDOU,
+    ...RETROUVAILLES_DU_DOUDOU,
+    ...clesDeTexteDesPremieresFois(),
+    ...clesDeTexteDesAnniversaires(),
+  ];
 }
 
 export interface ResultatSoin {
@@ -302,8 +338,6 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
   return true;
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 /**
  * Ce que le jouet ou le livre fait au gain : sa Qualité, un peu moins s'il est d'un Stade passé,
  * et davantage dans son Domaine principal. Sans objet, le gain est moindre.
@@ -382,15 +416,19 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   // Le Coucher efface l'Imprévu dès qu'il commence.
   const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue, termineLaJournee ? undefined : reponse.acceleree);
   const expression = expressionDuBebe(jauges);
-  const [tiree, apresCase] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
+  // Doudou perdu : les retrouvailles passent dans la voix off, la bouderie dans la bulle.
+  const [tiree, apresCase] = tirerCase(etat, etat.hasard, etat.journee.minute, soin, expression, { soin }, {
+    ...(reponse.doudouRetrouve && { voixOff: RETROUVAILLES_DU_DOUDOU }),
+    ...(reponse.doudouEcarte && { bulles: BOUDERIES_DU_DOUDOU }),
+  });
   // Doudou perdu a déjà sa bulle : la Personnalité ne s'y glisse pas.
   const [indice, hasard] =
     reponse.doudouRetrouve || reponse.doudouEcarte
       ? [undefined, apresCase]
       : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDuBebe(etat.bebe.ageSemaines));
   const caseDuSoin: Case = {
-    ...avecLeDoudouPerdu(tiree, reponse),
-    ...(indice && { bulle: cleDIndice(soin, indice.ton, indice.domaine) }),
+    ...tiree,
+    ...(indice && { bulle: cleDIndice(soin, palierDuBebe(etat), indice.ton, indice.domaine) }),
     ...(aliment && { aliment }),
     ...(objetDuSoin && { objet: objetDuSoin }),
     scene: sceneDuSoin(etat, soin, jauges),
@@ -442,7 +480,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   }
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
-    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
+    const [caseDuCoucher, hasardApres] = tirerCase(apres, apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
     caseDuCoucher.scene = sceneDuSoin(etat, 'coucher', jauges, true);
     cases.push(caseDuCoucher);
     apres = {
@@ -455,35 +493,25 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
 }
 
 /**
- * Doudou perdu : avec le bon doudou, la voix off raconte les retrouvailles ; avec un autre,
- * le Bébé boude dans sa bulle. La variante tirée pour le Câlin est gardée.
+ * Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme.
+ * La voix off n'est jamais celle d'une Case déjà posée dans la Journée (tant qu'il en reste).
+ * `textes` remplace les bulles ou les voix off possibles (Doudou perdu).
  */
-function avecLeDoudouPerdu(vignette: Case, reponse: EffetSurLImprevu): Case {
-  if (reponse.doudouRetrouve) return { ...vignette, voixOff: vignette.voixOff.replace(/^case\.calin\./, 'case.doudouRetrouve.') };
-  if (reponse.doudouEcarte) return { ...vignette, bulle: vignette.bulle.replace(/^case\.calin\.bulle\./, 'case.doudouPerdu.boude.') };
-  return vignette;
-}
-
-/** Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme. */
 export function tirerCase(
+  etat: EtatPartie,
   hasard: Hasard,
   minute: number,
   sujet: SujetDeCase,
   expression: Expression,
   raconte: Pick<Case, 'soin' | 'evenement'>,
+  textes: { bulles?: readonly string[]; voixOff?: readonly string[] } = {},
 ): [Case, Hasard] {
-  const [bulle, apresBulle] = tirerEntier(hasard, VARIANTES_DE_TEXTE);
-  const [voixOff, apresVoixOff] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
-  return [
-    {
-      minute,
-      ...raconte,
-      bulle: cleDeTexte(sujet, 'bulle', bulle),
-      voixOff: cleDeTexte(sujet, 'voixOff', voixOff),
-      expression,
-    },
-    apresVoixOff,
-  ];
+  const bulles = textes.bulles ?? bullesDuSujet(sujet, palierDuBebe(etat));
+  const voixOff = textes.voixOff ?? voixOffDuSujet(sujet, stadeDuBebe(etat.bebe.ageSemaines));
+  const [i, apresBulle] = tirerEntier(hasard, bulles.length);
+  const dejaLues = etat.journee.journal.map((vignette) => vignette.voixOff);
+  const [voix, apresVoixOff] = tirerSansRepeter(apresBulle, voixOff, dejaLues);
+  return [{ minute, ...raconte, bulle: bulles[i]!, voixOff: voix, expression }, apresVoixOff];
 }
 
 function sansImprevu(journee: Journee): Journee {

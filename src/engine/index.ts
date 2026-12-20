@@ -48,7 +48,7 @@ export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qua
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
-export { clesDeTexteDeNaissance, naitre } from './naissance';
+export { clesDeTexteDeNaissance, naitre, voixOffDeNaissance } from './naissance';
 export { proposerPrenom, surprendre } from './prenoms';
 export { clesDeTexteDeMamie, soinConseille, visiter } from './mamie';
 export type { ResultatVisite } from './mamie';
@@ -62,6 +62,7 @@ export {
   doudouParDefaut,
   dureeDuSoin,
   SOINS_DISPONIBLES,
+  stadesDuSoin,
   SoinImpossible,
   soinDebloque,
   soinPossible,
@@ -69,6 +70,9 @@ export {
 } from './soins';
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
 export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
+export { clesDesScenes } from './catalogueDesScenes';
+export { PALIERS, palierDuBebe } from './textes';
+export type { Palier } from './textes';
 export type { CaseSpecialeIllustree, Saison } from './scenes';
 export { METEOS } from './meteo';
 export type { Meteo } from './meteo';

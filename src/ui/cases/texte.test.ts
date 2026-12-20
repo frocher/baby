@@ -12,8 +12,8 @@ describe('Texte lu d’une Case (lecteur d’écran)', () => {
     const vignette: Case = {
       minute: 8 * 60 + 10,
       soin: 'nourrir',
-      bulle: 'case.nourrir.bulle.1',
-      voixOff: 'case.nourrir.voixOff.3',
+      bulle: 'case.nourrir.6-12.bulle.1',
+      voixOff: 'case.nourrir.0-6.voixOff.3',
       expression: 'pleurs',
     };
 
@@ -26,11 +26,11 @@ describe('Texte lu d’une Case (lecteur d’écran)', () => {
     const vignette: Case = {
       minute: 9 * 60,
       premiereFois: 'premierSourire',
-      bulle: 'case.nourrir.bulle.2',
-      voixOff: 'case.nourrir.voixOff.2',
+      bulle: 'case.premiereFois.premierSourire.bulle.2',
+      voixOff: 'case.premiereFois.premierSourire.voixOff.1',
       expression: 'content',
     };
 
-    expect(texteDeLaCase(intl, vignette, lou)).toMatch(/^Première fois ! Premier sourire.*« Glou glou… » Le biberon descend à vue d'œil\.$/);
+    expect(texteDeLaCase(intl, vignette, lou)).toMatch(/^Première fois ! Premier sourire.*« Aaah… » Ce n'était pas un rot\. Lou t'a souri, à toi, pour de vrai\.$/);
   });
 });

@@ -8,6 +8,7 @@ import {
   sceneSpeciale,
   stadeDuBebe,
   tailleDuBebe,
+  voixOffDeNaissance,
   type Apparence,
   type Bebe,
   type EtatPartie,
@@ -84,7 +85,7 @@ function CaseDeNaissance({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id={naissance.cri} values={valeurs} />
         </p>
         <p className="voix-off">
-          <FormattedMessage id="naissance.case.voixOff" values={valeurs} />
+          <FormattedMessage id={voixOffDeNaissance(naissance)} values={valeurs} />
         </p>
       </div>
     </article>
