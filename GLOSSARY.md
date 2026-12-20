@@ -50,7 +50,7 @@ _À éviter_ : ennui, usure (l'usure concerne l'état des objets)
 ## Le temps et les actions
 
 **Journée** :
-Le temps de jeu du **Bébé**, de son réveil à son coucher, que chaque **Soin** consomme en minutes. Une fois le **Bébé** couché, la journée suivante commence au lendemain réel.
+Le temps de jeu du **Bébé**, de 8 h à 20 h à son heure, que chaque **Soin** consomme en minutes ; l'heure du **Bébé** n'avance que par les **Soins**. Chaque journée jouée le fait vieillir de deux semaines. Une fois le **Bébé** couché, la journée suivante devient jouable le lendemain réel à 4 h ; les jours réels manqués ne s'accumulent pas.
 _À éviter_ : tour, points d'action, énergie du joueur
 
 **Soin** :
@@ -58,7 +58,7 @@ Une action du **Parent** sur le **Bébé** (nourrir, changer, bain, sieste, câl
 _À éviter_ : action, interaction, tâche
 
 **Coucher** :
-Le **Soin** qui termine la **Journée**. S'il est bâclé ou forcé par l'heure limite, le **Bébé** commence la journée suivante avec moins d'énergie.
+Le **Soin** qui termine la **Journée**. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
 
 **Événement** :
 Un imprévu qui survient pendant la **Journée** ou la nuit (couche sale, réveil nocturne, doudou perdu) et demande un **Soin**.
