@@ -1,0 +1,42 @@
+export type Sexe = 'fille' | 'garcon';
+
+export interface Bebe {
+  prenom: string;
+  sexe: Sexe;
+  ageSemaines: number;
+}
+
+/** Les 4 besoins immédiats du Bébé, en pourcentage (0 à 100). */
+export interface Jauges {
+  energie: number;
+  satiete: number;
+  proprete: number;
+  amusement: number;
+}
+
+export interface Journee {
+  /** Heure du Bébé, en minutes depuis minuit (8 h = 480). */
+  minute: number;
+  terminee: boolean;
+  planche: Case[];
+}
+
+/** Une vignette de la Planche. Les textes sont des clés de catalogue, traduites par l'interface. */
+export interface Case {
+  /** Heure du Bébé au début du Soin. */
+  minute: number;
+  soin: string;
+  /** Clé de la bulle du Bébé. */
+  bulle: string;
+  /** Clé de la voix off du Parent. */
+  voixOff: string;
+}
+
+export interface EtatPartie {
+  version: 1;
+  bebe: Bebe;
+  journee: Journee;
+  jauges: Jauges;
+  /** État du générateur pseudo-aléatoire, sauvegardé avec la partie. */
+  hasard: number;
+}

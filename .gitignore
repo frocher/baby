@@ -21,3 +21,9 @@ graft/.cache/
 
 # Logs
 *.log
+
+# Node / build
+node_modules/
+dist/
+playwright-report/
+test-results/

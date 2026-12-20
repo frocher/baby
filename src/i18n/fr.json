@@ -1,0 +1,65 @@
+{
+  "app.titre": "Bébé en Cases",
+  "app.sousTitre": "Trois ans à la planche à langer",
+  "app.chargement": "Chargement…",
+
+  "naissance.titre": "C'est le grand jour !",
+  "naissance.prenom": "Son prénom",
+  "naissance.sexe": "C'est…",
+  "naissance.fille": "une fille",
+  "naissance.garcon": "un garçon",
+  "naissance.valider": "Accueillir ton petit bout",
+
+  "bebe.ne": "{prenom} est {sexe, select, fille {née} other {né}} !",
+  "bebe.age": "{semaines, plural, =0 {{sexe, select, fille {nouveau-née} other {nouveau-né}}} one {# semaine} other {# semaines}}",
+
+  "heure": "{minutes, select, 00 {{heures} h} other {{heures} h {minutes}}}",
+
+  "jauges.titre": "Jauges",
+  "jauge.energie": "Énergie",
+  "jauge.satiete": "Satiété",
+  "jauge.proprete": "Propreté",
+  "jauge.amusement": "Amusement",
+  "jauge.pourcentage": "{pourcentage} %",
+
+  "soins.titre": "Soins",
+  "soin.calin": "Câlin",
+  "soin.nourrir": "Nourrir",
+  "soin.changer": "Changer",
+  "soin.coucher": "Coucher",
+  "soin.duree": "{duree} min",
+
+  "planche.titre": "La Planche du jour",
+  "planche.vide": "La Planche attend sa première Case.",
+  "journee.finie": "{prenom} dort à poings fermés. À demain !",
+
+  "case.recitatif": "{heure} — {soin}",
+
+  "case.calin.bulle.1": "Areuh !",
+  "case.calin.bulle.2": "Mmmh…",
+  "case.calin.bulle.3": "Gaaa !",
+  "case.calin.voixOff.1": "Tu {sexe, select, fille {la} other {le}} serres contre toi. Ça sent le lait et le bonheur.",
+  "case.calin.voixOff.2": "Un câlin, et le monde entier se calme.",
+  "case.calin.voixOff.3": "{prenom} se blottit dans ton cou.",
+
+  "case.nourrir.bulle.1": "Miam !",
+  "case.nourrir.bulle.2": "Glou glou…",
+  "case.nourrir.bulle.3": "Mmmmh !",
+  "case.nourrir.voixOff.1": "{prenom} tète comme si sa vie en dépendait. C'est un peu le cas.",
+  "case.nourrir.voixOff.2": "Le biberon descend à vue d'œil.",
+  "case.nourrir.voixOff.3": "Un petit rot plus tard, {prenom} a l'air {sexe, select, fille {ravie} other {ravi}}.",
+
+  "case.changer.bulle.1": "Aga ?",
+  "case.changer.bulle.2": "Pfff…",
+  "case.changer.bulle.3": "Hihi !",
+  "case.changer.voixOff.1": "Couche neuve, fesses au sec. Mission accomplie.",
+  "case.changer.voixOff.2": "{prenom} gigote comme un poisson pendant que tu {sexe, select, fille {la} other {le}} changes.",
+  "case.changer.voixOff.3": "Tu as évité le jet de justesse. Cette fois.",
+
+  "case.coucher.bulle.1": "Aaah…",
+  "case.coucher.bulle.2": "Mmm…",
+  "case.coucher.bulle.3": "Zzz…",
+  "case.coucher.voixOff.1": "Une berceuse, un bisou, et {prenom} s'endort.",
+  "case.coucher.voixOff.2": "Les paupières tombent. Bonne nuit, petit bout.",
+  "case.coucher.voixOff.3": "Tu sors à pas de loup. La Journée est finie."
+}

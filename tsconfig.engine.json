@@ -1,0 +1,10 @@
+{
+  "//": "Le moteur ne voit ni le DOM ni React : toute référence à window, document ou react casse la compilation.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/engine/**/*.ts"],
+  "exclude": ["src/engine/**/*.test.ts"]
+}

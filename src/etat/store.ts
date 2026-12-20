@@ -1,0 +1,57 @@
+import { create } from 'zustand';
+import { appliquerSoin, naitre, soinPossible, type EtatPartie, type Sexe, type SoinId } from '../engine';
+import { chargerPartie, enregistrerPartie } from './sauvegarde';
+
+interface Store {
+  /** Tant que la sauvegarde n'est pas relue, rien n'est affiché ni écrit. */
+  statut: 'chargement' | 'pret';
+  partie: EtatPartie | undefined;
+  demarrer: () => Promise<void>;
+  faireNaitre: (choix: { prenom: string; sexe: Sexe }) => Promise<void>;
+  soigner: (soin: SoinId) => Promise<void>;
+}
+
+export const useJeu = create<Store>((setState, getState) => {
+  /** Vrai pendant l'écriture d'un nouvel état : les Soins arrivés entre-temps sont ignorés. */
+  let enregistrementEnCours = false;
+
+  /**
+   * Enregistre puis affiche : ce que le Parent voit est toujours déjà sauvegardé,
+   * même s'il recharge la page aussitôt.
+   */
+  async function remplacer(calculer: () => EtatPartie | undefined) {
+    if (enregistrementEnCours) return;
+    const partie = calculer();
+    if (!partie) return;
+    enregistrementEnCours = true;
+    try {
+      await enregistrerPartie(partie);
+      setState({ partie });
+    } finally {
+      enregistrementEnCours = false;
+    }
+  }
+
+  return {
+    statut: 'chargement',
+    partie: undefined,
+
+    async demarrer() {
+      if (getState().statut === 'pret') return;
+      const partie = await chargerPartie();
+      setState({ statut: 'pret', partie });
+    },
+
+    async faireNaitre(choix) {
+      const [graine = 0] = crypto.getRandomValues(new Uint32Array(1));
+      await remplacer(() => naitre(choix, graine));
+    },
+
+    async soigner(soin) {
+      await remplacer(() => {
+        const { partie } = getState();
+        return partie && soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+      });
+    },
+  };
+});
