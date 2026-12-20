@@ -1364,6 +1364,8 @@
   "album.age": "à {age}",
   "album.enAvance": "en avance !",
   "album.bientot": "bientôt !",
+  "album.souvenirs": "Souvenirs",
+  "album.souvenirs.aucun": "Les petits bonheurs de {prenom} viendront se ranger ici.",
   "album.croissance": "Courbe de croissance",
   "album.croissance.resume": "{taille} cm à la naissance, {tailleActuelle} cm aujourd'hui",
   "album.doudou": "Doudou préféré",

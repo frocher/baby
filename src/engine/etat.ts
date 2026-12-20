@@ -108,6 +108,12 @@ export interface Case {
   scene?: string;
 }
 
+/** Un souvenir de l'Album : un Petit bonheur vécu, à l'âge où il est arrivé. */
+export interface Souvenir {
+  ageSemaines: number;
+  case: Case;
+}
+
 export interface EtatPartie {
   version: 1;
   bebe: Bebe;
@@ -128,6 +134,8 @@ export interface EtatPartie {
   sous: number;
   /** Les Premières fois vécues, dans l'ordre : l'Album les garde avec leur âge et leur Case. */
   premieresFois: PremiereFoisVecue[];
+  /** Les souvenirs de l'Album : le premier Petit bonheur de chaque sorte, avec son âge et sa Case. */
+  souvenirs: Souvenir[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
   doudouPrefereDecouvert: DoudouId | null;
   /**

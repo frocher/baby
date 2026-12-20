@@ -103,5 +103,7 @@ export function tirerUnPetitBonheur(etat: EtatPartie, duree: number): [EtatParti
   let cumul = 0;
   const id = possibles.find((_, i) => (cumul += poidsDes[i]!) > choix)!;
   const [vignette, hasard] = tirerCaseDEvenement(etat, apresChoix, id, expressionDuBebe(etat.jauges));
-  return [{ ...etat, hasard, journee: { ...journee, journal: [...journee.journal, vignette] } }, vignette];
+  const nouveau = !etat.souvenirs.some((s) => s.case.evenement === id);
+  const souvenirs = nouveau ? [...etat.souvenirs, { ageSemaines: etat.bebe.ageSemaines, case: vignette }] : etat.souvenirs;
+  return [{ ...etat, hasard, souvenirs, journee: { ...journee, journal: [...journee.journal, vignette] } }, vignette];
 }

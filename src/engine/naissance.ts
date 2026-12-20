@@ -82,6 +82,7 @@ export function naitre(
     deblocages: [],
     lassitude: {},
     premieresFois: [],
+    souvenirs: [],
     doudouPrefereDecouvert: null,
     doudouPrefere,
     doudousEcartes: [],

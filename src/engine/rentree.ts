@@ -6,7 +6,7 @@ import { ageDuBebe } from './age';
 import type { DoudouId } from './objets';
 import { recevoir, tirerLesCadeaux, type CadeauRecu, type CadeauId } from './cadeaux';
 import { epanouissementTotal } from './epanouissement';
-import type { Bebe, Case, CaseSpeciale, Epanouissement, EtatPartie, Journee, Naissance } from './etat';
+import type { Bebe, Case, CaseSpeciale, Epanouissement, EtatPartie, Journee, Naissance, Souvenir } from './etat';
 import type { Personnalite } from './personnalite';
 import type { PremiereFoisVecue } from './premieresFois';
 import { PRIME_DE_RENTREE, SEMAINES_PAR_JOURNEE, SEUILS_DES_MENTIONS } from './regles';
@@ -39,6 +39,7 @@ export interface AncienBebe {
   bebe: Bebe;
   naissance: Naissance;
   premieresFois: PremiereFoisVecue[];
+  souvenirs: Souvenir[];
   doudouPrefereDecouvert: DoudouId | null;
   bulletin: Bulletin;
 }
@@ -87,6 +88,7 @@ export function deviner(etat: EtatPartie, devinette: Personnalite): EtatPartie {
     bebe: { ...etat.bebe },
     naissance: etat.naissance,
     premieresFois: etat.premieresFois,
+    souvenirs: etat.souvenirs,
     doudouPrefereDecouvert: etat.doudouPrefereDecouvert,
     bulletin,
   };

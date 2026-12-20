@@ -98,6 +98,7 @@ const schemaPremieresFois = z.array(
     case: schemaCase,
   }),
 );
+const schemaSouvenirs = z.array(z.object({ ageSemaines: z.number().int().min(0), case: schemaCase }));
 const schemaNaissance = z.object({
   apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(TOUS_LES_CHEVEUX), yeux: z.enum(YEUX) }),
   date: z.string().optional(),
@@ -109,6 +110,7 @@ const schemaAncienBebe = z.object({
   bebe: z.object({ prenom: z.string().min(1), sexe: z.enum(['fille', 'garcon']), ageSemaines: z.number().int().min(0) }),
   naissance: schemaNaissance,
   premieresFois: schemaPremieresFois,
+  souvenirs: schemaSouvenirs.default([]),
   doudouPrefereDecouvert: schemaDoudou.nullable(),
   bulletin: z.object({
     epanouissement: schemaEpanouissement,
@@ -186,6 +188,7 @@ export const schemaPartie = z.object({
       }),
     )
     .default([]),
+  souvenirs: schemaSouvenirs.default([]),
   doudouPrefereDecouvert: schemaDoudou.nullable().default(null),
   doudouPrefere: schemaDoudou.nullable().default(null),
   doudousEcartes: z.array(schemaDoudou).default([]),

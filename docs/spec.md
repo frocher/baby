@@ -343,7 +343,7 @@ Détail : [« Écrans et navigation »](https://github.com/frocher/baby/issues/1
 
   Un Soin sans option se fait en un seul toucher. La feuille se ferme aussi par un bouton.
 - **Ordinateur** (≥ 900 px) : rail de navigation à gauche, Planche au centre, panneau de Soins permanent à droite (mêmes deux étapes).
-- **Album** : Premières fois (avec leur Case), courbe de croissance, Doudou préféré découvert, souvenirs, Case de naissance. **Famille** : les anciens Bébés, leur Album, leur Bulletin, les Trésors de famille.
+- **Album** : Premières fois (avec leur Case), courbe de croissance, Doudou préféré découvert, souvenirs (le premier Petit bonheur de chaque sorte, avec sa Case et l'âge du Bébé), Case de naissance. **Famille** : les anciens Bébés, leur Album, leur Bulletin, les Trésors de famille.
 
 ---
 
