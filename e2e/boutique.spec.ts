@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { auditer } from './accessibilite';
 import { faireNaitre } from './naissance';
 
 async function faireNaitreLou(page: Page) {
@@ -30,6 +31,7 @@ test.describe('sur mobile', () => {
     await expect(article(page, 'Lait')).toContainText('3 Journées restantes');
     await expect(article(page, 'Produits de toilette')).toContainText('plus rien');
     await expect(page.getByRole('note')).toContainText('produits de toilette');
+    await auditer(page, 'Boutique avec rappel de Mamie');
 
     // Acheter ne consomme pas de temps
     await article(page, 'Produits de toilette').getByRole('button', { name: /Acheter/ }).click();

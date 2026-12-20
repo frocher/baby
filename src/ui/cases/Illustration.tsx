@@ -41,9 +41,15 @@ export function Illustration({ scene, apparence, bebe, stade, expression, colori
 
   if (fichiers && manquante !== cleDeRendu) {
     const src = image && image.cle === cleDeRendu ? image.src : undefined;
+    const description = intl.formatMessage({ id: fichiers.description }, valeurs);
     return (
       <div className="illustration">
-        {src && <img className="scene" src={src} alt={intl.formatMessage({ id: fichiers.description }, valeurs)} />}
+        {/* La description est lue dès la pose de la Case, avant même que la scène soit recolorée. */}
+        {src ? (
+          <img className="scene" src={src} alt={description} />
+        ) : (
+          <span role="img" aria-label={description} />
+        )}
       </div>
     );
   }

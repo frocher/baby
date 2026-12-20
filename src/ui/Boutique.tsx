@@ -65,7 +65,7 @@ function Boutique({ partie }: { partie: EtatPartie }) {
 
   return (
     <main className="planche boutique" id="boutique">
-      <h2>
+      <h2 data-titre-ecran>
         <FormattedMessage id="ecran.boutique" />
       </h2>
       {replique && guidageMamie && (

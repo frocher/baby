@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   alimentParDefaut,
@@ -32,8 +32,17 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
   const soigner = useJeu((s) => s.soigner);
   const [soinChoisi, setSoinChoisi] = useState<SoinId>();
   const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
+  // Au retour sur la grille, le focus revient au bouton du Soin qu'on vient de quitter.
+  const [aRefocaliser, setARefocaliser] = useState<SoinId>();
+  const boutons = useRef(new Map<SoinId, HTMLButtonElement>());
+  useEffect(() => {
+    if (soinChoisi || !aRefocaliser) return;
+    boutons.current.get(aRefocaliser)?.focus();
+    setARefocaliser(undefined);
+  }, [soinChoisi, aRefocaliser]);
 
   function faire(soin: SoinId, options: OptionsDeSoin = {}) {
+    if (soinChoisi) setARefocaliser(soin);
     setSoinChoisi(undefined);
     quandFait?.();
     void soigner(soin, options);
@@ -46,7 +55,10 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
         partie={partie}
         soin={soinChoisi}
         valider={(options) => faire(soinChoisi, options)}
-        retour={() => setSoinChoisi(undefined)}
+        retour={() => {
+          setARefocaliser(soinChoisi);
+          setSoinChoisi(undefined);
+        }}
       />
     );
   }
@@ -63,6 +75,10 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
         {SOINS_DISPONIBLES.map((soin) => (
           <li key={soin}>
             <button
+              ref={(bouton) => {
+                if (bouton) boutons.current.set(soin, bouton);
+                else boutons.current.delete(soin);
+              }}
               type="button"
               className={soin === conseil ? 'soin-conseille' : undefined}
               data-conseille={soin === conseil || undefined}
@@ -117,6 +133,8 @@ function OptionsDuSoin({
   }));
   const duree = dureeDuSoin(partie, soin, options);
   const nomDuSoin = intl.formatMessage({ id: `soin.${soin}` });
+  const titre = useRef<HTMLHeadingElement>(null);
+  useEffect(() => titre.current?.focus(), []);
 
   return (
     <form
@@ -126,7 +144,10 @@ function OptionsDuSoin({
         valider(options);
       }}
     >
-      <h3>{nomDuSoin}</h3>
+      {/* Le focus suit le Parent dans la seconde étape. */}
+      <h3 tabIndex={-1} ref={titre}>
+        {nomDuSoin}
+      </h3>
       {choix.durees.length > 0 && (
         <fieldset>
           <legend>

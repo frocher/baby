@@ -7,10 +7,18 @@ import { z } from 'zod';
  * Ajouter un réglage : un champ dans `schemaReglages` avec `.default(valeur)`. Les préférences
  * déjà enregistrées le reçoivent au chargement, sans migration.
  */
+export const TAILLES_DE_TEXTE = ['normal', 'grand', 'tresGrand'] as const;
+export const ANIMATIONS = ['appareil', 'reduites', 'normales'] as const;
+
 const schemaReglages = z.object({
-  // Emplacements prévus : son (#38), accessibilité (#39).
   /** Mamie met en évidence le Soin conseillé et glisse ses répliques de première visite. */
   guidageMamie: z.boolean().default(true),
+  /** Accessibilité (#39) : la Planche se réorganise quand le texte grandit. */
+  tailleTexte: z.enum(TAILLES_DE_TEXTE).catch('normal').default('normal'),
+  /** Police sans empattement à la place du lettrage BD. */
+  policeLisible: z.boolean().catch(false).default(false),
+  /** « appareil » suit `prefers-reduced-motion`. */
+  animations: z.enum(ANIMATIONS).catch('appareil').default('appareil'),
 });
 
 const schemaSuiviSauvegarde = z.object({
