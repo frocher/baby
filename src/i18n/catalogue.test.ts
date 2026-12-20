@@ -1,6 +1,20 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
-import { clesDeTexteDeMamie, clesDeTexteDeNaissance, clesDeTexteDesCases, CONSOMMABLES, EQUIPEMENTS, SOINS_DISPONIBLES } from '../engine';
+import {
+  CHAUSSURES_DE_MARCHE,
+  clesDeTexteDeMamie,
+  clesDeTexteDeNaissance,
+  clesDeTexteDesCases,
+  COLORIS_DE_TENUE,
+  CONSOMMABLES,
+  DOMAINES,
+  DOUDOUS,
+  EQUIPEMENTS,
+  JOUETS_ET_LIVRES,
+  METEOS,
+  SAISONS,
+  SOINS_DISPONIBLES,
+} from '../engine';
 import fr from './fr.json';
 
 const messages: Record<string, string> = fr;
@@ -31,12 +45,24 @@ describe('Catalogue fr', () => {
     expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });
 
+  it('nomme chaque jouet, livre, doudou, tenue, Coloris et Météo (#30)', () => {
+    const cles = [
+      ...[...Object.keys(JOUETS_ET_LIVRES), ...DOUDOUS, CHAUSSURES_DE_MARCHE].map((objet) => `objet.${objet}`),
+      ...SAISONS.map((saison) => `tenue.${saison}`),
+      ...COLORIS_DE_TENUE.map((coloris) => `coloris.${coloris}`),
+      ...METEOS.map((meteo) => `meteo.${meteo}`),
+      ...DOMAINES.map((domaine) => `domaine.${domaine}`),
+    ];
+
+    expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
+  });
+
   it('nomme chaque Soin', () => {
     expect(SOINS_DISPONIBLES.filter((soin) => !(`soin.${soin}` in messages))).toEqual([]);
   });
 
   it.each(['fille', 'garcon'])('formate chaque message pour un Bébé %s', (sexe) => {
-    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026', actuel: 'Max', titre: 'Premier sourire', sous: 50, taille: 50, tailleActuelle: 61, doudou: 'Lapinou', prix: 50, journees: 2, liste: 'de couches', qualite: 'bon' };
+    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026', actuel: 'Max', titre: 'Premier sourire', sous: 50, taille: 50, tailleActuelle: 61, doudou: 'Lapinou', prix: 50, journees: 2, liste: 'de couches', qualite: 'bon', objet: 'Hochet', stade: '0-6', domaine: 'motricité', meteo: 'Grand soleil', coloris: 'sauge', tenue: 'Tenue d\'été' };
     for (const [cle, message] of Object.entries(messages)) {
       const texte = new IntlMessageFormat(message, 'fr').format(valeurs);
       expect(texte, cle).not.toMatch(/[{}]/);

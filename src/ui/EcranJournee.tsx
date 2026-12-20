@@ -11,6 +11,7 @@ import {
   type EtatPartie,
   type Jauges,
 } from '../engine';
+import { colorisPorte } from './apparence/palettes';
 import { BoutonSon } from './BoutonSon';
 import { expressionDuFilet } from './cases/filet';
 import { Illustration } from './cases/Illustration';
@@ -63,6 +64,11 @@ export function EnTete({ partie }: { partie: EtatPartie }) {
         <p className="sous" data-testid="sous">
           <FormattedMessage id="sous.montant" values={{ sous: partie.sous }} />
         </p>
+        {journee.meteo && (
+          <p className="meteo" data-testid="meteo">
+            <FormattedMessage id="meteo.annonce" values={{ meteo: intl.formatMessage({ id: `meteo.${journee.meteo}` }) }} />
+          </p>
+        )}
       </div>
       <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
         {JAUGES.map(({ nom, icone }) => {
@@ -103,6 +109,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <Illustration
             scene={journee.ouverture.scene}
             apparence={partie.naissance.apparence}
+            coloris={colorisPorte(partie)}
             bebe={bebe}
             stade={stadeDuBebe(bebe.ageSemaines)}
             expression="content"
@@ -161,6 +168,7 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
       <Illustration
         scene={vignette.scene}
         apparence={partie.naissance.apparence}
+        coloris={colorisPorte(partie)}
         bebe={bebe}
         stade={stadeDuBebe(bebe.ageSemaines)}
         expression={expressionDuFilet(vignette)}
@@ -208,12 +216,13 @@ export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe
   return (
     <p className="recitatif">
       <FormattedMessage
-        id="case.recitatif"
+        id={vignette.objet ? 'case.recitatifAvecObjet' : 'case.recitatif'}
         values={{
           heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
           soin: intl.formatMessage({
             id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
           }),
+          ...(vignette.objet && { objet: intl.formatMessage({ id: `objet.${vignette.objet}` }) }),
         }}
       />
     </p>

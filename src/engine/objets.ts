@@ -127,7 +127,7 @@ export const COLORIS_DE_TENUE = ['sauge', 'ciel', 'coquelicot', 'moutarde', 'lav
 export type ColorisDeTenue = (typeof COLORIS_DE_TENUE)[number];
 
 /** Les chaussures de marche, en vente dès « Premiers pas » : bonus à la Balade. */
-export const CHAUSSURES_DE_MARCHE = 'chaussuresDeMarche';
+export const CHAUSSURES_DE_MARCHE = 'chaussuresDeMarche' as const;
 export type ChaussuresId = typeof CHAUSSURES_DE_MARCHE;
 
 /** Une tenue d'un Stade passé est « trop petite » : elle reste dans l'armoire. */
