@@ -10,6 +10,7 @@ import {
   type EtatPartie,
   type LieuDeMamie,
   type MomentLocal,
+  type OptionsDeSoin,
   type SoinId,
 } from '../engine';
 import { dateLocale, graineAleatoire } from './hasard';
@@ -21,7 +22,7 @@ interface EtatDuJeu {
   partie: EtatPartie | undefined;
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
-  soigner: (soin: SoinId) => Promise<void>;
+  soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
   /** Réglage « guidage de Mamie ». */
   reglerGuidage: (actif: boolean) => Promise<void>;
   /** Première visite d'un lieu : renvoie la réplique de Mamie, une seule fois. */
@@ -89,14 +90,14 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
       await remplacer(() => ouvrir(naitre(choix, graineAleatoire(), dateLocale(new Date())), maintenant()));
     },
 
-    async soigner(soin) {
+    async soigner(soin, options = {}) {
       await remplacer(() => {
         const { partie } = getState();
         if (!partie) return undefined;
         // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
         const ouverte = ouvrir(partie, maintenant());
         if (ouverte !== partie) return ouverte;
-        return soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        return soinPossible(partie, soin, options) ? appliquerSoin(partie, soin, options).etat : undefined;
       });
     },
 

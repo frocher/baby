@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
 import { EcranAlbum } from './EcranAlbum';
 import { EcranJournee } from './EcranJournee';
@@ -13,6 +14,7 @@ export function App() {
   return (
     <IntlProvider locale="fr" messages={fr}>
       <Jeu />
+      <Credits />
     </IntlProvider>
   );
 }
@@ -46,13 +48,14 @@ function Jeu() {
       </p>
     );
   }
+  const navigation = <Navigation ecran={ecran} onChange={setEcran} />;
   if (!partie) {
     return accueilTermine ? <EcranNaissance /> : <EcranAccueil onTermine={() => setAccueilTermine(true)} />;
   }
   return (
     <>
-      <Navigation ecran={ecran} onChange={setEcran} />
-      {ecran === 'journee' && <EcranJournee partie={partie} />}
+      {ecran === 'journee' && <EcranJournee partie={partie} navigation={navigation} />}
+      {ecran !== 'journee' && navigation}
       {ecran === 'album' && <EcranAlbum partie={partie} />}
       {ecran === 'reglages' && <EcranReglages partie={partie} />}
     </>

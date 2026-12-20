@@ -36,5 +36,8 @@ export function naitre(choix: ChoixDeNaissance, graine: number, date?: string): 
       cri: `naissance.cri.${cri + 1}`,
     },
     mamie: { guidage: true, premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
+    deblocages: [],
+    lassitude: {},
+    epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
   };
 }

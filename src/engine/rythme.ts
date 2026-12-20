@@ -1,5 +1,11 @@
 import type { EtatPartie } from './etat';
-import { DEBUT_JOURNEE, ENERGIE_AU_REVEIL, MALUS_COUCHER_RATE, SEMAINES_PAR_JOURNEE } from './regles';
+import {
+  DEBUT_JOURNEE,
+  ENERGIE_AU_REVEIL,
+  MALUS_COUCHER_RATE,
+  OUBLI_DE_LA_LASSITUDE,
+  SEMAINES_PAR_JOURNEE,
+} from './regles';
 
 /** Date et heure locales de l'appareil, telles que l'interface les lit à l'ouverture. */
 export interface MomentLocal {
@@ -42,8 +48,18 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   return {
     ...etat,
     jauges: { ...etat.jauges, energie },
+    lassitude: oublier(etat.lassitude),
     bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
     mamie: { ...etat.mamie, premiereJournee: false },
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
   };
+}
+
+/** La Lassitude s'atténue chaque nuit. */
+function oublier(lassitude: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(lassitude)
+      .map(([objet, utilisations]) => [objet, Math.floor(utilisations * OUBLI_DE_LA_LASSITUDE)] as const)
+      .filter(([, utilisations]) => utilisations > 0),
+  );
 }

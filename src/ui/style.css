@@ -113,14 +113,15 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Journée */
+/* Journée : en-tête, Planche, barre d'onglets en bas et bouton « ＋ Soin » sur mobile */
 .journee {
   display: grid;
   grid-template-areas:
     'en-tete'
-    'planche'
-    'soins';
+    'planche';
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
+  padding-bottom: 4rem;
 }
 
 .en-tete {
@@ -239,30 +240,103 @@ button:disabled {
   font-style: italic;
 }
 
-.soins {
-  grid-area: soins;
-  position: sticky;
-  bottom: 0;
-  padding: 0.75rem 1rem;
+.bilan {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.expression {
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+.navigation {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
   background: var(--papier);
   border-top: 2px solid var(--encre);
 }
 
-.soins h2 {
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
+.navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-around;
 }
 
-.soins ul {
+.navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  min-width: 44px;
+  padding: 0 1rem;
+  color: var(--encre);
+  font-weight: 600;
+}
+
+.navigation a[aria-current='page'] {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 4px;
+}
+
+.ajouter-soin {
+  position: fixed;
+  right: 1rem;
+  bottom: 4.5rem;
+  z-index: 3;
+  padding: 0 1.25rem;
+  min-height: 3.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--encre);
+}
+
+.feuille-soins {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 4;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--papier);
+  border-top: 3px solid var(--encre);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2);
+}
+
+.feuille-en-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.feuille-en-tete button {
+  padding: 0 0.75rem;
+}
+
+.soins h2,
+.feuille-soins h2 {
+  font-size: 1rem;
+}
+
+.grille-soins {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   gap: 0.5rem;
 }
 
-.soins button {
+.grille-soins button {
   width: 100%;
   display: grid;
   padding: 0.25rem 0.5rem;
@@ -277,23 +351,83 @@ button:disabled {
   color: var(--encre-douce);
 }
 
+.options-soin {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.options-soin h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.options-soin fieldset {
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.options-soin .choix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+
+.valider-soin {
+  padding: 0.25rem 0.75rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.valider-soin:disabled {
+  color: var(--encre-douce);
+}
+
+/* Ordinateur : rail à gauche, Planche au centre, panneau de Soins permanent à droite */
 @media (min-width: 900px) {
   .journee {
-    grid-template-columns: 1fr 16rem;
+    grid-template-columns: 9rem 1fr 18rem;
     grid-template-rows: auto 1fr;
     grid-template-areas:
-      'en-tete en-tete'
-      'planche soins';
+      'en-tete en-tete en-tete'
+      'navigation planche soins';
+    padding-bottom: 0;
+  }
+
+  .navigation {
+    grid-area: navigation;
+    position: static;
+    border-top: none;
+    border-right: 2px solid var(--encre);
+  }
+
+  .navigation ul {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0.75rem 0;
+  }
+
+  .navigation a {
+    justify-content: flex-start;
   }
 
   .soins {
-    position: static;
-    border-top: none;
+    grid-area: soins;
+    padding: 0.75rem 1rem;
     border-left: 2px solid var(--encre);
   }
 
-  .soins ul {
-    grid-template-columns: 1fr;
+  .soins h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .grille-soins {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -430,31 +564,30 @@ button.lien {
   font-style: italic;
 }
 
-.soins button.soin-conseille {
+.grille-soins button.soin-conseille {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent);
 }
 
-/* Navigation entre écrans */
-.navigation ul {
-  list-style: none;
-  margin: 0;
-  padding: 0.5rem 1rem;
-  display: flex;
-  gap: 0.5rem;
-  border-bottom: 2px solid var(--encre);
+/* Navigation entre écrans : des boutons, mêmes styles que les onglets */
+.navigation button {
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: none;
+  background: none;
+  font-weight: 600;
 }
 
 .navigation button[aria-current='page'] {
-  background: var(--fond-case);
-  font-weight: 600;
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 4px;
 }
 
 .album,
 .reglages {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem 1rem 5rem;
   display: grid;
   gap: 1rem;
 }
@@ -464,4 +597,42 @@ button.lien {
   gap: 0.5rem;
   align-items: center;
   min-height: 44px;
+}
+
+/* Son (#38) */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bouton-son {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 1.25rem;
+  background: none;
+  border: 2px solid var(--encre);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.credits {
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.credits summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.credits h2 {
+  font-size: 1rem;
 }

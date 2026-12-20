@@ -30,7 +30,7 @@ describe('Guidage de Mamie', () => {
   it.each([
     ['satiete', 'nourrir'],
     ['proprete', 'changer'],
-    ['amusement', 'calin'],
+    ['amusement', 'jouer'],
   ] as const)('quand la %s est la plus basse, Mamie conseille %s', (jauge, soin) => {
     const etat = avecJauges(nouveauNe(), { ...pleines, [jauge]: 20 });
 
