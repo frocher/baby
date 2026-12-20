@@ -75,5 +75,17 @@ L'historique permanent du **Bébé** : ses **Premières fois**, sa courbe de cro
 _À éviter_ : historique, fiche, carnet
 
 **Rentrée** :
-La fin de l'enfance jouable, quand le **Bébé** part à l'école à 3 ans. Après la Rentrée, plus aucun **Soin** n'est possible sur lui.
+La fin de l'enfance jouable, quand le **Bébé** part à l'école à 3 ans. Après la Rentrée, plus aucun **Soin** n'est possible sur lui : il rejoint la **Famille** et un nouveau **Bébé** naît.
 _À éviter_ : départ à l'école, fin de partie, uniforme
+
+**Bulletin de Rentrée** :
+Le bilan remis à la **Rentrée** : **Épanouissement** par **Domaine**, **Premières fois** et leur âge, **Personnalité** révélée, **Mention** et comparaison avec les bébés précédents de la **Famille**.
+_À éviter_ : bilan, rapport, score, uniforme
+
+**Mention** :
+Un des quatre niveaux du **Bulletin de Rentrée**, fixé par des seuils absolus d'**Épanouissement** total. Aucune mention n'est dévalorisante.
+_À éviter_ : note, rang, uniforme, couleur
+
+**Famille** :
+L'ensemble des anciens **Bébés** du **Parent**, partis à la **Rentrée**, dont on peut encore consulter l'**Album** et le **Bulletin de Rentrée**.
+_À éviter_ : galerie, collection, historique
