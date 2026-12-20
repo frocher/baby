@@ -94,6 +94,15 @@ describe('Épanouissement', () => {
     expect(gain(avance, 'nourrir')).toBeLessThan(gain(debutant, 'nourrir') * 0.75);
   });
 
+  it.each(['changer', 'pot'] as const)('%s ne fait progresser qu\'à la mesure du besoin : un Bébé propre n\'apprend rien', (soin) => {
+    const sale = gain(avecJauges({ ...partout(70), proprete: 20 }), soin);
+    const presquePropre = gain(avecJauges({ ...partout(70), proprete: 85 }), soin);
+    const propre = gain(avecJauges({ ...partout(70), proprete: 100 }), soin);
+
+    expect(presquePropre).toBeLessThan(sale / 2);
+    expect(propre).toBe(0);
+  });
+
   it('jouer plus longtemps fait gagner plus, mais moins que proportionnellement', () => {
     const courte = gain(nouveauNe(), 'jouer', { duree: 15 });
     const longue = gain(nouveauNe(), 'jouer', { duree: 60 });

@@ -131,13 +131,18 @@ interface DefinitionSoin {
   emplacement?: Emplacement;
   /** Les Stades où le Soin peut se donner, s'ils ne le sont pas tous. */
   stades?: readonly Stade[];
+  /**
+   * Le Soin répond au besoin de cette Jauge : il ne fait progresser qu'à la mesure de ce besoin
+   * (changer un Bébé déjà propre ne lui apprend rien).
+   */
+  besoin?: keyof Jauges;
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: { doudou: true },
-  changer: { consomme: 'couches', emplacement: 'tableALanger' },
-  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'] },
+  changer: { consomme: 'couches', emplacement: 'tableALanger', besoin: 'proprete' },
+  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'], besoin: 'proprete' },
   nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
   histoire: { lassant: 'livre' },
   jouer: { lassant: 'jouet' },
@@ -442,7 +447,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
-  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
+  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations) * partDuBesoin(etat, soin);
   const gainsDuSoin =
     aliment && dansLesPortions(etat, aliment)
       ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
@@ -563,6 +568,14 @@ function dansLesPortions(etat: EtatPartie, aliment: Aliment): boolean {
   const recommandees = tranche?.portions[aliment] ?? 0;
   const mangees = etat.journee.journal.filter((vignette) => vignette.aliment === aliment).length;
   return mangees < recommandees;
+}
+
+/** La part de l'effet du Soin dont le Bébé avait besoin (1 pour un Soin qui ne répond à aucune Jauge). */
+function partDuBesoin(etat: EtatPartie, soin: SoinId): number {
+  const jauge = SOINS[soin].besoin;
+  const effet = jauge === undefined ? undefined : CALIBRAGE_DES_SOINS[soin].effet[jauge];
+  if (jauge === undefined || effet === undefined || effet <= 0) return 1;
+  return Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / effet));
 }
 
 function facteurDeLassitude(utilisations: number): number {
