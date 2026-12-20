@@ -121,3 +121,29 @@ describe('Fatigue selon le Stade', () => {
     expect(energieApresHistoire(nouveauNe())).toBeLessThan(energieApresHistoire(deuxAns));
   });
 });
+
+describe('Trésors de famille dans les textes des Cases (spec §8)', () => {
+  /** Les voix off des Câlins d'une Journée, sur plusieurs graines. */
+  function voixOffDesCalins(objets: EtatPartie['objets']): string[] {
+    return [1, 2, 3, 4, 5, 6, 7, 8].flatMap((graine) => {
+      let etat: EtatPartie = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, graine), objets };
+      const lues: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        etat = appliquerSoin(etat, 'calin').etat;
+        lues.push(etat.journee.journal.at(-1)!.voixOff);
+      }
+      return lues;
+    });
+  }
+
+  it('la malle aux souvenirs se glisse parfois dans la voix off d\'un Câlin, au plus une fois par Journée', () => {
+    const lues = voixOffDesCalins(['malleAuxSouvenirs']);
+
+    expect(lues).toContain('case.tresor.malleAuxSouvenirs');
+    expect(lues.filter((v) => v === 'case.tresor.malleAuxSouvenirs').length).toBeLessThanOrEqual(8);
+  });
+
+  it('sans le Trésor, jamais', () => {
+    expect(voixOffDesCalins([])).not.toContain('case.tresor.malleAuxSouvenirs');
+  });
+});

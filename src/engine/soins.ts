@@ -1,4 +1,5 @@
 import { rangDuStade, STADES, stadeDe, type Stade } from './age';
+import type { TresorId } from './cadeaux';
 import { couchesOuCulottes, qualiteDeLEmplacement, type Emplacement } from './boutique';
 import {
   CHAUSSURES_DE_MARCHE,
@@ -200,6 +201,27 @@ function voixOffDuSujet(sujet: SujetDeCase, stade: Stade): string[] {
     : variantes(`case.${sujet}.voixOff`, VARIANTES_D_UN_EVENEMENT);
 }
 
+/**
+ * Les Trésors de famille apparaissent dans les textes des Cases (spec §8) : chacun a sa voix off,
+ * qui rejoint celles de son Soin quand la Famille le possède (au plus une fois par Journée, comme
+ * toute voix off). Le doudou tricoté par Mamie, lui, accompagne déjà les Câlins et les Siestes.
+ */
+export const SOIN_DU_TRESOR: Readonly<Record<Exclude<TresorId, 'doudouTricote'>, SoinId>> = {
+  boiteAMusique: 'coucher',
+  timbaleEnArgent: 'nourrir',
+  couvertureEnPatchwork: 'sieste',
+  chevalABascule: 'jouer',
+  carillonEnBois: 'changer',
+  livreDeMamie: 'histoire',
+  malleAuxSouvenirs: 'calin',
+};
+
+function voixOffDesTresors(etat: Pick<EtatPartie, 'objets'>, sujet: SujetDeCase): string[] {
+  return (Object.entries(SOIN_DU_TRESOR) as [TresorId, SoinId][])
+    .filter(([tresor, soin]) => soin === sujet && etat.objets.includes(tresor))
+    .map(([tresor]) => `case.tresor.${tresor}`);
+}
+
 const TONS: readonly TonDeLIndice[] = ['enthousiaste', 'boudeuse'];
 
 /** La bulle qui trahit la Personnalité : une enthousiaste et une boudeuse par Soin, palier et Domaine lié. */
@@ -237,6 +259,7 @@ export function clesDeTexteDesCases(): string[] {
     ...desEvenements,
     ...BOUDERIES_DU_DOUDOU,
     ...RETROUVAILLES_DU_DOUDOU,
+    ...Object.keys(SOIN_DU_TRESOR).map((tresor) => `case.tresor.${tresor}`),
     ...clesDeTexteDesPremieresFois(),
     ...clesDeTexteDesAnniversaires(),
     ...clesDeTexteDeLaRentree().filter((cle) => cle.startsWith('case.')),
@@ -610,7 +633,7 @@ export function tirerCase(
   textes: { bulles?: readonly string[]; voixOff?: readonly string[] } = {},
 ): [Case, Hasard] {
   const bulles = textes.bulles ?? bullesDuSujet(sujet, palierDuBebe(etat));
-  const voixOff = textes.voixOff ?? voixOffDuSujet(sujet, stadeDe(etat));
+  const voixOff = textes.voixOff ?? [...voixOffDuSujet(sujet, stadeDe(etat)), ...voixOffDesTresors(etat, sujet)];
   const [i, apresBulle] = tirerEntier(hasard, bulles.length);
   const dejaLues = etat.journee.journal.map((vignette) => vignette.voixOff);
   const [voix, apresVoixOff] = tirerSansRepeter(apresBulle, voixOff, dejaLues);
