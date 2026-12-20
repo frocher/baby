@@ -43,6 +43,14 @@ _À éviter_ : caractère, classe
 **Doudou préféré** :
 Le doudou que le **Bébé** préfère parmi ceux qu'il possède, caché jusqu'à ce que le **Parent** le découvre. C'est lui que le **Bébé** perd lors de l'**Événement** « doudou perdu ».
 
+**Naissance** :
+L'arrivée d'un nouveau **Bébé**, où le **Parent** choisit son prénom, son sexe (fille ou garçon) et son apparence (peau, cheveux, yeux). Ces choix ne changent plus ensuite. Elle laisse une **Case** de naissance en tête de l'**Album**.
+_À éviter_ : création de personnage, nouvelle partie
+
+**Mamie** :
+La grand-mère du **Bébé**, seul personnage récurrent en dehors du **Parent** et des **Bébés**. Elle guide le **Parent** pendant sa toute première **Journée**, offre le **Trousseau de naissance** et dépose le **Colis de Mamie**.
+_À éviter_ : tutoriel, guide, assistant, mascotte
+
 **Lassitude** :
 La baisse d'**Épanouissement** gagné quand on répète le même livre ou le même jouet.
 _À éviter_ : ennui, usure (l'usure concerne l'état des objets)
