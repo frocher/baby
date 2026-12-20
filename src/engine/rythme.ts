@@ -29,12 +29,21 @@ export interface MomentLocal {
 /** Heure locale à laquelle commence un nouveau jour de jeu. */
 const HEURE_DU_LENDEMAIN = 4;
 
+/**
+ * Une date au format AAAA-MM-JJ : le seul format des jours de jeu et des dates réelles de la partie.
+ * L'ordre alphabétique de ces chaînes est l'ordre chronologique.
+ */
+export function formaterJour({ annee, mois, jour }: Pick<MomentLocal, 'annee' | 'mois' | 'jour'>): string {
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `${String(annee).padStart(4, '0')}-${deux(mois)}-${deux(jour)}`;
+}
+
 /** La date locale décalée de 4 h : avant 4 h du matin, on est encore la veille. */
 export function jourDeJeu(moment: MomentLocal): string {
   const decalage = moment.heure < HEURE_DU_LENDEMAIN ? 1 : 0;
   // Date.UTC normalise le jour 0 en dernier jour du mois précédent ; aucun fuseau n'intervient.
   const date = new Date(Date.UTC(moment.annee, moment.mois - 1, moment.jour - decalage));
-  return date.toISOString().slice(0, 10);
+  return formaterJour({ annee: date.getUTCFullYear(), mois: date.getUTCMonth() + 1, jour: date.getUTCDate() });
 }
 
 /**

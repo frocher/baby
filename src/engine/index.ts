@@ -49,7 +49,7 @@ export {
 export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, TenueId } from './objets';
 export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
-export { jourDeJeu, ouvrir } from './rythme';
+export { formaterJour, jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
 export {
   cheveuxDisponibles,

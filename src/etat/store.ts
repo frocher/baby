@@ -22,11 +22,11 @@ import {
   type ChoixDeNaissance,
   type EtatPartie,
   type LieuDeMamie,
-  type MomentLocal,
   type OptionsDeSoin,
-  type SoinId,
+  type SoinId
 } from '../engine';
-import { dateLocale, graineAleatoire } from './hasard';
+import { graineAleatoire } from './hasard';
+import { dateLocale, maintenant } from './horloge';
 import { preparerFichierExport, type FichierExport } from './instantane';
 import { lirePreferences, type Preferences, type SuiviSauvegarde } from './preferences';
 import { chargerPartie, chargerPreferences, enregistrerPartie, enregistrerPreferences } from './sauvegarde';
@@ -69,18 +69,6 @@ interface EtatDuJeu {
   signalerRentree: () => Promise<void>;
   /** Modifie les réglages (son, guidage, accessibilité…) et les enregistre. */
   modifierReglages: (changements: Partial<Preferences['reglages']>) => Promise<void>;
-}
-
-/** La date et l'heure locales de l'appareil : le moteur, lui, ne lit jamais l'horloge. */
-function maintenant(): MomentLocal {
-  const date = new Date();
-  return {
-    annee: date.getFullYear(),
-    mois: date.getMonth() + 1,
-    jour: date.getDate(),
-    heure: date.getHours(),
-    minute: date.getMinutes(),
-  };
 }
 
 export const useJeu = create<EtatDuJeu>((setState, getState) => {

@@ -1,4 +1,5 @@
 import type { EtatPartie } from '../engine';
+import { dateLocale } from './horloge';
 import { MIGRATIONS, VERSION_ACTUELLE, migrer } from './migrations';
 import { schemaPartie } from './schema';
 
@@ -27,7 +28,7 @@ export interface FichierExport {
 }
 
 export function preparerFichierExport(partie: EtatPartie, le: Date): FichierExport {
-  const jour = le.toISOString().slice(0, 10);
+  const jour = dateLocale(le);
   const prenom = partie.bebe.prenom
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
