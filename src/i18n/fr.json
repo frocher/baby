@@ -53,7 +53,7 @@
   "mamie.trousseau.voixOff.1": "Mamie {sexe, select, fille {la} other {le}} couvre de bisous. « Pour le reste, la Boutique s'en occupera. »",
   "mamie.trousseau.bulle.2": "J'ai apporté le Trousseau : de quoi dormir, se laver, se changer, et un doudou pour les câlins.",
   "mamie.trousseau.voixOff.2": "Mamie dépose ses paquets et file voir {prenom}. « Le reste, tu le trouveras à la Boutique. »",
-  "mamie.trousseau.bulle.3": "Un berceau, une table à langer, une baignoire… et le plus important : un doudou !",
+  "mamie.trousseau.bulle.3": "Voici ton Trousseau : un berceau, une table à langer, une baignoire… et le plus important, un doudou !",
   "mamie.trousseau.voixOff.3": "Mamie {sexe, select, fille {la} other {le}} trouve magnifique, évidemment. « Pour la suite, il y a la Boutique. »",
   "mamie.conseil.calin": "Mamie : « {prenom} s'ennuie un peu. Un câlin ? »",
   "mamie.conseil.nourrir": "Mamie : « {sexe, select, fille {Elle} other {Il}} a faim, donne-lui à manger. »",
