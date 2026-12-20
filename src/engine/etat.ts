@@ -73,13 +73,16 @@ export interface CaseSpeciale {
  */
 export type Coucher = 'soigne' | 'bacle' | 'force';
 
-/** L'expression du Bébé : une Jauge à 0 % le fait pleurer (faim, fatigue) ou se mettre en colère (couche sale, ennui). */
+/** L'expression du Bébé : une Jauge à 0 % le fait pleurer (satiété, énergie) ou se mettre en colère (propreté, amusement). */
 export type Expression = 'content' | 'pleurs' | 'colere';
 
-/** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
-/** Ce qui arrive sans être un Soin et se raconte dans une Case : le colis de Mamie, les Imprévus, les Petits bonheurs. */
-export type Evenement = 'colisDeMamie' | ImprevuId | ImprevuDeLaNuit | PetitBonheurId | 'rentree';
+/** Un Événement : un Imprévu (de la Journée ou de la nuit) ou un Petit bonheur. */
+export type Evenement = ImprevuId | ImprevuDeLaNuit | PetitBonheurId;
 
+/** Les Cases spéciales posées dans le Journal sans être ni un Soin ni un Événement. */
+export type SpecialeDuJournal = 'colisDeMamie' | 'rentree';
+
+/** Une vignette de la Planche. Les textes sont des clés de catalogue, traduites par l'interface. */
 export interface Case {
   /** Heure du Bébé au début du Soin (ou à laquelle arrive la Case spéciale). */
   minute: number;
@@ -88,6 +91,8 @@ export interface Case {
   /** Grande Case d'une Première fois, posée juste après le Soin qui l'a déclenchée. */
   premiereFois?: PremiereFoisId;
   evenement?: Evenement;
+  /** Case spéciale du Journal : le colis de Mamie, la scène de Rentrée. */
+  speciale?: SpecialeDuJournal;
   /** Clé de la bulle du Bébé. */
   bulle: string;
   /** Clé de la voix off du Parent. */
@@ -113,8 +118,9 @@ export interface EtatPartie {
   deblocages: Deblocage[];
   epanouissement: Epanouissement;
   /**
-   * Lassitude : nombre d'utilisations récentes de chaque jouet ou livre (par identifiant d'objet).
-   * La Journée suivante (#27) doit l'effacer en 2 Journées environ.
+   * Lassitude : nombre d'utilisations récentes de chaque jouet ou livre, par clé `<soin>:<objet>`
+   * (`jouer:` ou `histoire:` pour un jeu ou une histoire « sans rien », lassants eux aussi ; voir
+   * `cleDeLassitude`). Chaque nuit l'atténue : elle s'efface en 2 Journées environ.
    */
   lassitude: Record<string, number>;
   /** Les Sous du Parent. */
@@ -122,12 +128,12 @@ export interface EtatPartie {
   /** Les Premières fois vécues, dans l'ordre : l'Album les garde avec leur âge et leur Case. */
   premieresFois: PremiereFoisVecue[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
-  doudouPrefere: string | null;
+  doudouPrefereDecouvert: string | null;
   /**
    * Le Doudou préféré du Bébé, tiré à la Naissance parmi les doudous possédés et caché au Parent
    * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
    */
-  doudouSecret: string | null;
+  doudouPrefere: string | null;
   /** Doudou perdu : les doudous déjà proposés en vain, que le Câlin ne propose plus pendant cet Imprévu. */
   doudousEcartes: string[];
   /** Nuits sans réveil nocturne depuis le dernier (ou depuis la Naissance). */

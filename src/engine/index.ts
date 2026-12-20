@@ -69,9 +69,12 @@ export {
   alimentParDefaut,
   appliquerSoin,
   choixDuSoin,
+  cleDeLassitude,
   clesDeTexteDesCases,
   doudouParDefaut,
   dureeDuSoin,
+  EVENEMENTS,
+  SPECIALES_DU_JOURNAL,
   SOINS_DISPONIBLES,
   stadesDuSoin,
   SoinImpossible,
@@ -87,7 +90,7 @@ export type { Palier } from './textes';
 export type { CaseSpecialeIllustree, Saison } from './scenes';
 export { METEOS } from './meteo';
 export type { Meteo } from './meteo';
-export { estUnImprevu, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';
+export { estUnImprevu, estUnImprevuDeLaJournee, IDS_DES_IMPREVUS, IMPREVUS, imprevuEnAttente, soinsQuiRepondent } from './imprevus';
 export type { DefinitionImprevu, ImprevuDeLaNuit, ImprevuEnAttente, ImprevuId } from './imprevus';
 export { tirerLaPersonnalite } from './personnalite';
 export type { Personnalite } from './personnalite';

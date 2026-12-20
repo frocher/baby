@@ -216,7 +216,7 @@ describe('Colis de Mamie', () => {
     }
     expect(apres.sous).toBe(100);
     expect(apres.journee.journal).toHaveLength(1);
-    expect(apres.journee.journal[0]).toMatchObject({ minute: 8 * 60, evenement: 'colisDeMamie' });
+    expect(apres.journee.journal[0]).toMatchObject({ minute: 8 * 60, speciale: 'colisDeMamie' });
     expect(apres.journee.journal[0]?.soin).toBeUndefined();
     expect(apres.journee.journal[0]?.bulle).toMatch(/^case\.colisDeMamie\.bulle\./);
   });

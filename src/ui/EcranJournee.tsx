@@ -181,7 +181,7 @@ function RepliqueDuPremierImprevu({ partie }: { partie: EtatPartie }) {
   const [replique, setReplique] = useState<string>();
   const premierImprevu =
     !partie.mamie.lieuxVisites.includes('evenement') &&
-    partie.journee.journal.some((vignette) => estUnImprevu(vignette) || vignette.evenement === 'reveilNocturne');
+    partie.journee.journal.some(estUnImprevu);
 
   useEffect(() => {
     if (!premierImprevu) return;

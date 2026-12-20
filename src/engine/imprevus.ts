@@ -174,7 +174,7 @@ export function repondreALImprevu(etat: EtatPartie, soin: SoinId, doudou: string
   const { reponses, jauge, domaine } = IMPREVUS[enAttente.id];
   const attend = { imprevu: { id: enAttente.id, immediat: false }, acceleree: jauge, bonus: {} };
   if (!reponses.includes(soin)) return attend;
-  if (enAttente.id === 'doudouPerdu' && doudou !== etat.doudouSecret) {
+  if (enAttente.id === 'doudouPerdu' && doudou !== etat.doudouPrefere) {
     return doudou === undefined ? attend : { ...attend, doudouEcarte: doudou };
   }
   return {
@@ -185,9 +185,18 @@ export function repondreALImprevu(etat: EtatPartie, soin: SoinId, doudou: string
   };
 }
 
-/** La Case raconte-t-elle un Imprévu de la Journée ? */
-export function estUnImprevu(vignette: Pick<Case, 'evenement'>): boolean {
+/** La Case raconte-t-elle un Imprévu de la Journée (hors réveil nocturne) ? */
+export function estUnImprevuDeLaJournee(vignette: Pick<Case, 'evenement'>): boolean {
   return vignette.evenement !== undefined && vignette.evenement in IMPREVUS;
+}
+
+/**
+ * La Case raconte-t-elle un Imprévu, de la Journée ou de la nuit ? Le réveil nocturne en est un,
+ * mais il ne demande aucun Soin : il ne compte ni dans le plafond de 2 Imprévus par Journée,
+ * ni dans la cible de 1 à 2 Imprévus par Journée (spec §4.1).
+ */
+export function estUnImprevu(vignette: Pick<Case, 'evenement'>): boolean {
+  return estUnImprevuDeLaJournee(vignette) || vignette.evenement === 'reveilNocturne';
 }
 
 /** Le Soin qui vient de se terminer, tel que les conditions des Imprévus le lisent. */
@@ -211,7 +220,7 @@ function conditionRemplie(etat: EtatPartie, { stades, apres, depuis, jusqua, aut
   }
   if (jaugeSous && etat.jauges[jaugeSous.jauge] >= jaugeSous.seuil) return false;
   if (desLaMinute !== undefined && etat.journee.minute < desLaMinute) return false;
-  if (doudou && (etat.doudouSecret === null || !objetsSortis(etat).includes(etat.doudouSecret))) return false;
+  if (doudou && (etat.doudouPrefere === null || !objetsSortis(etat).includes(etat.doudouPrefere))) return false;
   if (dessin && !jouetDeDessin(fait.objet)) return false;
   return true;
 }
@@ -225,7 +234,7 @@ function jouetDeDessin(objet: string | undefined): boolean {
 /** Les Imprévus qui peuvent arriver après ce Soin. */
 function imprevusPossibles(etat: EtatPartie, fait: SoinTermine): ImprevuId[] {
   if (etat.mamie.premiereJournee || etat.journee.terminee || etat.journee.imprevu) return [];
-  if (etat.journee.journal.filter(estUnImprevu).length >= IMPREVUS_PAR_JOURNEE) return [];
+  if (etat.journee.journal.filter(estUnImprevuDeLaJournee).length >= IMPREVUS_PAR_JOURNEE) return [];
   // Jamais un Imprévu auquel le Parent ne pourrait pas répondre (consommable épuisé, trop tard).
   return IDS_DES_IMPREVUS.filter(
     (id) => conditionRemplie(etat, IMPREVUS[id].condition, fait) && IMPREVUS[id].reponses.some((soin) => soinPossible(etat, soin)),

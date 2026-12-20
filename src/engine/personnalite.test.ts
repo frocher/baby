@@ -114,7 +114,7 @@ describe('Indices de Personnalité dans les bulles', () => {
     const doudouPerdu: EtatPartie = {
       ...etat,
       objets: [...etat.objets, 'doudouOurs'],
-      doudouSecret: 'doudouOurs',
+      doudouPrefere: 'doudouOurs',
       journee: { ...etat.journee, imprevu: { id: 'doudouPerdu', immediat: true } },
     };
     const liste = Array.from({ length: 100 }, (_, hasard) => appliquerSoin({ ...doudouPerdu, hasard }, 'calin', { doudou: 'doudouLapin' }).cases[0]!.bulle);

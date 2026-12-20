@@ -11,7 +11,7 @@ import {
   type JouetOuLivreId,
 } from './objets';
 import { clesDeTexteDeLaRentree, derniereJournee, faireLaRentree } from './rentree';
-import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
+import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee, SpecialeDuJournal } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir, passerLesHeuresRestantes } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
@@ -153,10 +153,14 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   coucher: { termineLaJournee: true, emplacement: 'couchage' },
 };
 
-/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
-type SujetDeCase = SoinId | 'coucherForce' | Evenement;
+/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul), un Événement ou une Case spéciale du Journal. */
+type SujetDeCase = SoinId | 'coucherForce' | Evenement | SpecialeDuJournal;
 
-const EVENEMENTS: readonly Evenement[] = ['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
+/** Tous les Événements : les Imprévus de la Journée, le réveil nocturne, les Petits bonheurs. */
+export const EVENEMENTS: readonly Evenement[] = [...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS];
+
+/** Les Cases spéciales posées dans le Journal. */
+export const SPECIALES_DU_JOURNAL: readonly SpecialeDuJournal[] = ['colisDeMamie', 'rentree'];
 
 function estUnSoin(sujet: SujetDeCase): sujet is SoinId {
   return sujet in SOINS;
@@ -207,7 +211,7 @@ export function clesDeTexteDesCases(): string[] {
       ]),
     ]),
   );
-  const desEvenements = (['coucherForce', ...EVENEMENTS] as const).flatMap((sujet) => [
+  const desEvenements = (['coucherForce', 'colisDeMamie', ...EVENEMENTS] as const).flatMap((sujet) => [
     ...bullesDuSujet(sujet, '0-6'),
     ...voixOffDuSujet(sujet, '0-6'),
   ]);
@@ -317,7 +321,7 @@ function effetEquipe(etat: EtatPartie, soin: SoinId): Partial<Jauges> {
 
 /** Le Doudou préféré donne un petit bonus d'amusement ; un autre doudou ne change rien. */
 function effetAvecLeDoudou(etat: EtatPartie, effet: Partial<Jauges>, doudou: string | undefined): Partial<Jauges> {
-  if (doudou === undefined || doudou !== etat.doudouSecret) return effet;
+  if (doudou === undefined || doudou !== etat.doudouPrefere) return effet;
   return { ...effet, amusement: (effet.amusement ?? 0) + BONUS_DU_DOUDOU_PREFERE };
 }
 
@@ -446,7 +450,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     ...(objetDuSoin && { objet: objetDuSoin }),
     scene: sceneDuSoin(etat, soin, jauges),
   };
-  const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
+  const objetLassant = SOINS[soin].lassant ? cleDeLassitude(soin, options.objet) : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
   const gainsDuSoin =
@@ -462,7 +466,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const minute = etat.journee.minute + duree;
   let apres: EtatPartie = {
     ...etat,
-    ...(reponse.doudouRetrouve && { doudouPrefere: reponse.doudouRetrouve }),
+    ...(reponse.doudouRetrouve && { doudouPrefereDecouvert: reponse.doudouRetrouve }),
     ...(reponse.doudouEcarte && { doudousEcartes: [...etat.doudousEcartes, reponse.doudouEcarte] }),
     hasard,
     mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
@@ -521,7 +525,7 @@ export function tirerCase(
   minute: number,
   sujet: SujetDeCase,
   expression: Expression,
-  raconte: Pick<Case, 'soin' | 'evenement'>,
+  raconte: Pick<Case, 'soin' | 'evenement' | 'speciale'>,
   textes: { bulles?: readonly string[]; voixOff?: readonly string[] } = {},
 ): [Case, Hasard] {
   const bulles = textes.bulles ?? bullesDuSujet(sujet, palierDuBebe(etat));
@@ -586,6 +590,11 @@ function selonLeBesoin(etat: EtatPartie, soin: SoinId, gains: Partial<Epanouisse
   if (gain === undefined) return gains;
   const besoin = Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / ECART_DU_BESOIN));
   return { ...gains, [domaine]: gain * besoin };
+}
+
+/** La clé de Lassitude d'un jouet ou d'un livre : `<soin>:<objet>`, ou `<soin>:` sans objet. */
+export function cleDeLassitude(soin: SoinId, objet: string | undefined): string {
+  return `${soin}:${objet ?? ''}`;
 }
 
 function facteurDeLassitude(utilisations: number): number {

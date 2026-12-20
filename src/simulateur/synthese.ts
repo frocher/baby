@@ -97,7 +97,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
       abandonnees: part(journees, (j) => j.abandonnee),
       colisDeMamie: part(journees, (j) => j.colisDeMamie),
       reveilNocturne: part(journees, (j) => j.reveilNocturne),
-      doudouDecouvert: part(enfances, (enfance) => enfance.etatFinal.doudouPrefere !== null),
+      doudouDecouvert: part(enfances, (enfance) => enfance.etatFinal.doudouPrefereDecouvert !== null),
       personnaliteLisible: part(enfances, (enfance) => personnaliteLisible(enfance.etatFinal)),
       devinee: part(enfances, (enfance) => enfance.bulletin.devinee),
     },

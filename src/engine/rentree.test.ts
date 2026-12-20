@@ -52,7 +52,7 @@ describe('Rentrée', () => {
     const { etat, cases } = appliquerSoin(derniere, 'coucher');
 
     expect(cases).toHaveLength(1);
-    expect(cases[0]).toMatchObject({ evenement: 'rentree', scene: 'rentree', bulle: expect.stringMatching(/^case\.rentree\.bulle\.[1-3]$/) });
+    expect(cases[0]).toMatchObject({ speciale: 'rentree', scene: 'rentree', bulle: expect.stringMatching(/^case\.rentree\.bulle\.[1-3]$/) });
     expect(cases[0]?.soin).toBeUndefined();
     expect(etat.journee.terminee).toBe(true);
     expect(etat.rentree).toEqual({ etape: 'devinette' });
@@ -62,7 +62,7 @@ describe('Rentrée', () => {
   it('a lieu aussi quand le Bébé de la dernière Journée s\'endort seul à 20 h', () => {
     const { etat, cases } = appliquerSoin(calinsJusqua(bebeDe(154), 19 * 60 + 50), 'calin');
 
-    expect(cases.at(-1)).toMatchObject({ evenement: 'rentree', scene: 'rentree' });
+    expect(cases.at(-1)).toMatchObject({ speciale: 'rentree', scene: 'rentree' });
     expect(etat.rentree).toEqual({ etape: 'devinette' });
   });
 
@@ -74,7 +74,7 @@ describe('Rentrée', () => {
     expect(lendemain.rentree).toEqual({ etape: 'devinette' });
     expect(lendemain.bebe.ageSemaines).toBe(154);
     expect(lendemain.sous).toBe(enPlan.sous);
-    expect(lendemain.journee.journal.at(-1)).toMatchObject({ evenement: 'rentree' });
+    expect(lendemain.journee.journal.at(-1)).toMatchObject({ speciale: 'rentree' });
   });
 
   it("après la Rentrée, le Bébé ne vieillit plus : aucune Journée ne s'ouvre", () => {
@@ -243,8 +243,8 @@ describe('Naissance suivante', () => {
     expect(neufs).toHaveLength(1);
     expect(DOUDOUS).toContain(neufs[0]);
     expect(aine.objets).not.toContain(neufs[0]);
-    expect(cadet.objets).toContain(cadet.doudouSecret);
-    expect(cadet.doudouPrefere).toBeNull();
+    expect(cadet.objets).toContain(cadet.doudouPrefere);
+    expect(cadet.doudouPrefereDecouvert).toBeNull();
   });
 
   it("repart de zéro pour tout ce qui est propre au Bébé, et garde la Famille et ses déblocages", () => {

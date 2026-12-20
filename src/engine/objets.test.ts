@@ -222,9 +222,9 @@ describe('Doudous', () => {
     const doudous = etat.objets.filter((o) => (DOUDOUS as readonly string[]).includes(o));
 
     expect(doudous).toHaveLength(1);
-    expect(etat.doudouSecret).toBe(doudous[0]);
-    expect(etat.doudouPrefere).toBeNull();
-    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).doudouSecret).toBeNull();
+    expect(etat.doudouPrefere).toBe(doudous[0]);
+    expect(etat.doudouPrefereDecouvert).toBeNull();
+    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).doudouPrefere).toBeNull();
   });
 
   it('le Doudou préféré est tiré au hasard parmi les doudous possédés', () => {
@@ -240,7 +240,7 @@ describe('Doudous', () => {
     const sansDoudou = { ...naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }), sous: 1000 };
     const apres = acheter(acheter(sansDoudou, 'doudouOurs'), 'doudouChat');
 
-    expect(apres.doudouSecret).toBe('doudouOurs');
+    expect(apres.doudouPrefere).toBe('doudouOurs');
   });
 
   it('le Câlin et la Sieste proposent les doudous possédés', () => {
@@ -258,7 +258,7 @@ describe('Doudous', () => {
   });
 
   it.each(['calin', 'sieste'] as const)('%s avec le Doudou préféré donne un petit bonus d\'amusement, pas avec un autre', (soin) => {
-    const etat: EtatPartie = { ...avecDoudous('doudouLapin', 'doudouOurs'), doudouSecret: 'doudouOurs' };
+    const etat: EtatPartie = { ...avecDoudous('doudouLapin', 'doudouOurs'), doudouPrefere: 'doudouOurs' };
     const sansDoudou = amusementApres({ ...etat, objets: [] }, soin);
 
     expect(amusementApres(etat, soin, { doudou: 'doudouLapin' })).toBe(sansDoudou);

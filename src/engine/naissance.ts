@@ -58,7 +58,7 @@ export function naitre(
   // Le berceau, la table à langer et la baignoire en qualité simple, un doudou et une tenue par saison pour le Stade 0-6.
   const tenues: TenueId[] = trousseau ? TENUES.filter((t) => t.endsWith('-0-6')) : [];
   const objets: string[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU, ...tenues] : [];
-  const [doudouSecret, apresDoudou] = tirerLeDoudouPrefere(objets, apresCri);
+  const [doudouPrefere, apresDoudou] = tirerLeDoudouPrefere(objets, apresCri);
   const [personnalite, hasard] = tirerLaPersonnalite(apresDoudou);
   // Quelques jours de couches et de lait, de quoi tenir jusqu'à la première visite à la Boutique.
   const deQuoiTenir = (consommable: 'couches' | 'lait') =>
@@ -82,8 +82,8 @@ export function naitre(
     deblocages: [],
     lassitude: {},
     premieresFois: [],
-    doudouPrefere: null,
-    doudouSecret,
+    doudouPrefereDecouvert: null,
+    doudouPrefere,
     doudousEcartes: [],
     nuitsCalmes: 0,
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
@@ -111,7 +111,7 @@ export function clesDeTexteDAccueil(): string[] {
 
 export class NaissanceImpossible extends Error {
   constructor() {
-    super('Le Bébé suivant naît après le Bulletin de Rentrée');
+    super('bulletinDeRentreeAttendu');
     this.name = 'NaissanceImpossible';
   }
 }
@@ -139,12 +139,12 @@ export function naitreDansLaFamille(precedent: EtatPartie, choix: ChoixDeNaissan
   const ne = naitre(choix, graine, date, { trousseau: false, petitsBonheurs: precedent.petitsBonheursDebloques });
   const [neuf, apresNeuf] = doudouNeuf(precedent.objets, ne.hasard);
   const objets = neuf === undefined ? [...precedent.objets] : [...precedent.objets, neuf];
-  const [doudouSecret, hasard] = tirerLeDoudouPrefere(objets, apresNeuf);
+  const [doudouPrefere, hasard] = tirerLeDoudouPrefere(objets, apresNeuf);
   return {
     ...ne,
     hasard,
     objets,
-    doudouSecret,
+    doudouPrefere,
     ranges: [...precedent.ranges],
     coloris: { ...precedent.coloris },
     stock: { ...precedent.stock },

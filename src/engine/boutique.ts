@@ -205,9 +205,9 @@ export function acheter(etat: EtatPartie, article: Article, { coloris }: Options
   const sous = etat.sous - prix(etat, article);
   if (estObjetDurable(article)) {
     // Un Bébé sans doudou adopte le premier qu'on lui offre.
-    const doudouSecret = etat.doudouSecret ?? (estDoudou(article) ? article : null);
+    const doudouPrefere = etat.doudouPrefere ?? (estDoudou(article) ? article : null);
     const avecColoris = estTenue(article) ? { coloris: { ...etat.coloris, [article]: coloris ?? COLORIS_DE_TENUE[0] } } : {};
-    return { ...etat, sous, objets: [...etat.objets, article], doudouSecret, ...avecColoris };
+    return { ...etat, sous, objets: [...etat.objets, article], doudouPrefere, ...avecColoris };
   }
   return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
@@ -255,7 +255,7 @@ export function colisDeMamie(etat: EtatPartie): EtatPartie {
   const stock = { ...etat.stock };
   for (const c of manquants) stock[c] = besoinDuBebe(etat, c);
   const [vignette, hasard] = tirerCase(etat, etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
-    evenement: 'colisDeMamie',
+    speciale: 'colisDeMamie',
   });
   const scene = sceneSpeciale({ type: 'colisDeMamie', id: stadeDuBebe(age) });
   return { ...etat, stock, hasard, journee: { ...etat.journee, journal: [...etat.journee.journal, { ...vignette, scene }] } };

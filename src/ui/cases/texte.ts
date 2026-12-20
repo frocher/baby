@@ -2,6 +2,13 @@ import type { IntlShape } from 'react-intl';
 import { PRIME_DE_PREMIERE_FOIS, type Bebe, type Case } from '../../engine';
 import { valeursHeure } from '../heure';
 
+/** La clé du nom de ce que raconte la Case : le Soin, l'Événement ou la Case spéciale. */
+function nomDuSujet(vignette: Case): string {
+  if (vignette.soin) return `soin.${vignette.soin}`;
+  if (vignette.evenement) return `evenement.${vignette.evenement}`;
+  return `speciale.${vignette.speciale ?? ''}`;
+}
+
 /** Le cartouche d'une Case en texte : « 8 h 10 — Nourrir », ou le titre d'une Première fois. */
 export function recitatifDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): string {
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
@@ -16,7 +23,7 @@ export function recitatifDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): 
     { id: vignette.objet ? 'case.recitatifAvecObjet' : 'case.recitatif' },
     {
       heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-      soin: intl.formatMessage({ id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}` }, valeurs),
+      soin: intl.formatMessage({ id: nomDuSujet(vignette) }, valeurs),
       // Le jouet, le livre ou le doudou du Soin (#30).
       ...(vignette.objet && { objet: intl.formatMessage({ id: `objet.${vignette.objet}` }) }),
     },

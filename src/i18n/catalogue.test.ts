@@ -24,6 +24,7 @@ import {
   METEOS,
   SAISONS,
   SOINS_DISPONIBLES,
+  SPECIALES_DU_JOURNAL,
 } from '../engine';
 import fr from './fr.json';
 
@@ -83,7 +84,7 @@ describe('Catalogue fr', () => {
     const cles = [
       ...clesDeTexteDeLaRentree(),
       ...clesDeTexteDAccueil(),
-      'evenement.rentree',
+      ...SPECIALES_DU_JOURNAL.map((id) => `speciale.${id}`),
       'scene.rentree',
       'scene.accueil',
       ...MENTIONS.map((mention) => `mention.${mention}`),

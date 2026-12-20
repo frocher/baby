@@ -6,14 +6,18 @@ import {
   MENTIONS,
   type CadeauId,
   DOMAINES,
+  EVENEMENTS,
   IDS_DES_IMPREVUS,
   IDS_DES_PETITS_BONHEURS,
   METEOS,
   PEAUX,
   PREMIERES_FOIS,
   SOINS_DISPONIBLES,
+  SPECIALES_DU_JOURNAL,
   YEUX,
   type EtatPartie,
+  type Evenement,
+  type SpecialeDuJournal,
   type PremiereFoisId,
   type SoinId,
 } from '../engine';
@@ -35,7 +39,8 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
-  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne', ...IDS_DES_PETITS_BONHEURS, 'rentree']).optional(),
+  evenement: z.enum(EVENEMENTS as readonly Evenement[] as [Evenement, ...Evenement[]]).optional(),
+  speciale: z.enum(SPECIALES_DU_JOURNAL as readonly SpecialeDuJournal[] as [SpecialeDuJournal, ...SpecialeDuJournal[]]).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -72,7 +77,7 @@ const schemaAncienBebe = z.object({
   bebe: z.object({ prenom: z.string().min(1), sexe: z.enum(['fille', 'garcon']), ageSemaines: z.number().int().min(0) }),
   naissance: schemaNaissance,
   premieresFois: schemaPremieresFois,
-  doudouPrefere: z.string().nullable(),
+  doudouPrefereDecouvert: z.string().nullable(),
   bulletin: z.object({
     epanouissement: schemaEpanouissement,
     personnalite: schemaPersonnalite,
@@ -149,8 +154,8 @@ export const schemaPartie = z.object({
       }),
     )
     .default([]),
+  doudouPrefereDecouvert: z.string().nullable().default(null),
   doudouPrefere: z.string().nullable().default(null),
-  doudouSecret: z.string().nullable().default(null),
   doudousEcartes: z.array(z.string()).default([]),
   nuitsCalmes: z.number().int().min(0).default(0),
   naissance: z

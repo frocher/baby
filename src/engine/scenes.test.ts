@@ -102,7 +102,7 @@ describe('Scènes des Cases spéciales', () => {
 
     const colis = ouvrir(sansRien, le(21)).journee.journal[0];
 
-    expect(colis?.evenement).toBe('colisDeMamie');
+    expect(colis?.speciale).toBe('colisDeMamie');
     expect(colis?.scene).toBe('colisDeMamie.6-12');
   });
 

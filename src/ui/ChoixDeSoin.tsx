@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  cleDeLassitude,
   alimentParDefaut,
   choixDuSoin,
   doudouParDefaut,
@@ -21,7 +22,7 @@ import { valeursHeure } from './heure';
 
 /** Le jouet ou le livre proposé d'abord : le moins utilisé ces derniers temps (Lassitude). */
 function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly string[]): string | undefined {
-  const lassitude = (objet: string) => partie.lassitude[`${soin}:${objet}`] ?? 0;
+  const lassitude = (objet: string) => partie.lassitude[cleDeLassitude(soin, objet)] ?? 0;
   return [...objets].sort((a, b) => lassitude(a) - lassitude(b))[0];
 }
 

@@ -47,7 +47,7 @@ export function EcranAlbum({ partie }: { partie: EtatPartie }) {
 }
 
 /** Ce que l'Album garde d'un Bébé : celui d'aujourd'hui, ou un ancien Bébé de la Famille. */
-export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois' | 'doudouPrefere'>;
+export type SouvenirsDuBebe = Pick<EtatPartie, 'bebe' | 'naissance' | 'premieresFois' | 'doudouPrefereDecouvert'>;
 
 /** Le contenu de l'Album : Case de naissance, Premières fois, courbe de croissance, Doudou préféré. */
 export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
@@ -59,13 +59,13 @@ export function ContenuDeLAlbum({ souvenirs }: { souvenirs: SouvenirsDuBebe }) {
       <CaseDeNaissance partie={souvenirs} />
       <PremieresFois partie={souvenirs} />
       <CourbeDeCroissance bebe={bebe} />
-      {souvenirs.doudouPrefere && (
+      {souvenirs.doudouPrefereDecouvert && (
         <section className="album-doudou" aria-labelledby={titreDoudou}>
           <h2 id={titreDoudou}>
             <FormattedMessage id="album.doudou" />
           </h2>
           <p>
-            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: souvenirs.doudouPrefere }} />
+            <FormattedMessage id="album.doudou.decouvert" values={{ ...valeurs, doudou: souvenirs.doudouPrefereDecouvert }} />
           </p>
         </section>
       )}

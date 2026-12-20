@@ -38,7 +38,7 @@ export interface AncienBebe {
   bebe: Bebe;
   naissance: Naissance;
   premieresFois: PremiereFoisVecue[];
-  doudouPrefere: string | null;
+  doudouPrefereDecouvert: string | null;
   bulletin: Bulletin;
 }
 
@@ -86,7 +86,7 @@ export function deviner(etat: EtatPartie, devinette: Personnalite): EtatPartie {
     bebe: { ...etat.bebe },
     naissance: etat.naissance,
     premieresFois: etat.premieresFois,
-    doudouPrefere: etat.doudouPrefere,
+    doudouPrefereDecouvert: etat.doudouPrefereDecouvert,
     bulletin,
   };
   const recu: EtatPartie = {
@@ -140,7 +140,7 @@ function caseDeRentree(minute: number, hasard: Hasard): Case {
   const n = varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_LA_RENTREE) + 1;
   return {
     minute,
-    evenement: 'rentree',
+    speciale: 'rentree',
     bulle: `case.rentree.bulle.${n}`,
     voixOff: `case.rentree.voixOff.${n}`,
     expression: 'content',
