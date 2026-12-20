@@ -270,7 +270,7 @@ export const MALUS_DE_TENUE_INADAPTEE = 5;
 export const BONUS_DES_CHAUSSURES = 1.15;
 
 /** Imprévus (#31) : tant qu'un Imprévu attend sa réponse, la baisse de sa Jauge est multipliée par ce facteur. */
-export const ACCELERATION_D_UN_IMPREVU = 3;
+export const ACCELERATION_D_UN_IMPREVU = 4;
 
 /** Imprévus (#31) : Épanouissement gagné dans le Domaine lié quand le Soin suivant y répond. */
 export const BONUS_DE_REPONSE_IMMEDIATE = 2;

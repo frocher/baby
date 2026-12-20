@@ -26,6 +26,10 @@ export function rapport(syntheses: readonly Synthese[]): string {
     ['Journées avec une Jauge à 0 %', (s) => pourcent(s.parts.jaugeAZero)],
     ['Journées abandonnées', (s) => pourcent(s.parts.abandonnees)],
     ['Journées avec un Colis de Mamie', (s) => pourcent(s.parts.colisDeMamie)],
+    ['Imprévus par Journée', (s) => nombre(s.moyennes.imprevus, 2)],
+    ['Journées après une nuit agitée', (s) => pourcent(s.parts.reveilNocturne)],
+    ['« Doudou perdu » par enfance', (s) => nombre(s.moyennes.doudouPerduParEnfance, 2)],
+    ['Enfances où le Doudou préféré est découvert', (s) => pourcent(s.parts.doudouDecouvert)],
     ['Épanouissement par Journée', (s) => nombre(s.moyennes.epanouissementParJournee)],
     ['Épanouissement à 36 mois', (s) => nombre(s.moyennes.epanouissementFinal, 0)],
   ];

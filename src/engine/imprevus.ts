@@ -18,7 +18,7 @@ import {
   NUITS_CALMES_AVANT_UN_REVEIL,
 } from './regles';
 import { sceneDEvenement } from './scenes';
-import { tirerCase, type SoinId } from './soins';
+import { soinPossible, tirerCase, type SoinId } from './soins';
 
 export type ImprevuId =
   | 'coucheSale'
@@ -226,12 +226,16 @@ function jouetDeDessin(objet: string | undefined): boolean {
 function imprevusPossibles(etat: EtatPartie, fait: SoinTermine): ImprevuId[] {
   if (etat.mamie.premiereJournee || etat.journee.terminee || etat.journee.imprevu) return [];
   if (etat.journee.journal.filter(estUnImprevu).length >= IMPREVUS_PAR_JOURNEE) return [];
-  return IDS_DES_IMPREVUS.filter((id) => conditionRemplie(etat, IMPREVUS[id].condition, fait));
+  // Jamais un Imprévu auquel le Parent ne pourrait pas répondre (consommable épuisé, trop tard).
+  return IDS_DES_IMPREVUS.filter(
+    (id) => conditionRemplie(etat, IMPREVUS[id].condition, fait) && IMPREVUS[id].reponses.some((soin) => soinPossible(etat, soin)),
+  );
 }
 
 /**
  * Après chaque Soin (hors Coucher), un tirage à graine parmi les Imprévus dont la condition est
- * remplie : chacun a sa chance, et il n'en arrive qu'un. Pas d'Imprévu pendant la toute première
+ * remplie et dont un Soin de réponse est possible : chacun a sa chance, et il n'en arrive qu'un.
+ * Pas d'Imprévu pendant la toute première
  * Journée (Mamie y guide le Parent), ni tant qu'un autre attend, ni au-delà de 2 par Journée.
  * `etat` est l'état après le Soin ; l'Imprévu se pose en Case haute à la suite.
  */

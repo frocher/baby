@@ -319,6 +319,13 @@ describe('Conditions des Imprévus', () => {
     expect(imprevusApres(aAns(4), 'calin').has('pousseeDentaire')).toBe(false);
   });
 
+  it('jamais un Imprévu auquel le Parent ne pourrait pas répondre : purée partout sans produits de toilette', () => {
+    const sansToilette = aAns(8);
+    const bebe = { ...sansToilette, stock: { ...sansToilette.stock, toilette: 5 } };
+    expect(imprevusApres(bebe, 'nourrir').has('pureePartout')).toBe(true);
+    expect(imprevusApres({ ...bebe, stock: { ...bebe.stock, toilette: 0 } }, 'nourrir').has('pureePartout')).toBe(false);
+  });
+
   it('grosse colère : au dernier Stade, quand l\'énergie est basse', () => {
     const grand = aAns(24);
     expect(imprevusApres(grand, 'histoire').has('grosseColere')).toBe(false);
