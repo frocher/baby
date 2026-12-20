@@ -103,28 +103,6 @@ function Planche({ partie }: { partie: EtatPartie }) {
         <FormattedMessage id="planche.titre" />
       </h2>
       <RappelDeMamie partie={partie} />
-      {journee.ouverture && (
-        <article className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
-          <Illustration
-            scene={journee.ouverture.scene}
-            apparence={partie.naissance.apparence}
-            bebe={bebe}
-            stade={stadeDuBebe(bebe.ageSemaines)}
-            expression="content"
-          />
-          <div className="texte-case">
-            <p className="recitatif">
-              <FormattedMessage id={journee.ouverture.recitatif} />
-            </p>
-            <p className="bulle">
-              <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-            </p>
-            <p className="voix-off">
-              <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-            </p>
-          </div>
-        </article>
-      )}
       <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
@@ -134,6 +112,28 @@ function Planche({ partie }: { partie: EtatPartie }) {
       {/* Les nouvelles Cases sont annoncées par la région d'annonces, pas par la liste elle-même :
           sinon la description de la scène, chargée après coup, serait relue. */}
       <ol className="cases">
+        {journee.ouverture && (
+          <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
+            <div className="texte-case">
+              <p className="recitatif">
+                <FormattedMessage id={journee.ouverture.recitatif} />
+              </p>
+              <Illustration
+                scene={journee.ouverture.scene}
+                apparence={partie.naissance.apparence}
+                bebe={bebe}
+                stade={stadeDuBebe(bebe.ageSemaines)}
+                expression="content"
+              />
+              <p className="bulle">
+                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+              </p>
+              <p className="voix-off">
+                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+              </p>
+            </div>
+          </li>
+        )}
         {journee.journal.map((vignette, i) => (
           <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}

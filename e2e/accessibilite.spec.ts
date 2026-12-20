@@ -152,6 +152,17 @@ test.describe('lecteur d’écran', () => {
         - listitem: /Amusement \\d+ %/
     `);
 
+    // La Case de Mamie ouvre la liste des Cases, cartouche d'abord
+    const mamie = page.getByTestId('case-mamie');
+    await expect(mamie.locator('xpath=..')).toHaveJSProperty('tagName', 'OL');
+    await expect(mamie).toMatchAriaSnapshot(`
+      - listitem:
+        - paragraph: 8 h — Mamie passe
+        - img
+        - paragraph
+        - paragraph
+    `);
+
     const annonces = page.getByTestId('annonces');
     await expect(annonces).toHaveAttribute('aria-live', 'polite');
     await page.getByRole('button', { name: /Câlin/ }).click();

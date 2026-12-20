@@ -734,8 +734,8 @@ button.lien {
 
 /* Mamie */
 .case-mamie {
+  grid-column: 1 / -1;
   min-height: 0;
-  margin-bottom: 0.75rem;
   background: #e8f0e4;
 }
 
