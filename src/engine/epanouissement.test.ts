@@ -222,6 +222,14 @@ describe('Alimentation adaptée à l\'âge', () => {
     expect(dansLesPortions).toBeGreaterThan(auDela);
   });
 
+  it('après « Première dent », les aliments en morceaux nourrissent mieux ; le lait ne change pas', () => {
+    const avant = aAge(SIX_MOIS);
+    const apres: EtatPartie = { ...avant, deblocages: ['morceaux'] };
+
+    expect(gainEnAlimentation(apres, { aliment: 'legumes' })).toBeGreaterThan(gainEnAlimentation(avant, { aliment: 'legumes' }));
+    expect(gainEnAlimentation(apres, { aliment: 'lait' })).toBe(gainEnAlimentation(avant, { aliment: 'lait' }));
+  });
+
   it('le bonus suit chaque catégorie séparément', () => {
     const etat = ayantMange(aAge(SIX_MOIS), 'legumes');
 

@@ -309,8 +309,14 @@ export const BONUS_DE_TENUE_ADAPTEE = 1.25;
 /** Balade sans tenue adaptée : un peu d'amusement en moins, sans jamais rendre malade. */
 export const MALUS_DE_TENUE_INADAPTEE = 5;
 
-/** Balade avec les chaussures de marche : l'Épanouissement gagné est multiplié par ce bonus. */
+/** Balade avec les chaussures de marche (après « Premiers pas ») : l'Épanouissement gagné est multiplié par ce bonus. */
 export const BONUS_DES_CHAUSSURES = 1.15;
+
+/** « Premiers pas » : le Bébé marche en balade, la motricité gagnée à la Balade est multipliée par ce bonus. */
+export const BONUS_DE_LA_MARCHE = 1.3;
+
+/** « Première dent » : les aliments en morceaux (tout sauf le lait) font gagner davantage en alimentation. */
+export const BONUS_DES_MORCEAUX = 1.2;
 
 /** Imprévus (#31) : tant qu'un Imprévu attend sa réponse, la baisse de sa Jauge est multipliée par ce facteur. */
 export const ACCELERATION_D_UN_IMPREVU = 4;

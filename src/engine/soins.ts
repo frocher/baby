@@ -22,7 +22,9 @@ import {
   ACCELERATION_D_UN_IMPREVU,
   BAISSE_PAR_MINUTE,
   BONUS_DE_TENUE_ADAPTEE,
+  BONUS_DE_LA_MARCHE,
   BONUS_DES_CHAUSSURES,
+  BONUS_DES_MORCEAUX,
   BONUS_DE_PORTION,
   BONUS_DU_DOMAINE_PRINCIPAL,
   BONUS_DU_DOUDOU_PREFERE,
@@ -371,11 +373,16 @@ function effetHabille(etat: EtatPartie, soin: SoinId, effet: Partial<Jauges>): P
   return { ...effet, amusement: (effet.amusement ?? 0) - MALUS_DE_TENUE_INADAPTEE };
 }
 
-/** La tenue de la saison et les chaussures de marche rendent la Balade plus profitable. */
-function facteurDeBalade(etat: EtatPartie): number {
+/**
+ * La tenue adaptée rend la Balade plus profitable ; après « Premiers pas », le Bébé y marche (la
+ * motricité y gagne) et ses chaussures de marche comptent (héritées plus tôt, elles attendent).
+ */
+function gainsDehors(etat: EtatPartie, gains: Partial<Epanouissement>): Partial<Epanouissement> {
+  const marche = estDebloque(etat, 'marcheEnBalade');
   const tenue = tenueAdaptee(etat) ? BONUS_DE_TENUE_ADAPTEE : 1;
-  const chaussures = objetsSortis(etat).includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
-  return tenue * chaussures;
+  const chaussures = marche && objetsSortis(etat).includes(CHAUSSURES_DE_MARCHE) ? BONUS_DES_CHAUSSURES : 1;
+  const avecLaMarche = marche && gains.motricite !== undefined ? { ...gains, motricite: gains.motricite * BONUS_DE_LA_MARCHE } : gains;
+  return multiplier(avecLaMarche, tenue * chaussures);
 }
 
 function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): boolean {
@@ -578,8 +585,12 @@ function gainsDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Pa
   const { gains } = CALIBRAGE_DES_SOINS[soin];
   const aliment = alimentDuSoin(etat, soin, options);
   const selonLesPortions = aliment && dansLesPortions(etat, aliment) ? { ...gains, alimentation: (gains.alimentation ?? 0) * BONUS_DE_PORTION } : gains;
-  const avecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, selonLesPortions, options.objet) : selonLesPortions;
-  const dehors = soinDehors(soin) ? multiplier(avecObjet, facteurDeBalade(etat)) : avecObjet;
+  const enMorceaux =
+    aliment && aliment !== 'lait' && estDebloque(etat, 'morceaux')
+      ? { ...selonLesPortions, alimentation: (selonLesPortions.alimentation ?? 0) * BONUS_DES_MORCEAUX }
+      : selonLesPortions;
+  const avecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, enMorceaux, options.objet) : enMorceaux;
+  const dehors = soinDehors(soin) ? gainsDehors(etat, avecObjet) : avecObjet;
   return gainsSelonLaPersonnalite(selonLaJauge(etat, soin, dehors), etat.personnalite);
 }
 

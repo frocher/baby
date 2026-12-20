@@ -171,7 +171,9 @@ Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un �
 | Première phrase | langage, dès 24 mois | histoires longues |
 | Propre le jour | hygiène, dès 30 mois | culottes à la place des couches |
 
-Déblocages par âge : aliments dès 6 mois, lit à 18 mois.
+Déblocages par âge : aliments dès 6 mois, lit à 18 mois (le berceau devient alors trop petit : il faut un lit).
+
+Effets des déblocages : les **aliments en morceaux** (tout sauf le lait) font gagner davantage en alimentation ; la **marche en balade** fait gagner davantage en motricité pendant la Balade. Un équipement, des chaussures ou un objet hérités d'un aîné attendent leur déblocage pour servir.
 
 ### 5.2 Anniversaires
 
@@ -489,7 +491,7 @@ Détail : [« Cibles de calibrage et profils de Parent »](https://github.com/fr
 - **Lassitude** : 3ᵉ utilisation dans la Journée ≤ moitié du gain ; effacée en ~2 Journées.
 - **Événements** : 1 à 2 Imprévus par Journée en moyenne ; réveil nocturne au plus une Journée sur 5 ; 2 à 4 « doudou perdu » par enfance.
 
-**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; portions alimentaires par âge.
+**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; bonus des aliments en morceaux et de la marche en balade ; portions alimentaires par âge.
 
 ---
 

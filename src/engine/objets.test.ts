@@ -423,8 +423,18 @@ describe('Balade et tenue', () => {
     expect({ ...inadaptee, amusement: 0 }).toEqual({ ...adaptee, amusement: 0 });
   });
 
-  it('les chaussures de marche donnent un bonus à la Balade', () => {
-    expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBeGreaterThan(gain(enEte(['tenue-ete-0-6'])));
+  /** Après « Premiers pas » : la marche en balade et les chaussures. */
+  const marcheur = (etat: EtatPartie): EtatPartie => ({ ...etat, deblocages: ['marcheEnBalade', 'chaussuresDeMarche'] });
+
+  it('après « Premiers pas », le Bébé marche en balade : la motricité y gagne', () => {
+    const motricite = (etat: EtatPartie) => balade(etat).epanouissement.motricite;
+    expect(motricite(marcheur(enEte(['tenue-ete-0-6'])))).toBeGreaterThan(motricite(enEte(['tenue-ete-0-6'])));
+  });
+
+  it('les chaussures de marche donnent un bonus à la Balade, une fois « Premiers pas » vécus', () => {
+    expect(gain(marcheur(enEte(['tenue-ete-0-6', 'chaussuresDeMarche'])))).toBeGreaterThan(gain(marcheur(enEte(['tenue-ete-0-6']))));
+    // Héritées d'un aîné, elles attendent les premiers pas.
+    expect(gain(enEte(['tenue-ete-0-6', 'chaussuresDeMarche']))).toBe(gain(enEte(['tenue-ete-0-6'])));
   });
 });
 

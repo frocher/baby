@@ -46,13 +46,15 @@ export interface Equipement {
   qualite: Qualite;
   /** En vente après la Première fois qui donne ce déblocage, ou à partir de l'âge qui le donne (le lit). */
   deblocage?: Deblocage | DeblocageParAge;
+  /** Trop petit une fois ce déblocage atteint (le berceau, au lit de 18 mois) : il ne sert plus. */
+  jusquA?: DeblocageParAge;
 }
 
 /** Le catalogue de l'équipement (spec, section 7.1). L'ordre est celui de la Boutique. */
 export const EQUIPEMENTS = {
-  berceau: { emplacement: 'couchage', qualite: 'simple' },
-  berceauABarreaux: { emplacement: 'couchage', qualite: 'bon' },
-  berceauCododo: { emplacement: 'couchage', qualite: 'super' },
+  berceau: { emplacement: 'couchage', qualite: 'simple', jusquA: 'lit' },
+  berceauABarreaux: { emplacement: 'couchage', qualite: 'bon', jusquA: 'lit' },
+  berceauCododo: { emplacement: 'couchage', qualite: 'super', jusquA: 'lit' },
   litSimple: { emplacement: 'couchage', qualite: 'simple', deblocage: 'lit' },
   litABarrieres: { emplacement: 'couchage', qualite: 'bon', deblocage: 'lit' },
   litCabane: { emplacement: 'couchage', qualite: 'super', deblocage: 'lit' },
@@ -103,12 +105,17 @@ function prixDeBase(article: Article): number {
   return LOTS[article].prix;
 }
 
-/** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
+/** Un équipement possédé ne sert qu'à partir de son déblocage (hérité d'un aîné, il attend), et jusqu'à ce qu'il soit trop petit. */
+function utilisable(etat: EtatPartie, { deblocage, jusquA }: Equipement): boolean {
+  return (deblocage === undefined || estDebloque(etat, deblocage)) && (jusquA === undefined || !estDebloque(etat, jusquA));
+}
+
+/** La Qualité du meilleur équipement possédé et utilisable pour cet emplacement, utilisé automatiquement. */
 export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement): Qualite | undefined {
   const possedees = objetsSortis(etat)
     .filter((objet): objet is EquipementId => estEquipement(objet))
     .map((objet): Equipement => EQUIPEMENTS[objet])
-    .filter((equipement) => equipement.emplacement === emplacement)
+    .filter((equipement) => equipement.emplacement === emplacement && utilisable(etat, equipement))
     .map((equipement) => QUALITES.indexOf(equipement.qualite));
   return possedees.length > 0 ? QUALITES[Math.max(...possedees)] : undefined;
 }
@@ -165,8 +172,7 @@ export function prix(etat: EtatPartie, article: Article): number {
  */
 export function enVente(etat: EtatPartie, article: Article): boolean {
   if (estEquipement(article)) {
-    const { deblocage }: Equipement = EQUIPEMENTS[article];
-    return deblocage === undefined || estDebloque(etat, deblocage);
+    return utilisable(etat, EQUIPEMENTS[article]);
   }
   if (estJouetOuLivre(article)) {
     const { stade, deblocage }: JouetOuLivre = JOUETS_ET_LIVRES[article];

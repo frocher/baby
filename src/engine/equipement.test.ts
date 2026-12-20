@@ -70,6 +70,29 @@ describe('Équipement', () => {
     expect(qualiteDeLEmplacement(avecObjets('berceauABarreaux'), 'couchage')).toBe('bon');
   });
 
+  it("un équipement hérité ne sert qu'une fois débloqué : chaise haute dès « Se tient assis », lit à 18 mois, pot dès « Premier mot »", () => {
+    const herite = avecObjets('chaiseHauteAPlateau', 'litCabane', 'reducteurMarchepied');
+
+    expect(qualiteDeLEmplacement(herite, 'repas')).toBeUndefined();
+    expect(qualiteDeLEmplacement(herite, 'couchage')).toBe('simple');
+    expect(qualiteDeLEmplacement(herite, 'pot')).toBeUndefined();
+    const grand = avecDeblocages(aAge(herite, 80), 'chaiseHaute', 'pot');
+    expect(qualiteDeLEmplacement(grand, 'repas')).toBe('super');
+    expect(qualiteDeLEmplacement(grand, 'couchage')).toBe('super');
+    expect(qualiteDeLEmplacement(grand, 'pot')).toBe('super');
+  });
+
+  it('à 18 mois, le Bébé ne tient plus dans son berceau : il lui faut un lit', () => {
+    const avecBerceau = avecObjets('berceauCododo');
+
+    expect(qualiteDeLEmplacement(aAge(avecBerceau, 77), 'couchage')).toBe('super');
+    expect(qualiteDeLEmplacement(aAge(avecBerceau, 78), 'couchage')).toBeUndefined();
+    expect(qualiteDeLEmplacement(aAge(avecObjets('berceauCododo', 'litSimple'), 78), 'couchage')).toBe('simple');
+    // Les berceaux quittent alors la Boutique.
+    expect(achatPossible(aAge(nouveauNe(), 78), 'berceauABarreaux')).toBe(false);
+    expect(achatPossible(aAge(nouveauNe(), 78), 'litSimple')).toBe(true);
+  });
+
   it('bon : les Jauges remontent davantage', () => {
     const sale = (etat: EtatPartie): EtatPartie => ({ ...etat, jauges: { ...etat.jauges, proprete: 10 } });
     const propreteApres = (etat: EtatPartie) => appliquerSoin(sale(etat), 'changer').etat.jauges.proprete;
