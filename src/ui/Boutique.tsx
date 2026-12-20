@@ -1,3 +1,4 @@
+import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   achatPossible,
@@ -18,16 +19,15 @@ import {
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { EnTete } from './EcranJournee';
-import { Navigation } from './Navigation';
 
 const EMPLACEMENTS: readonly Emplacement[] = ['couchage', 'tableALanger', 'baignoire', 'repas', 'poussette', 'pot'];
 
 /** La Boutique, ouverte à tout moment : acheter ne consomme pas de temps. */
-export function EcranBoutique({ partie }: { partie: EtatPartie }) {
+export function EcranBoutique({ partie, navigation }: { partie: EtatPartie; navigation: ReactNode }) {
   return (
     <div className="journee ecran-boutique">
       <EnTete partie={partie} />
-      <Navigation />
+      {navigation}
       <Boutique partie={partie} />
     </div>
   );
@@ -35,15 +35,31 @@ export function EcranBoutique({ partie }: { partie: EtatPartie }) {
 
 function Boutique({ partie }: { partie: EtatPartie }) {
   const refaire = useJeu((s) => s.refaireLePlein);
+  const visiter = useJeu((s) => s.visiter);
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
+  const [replique, setReplique] = useState<string>();
   const consommables = CONSOMMABLES.filter((c) => enVente(partie, c));
   // Le bouton n'est actif que s'il achèterait vraiment quelque chose.
   const pleinPossible = refaireLePlein(partie) !== partie;
+  const valeurs = { prenom: partie.bebe.prenom, sexe: partie.bebe.sexe };
+
+  // Mamie a une réplique pour la toute première visite de la Boutique.
+  useEffect(() => {
+    void visiter('boutique').then((cle) => {
+      if (cle) setReplique(cle);
+    });
+  }, [visiter]);
 
   return (
     <main className="planche boutique" id="boutique">
       <h2>
         <FormattedMessage id="ecran.boutique" />
       </h2>
+      {replique && guidageMamie && (
+        <p className="mamie-replique" role="status">
+          <FormattedMessage id={replique} values={valeurs} />
+        </p>
+      )}
       <RappelDeMamie partie={partie} />
 
       <section aria-labelledby="boutique-consommables">

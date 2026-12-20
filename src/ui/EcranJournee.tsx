@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -13,8 +13,8 @@ import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { RappelDeMamie } from './Boutique';
-import { Navigation } from './Navigation';
 import { valeursHeure } from './heure';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -23,11 +23,11 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie }: { partie: EtatPartie }) {
+export function EcranJournee({ partie, navigation }: { partie: EtatPartie; navigation?: ReactNode }) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Navigation />
+      {navigation}
       <Planche partie={partie} />
       <Soins partie={partie} />
     </div>
@@ -92,6 +92,20 @@ function Planche({ partie }: { partie: EtatPartie }) {
         <FormattedMessage id="planche.titre" />
       </h2>
       <RappelDeMamie partie={partie} />
+      {journee.ouverture && (
+        <article className="case case-mamie" data-testid="case-mamie">
+          <p className="recitatif">
+            <FormattedMessage id={journee.ouverture.recitatif} />
+          </p>
+          <p className="bulle">
+            <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+          <p className="voix-off">
+            <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+        </article>
+      )}
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -108,6 +122,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }

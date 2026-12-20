@@ -35,7 +35,7 @@ describe('Équipement', () => {
     expect(qualiteDeLEmplacement(etat, 'tableALanger')).toBe('simple');
     expect(qualiteDeLEmplacement(etat, 'baignoire')).toBe('simple');
     expect(qualiteDeLEmplacement(etat, 'repas')).toBeUndefined();
-    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, { trousseau: false }).objets).toEqual([]);
+    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).objets).toEqual([]);
   });
 
   it('6 emplacements, chacun en 3 Qualités', () => {

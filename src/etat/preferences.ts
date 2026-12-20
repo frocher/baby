@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+/**
+ * Préférences du Parent, gardées hors de l'instantané de partie (clé IndexedDB à part,
+ * jamais exportées) : réglages de l'écran Réglages et suivi des sauvegardes.
+ *
+ * Ajouter un réglage : un champ dans `schemaReglages` avec `.default(valeur)`. Les préférences
+ * déjà enregistrées le reçoivent au chargement, sans migration.
+ */
+const schemaReglages = z.object({
+  // Emplacements prévus : son (#38), accessibilité (#39).
+  /** Mamie met en évidence le Soin conseillé et glisse ses répliques de première visite. */
+  guidageMamie: z.boolean().default(true),
+});
+
+const schemaSuiviSauvegarde = z.object({
+  /** Date ISO du dernier export, affichée dans Réglages. */
+  dernierExport: z.string().nullable().default(null),
+  /** Journées terminées par un Coucher depuis l'installation. */
+  journeesJouees: z.number().int().min(0).default(0),
+  /** Valeur de `journeesJouees` au dernier export : départ du compte des 7 Journées. */
+  journeesAuDernierExport: z.number().int().min(0).default(0),
+  /** Le rappel reporté ne revient qu'à partir de cette Journée jouée. */
+  rappelReporteJusqua: z.number().int().min(0).default(0),
+  /** Une Rentrée a eu lieu depuis le dernier export. */
+  rentreeAExporter: z.boolean().default(false),
+  /** Le stockage persistant a été demandé (après le premier Coucher). */
+  persistanceDemandee: z.boolean().default(false),
+  /** La Case « Pour ne jamais perdre… » attend d'être lue. */
+  invitationInstallation: z.boolean().default(false),
+});
+
+export const schemaPreferences = z.object({
+  reglages: schemaReglages.catch(() => schemaReglages.parse({})).default(() => schemaReglages.parse({})),
+  sauvegarde: schemaSuiviSauvegarde
+    .catch(() => schemaSuiviSauvegarde.parse({}))
+    .default(() => schemaSuiviSauvegarde.parse({})),
+});
+
+export type Preferences = z.infer<typeof schemaPreferences>;
+export type Reglages = Preferences['reglages'];
+export type SuiviSauvegarde = Preferences['sauvegarde'];
+
+export function lirePreferences(brut: unknown): Preferences {
+  const lu = schemaPreferences.safeParse(brut);
+  return lu.success ? lu.data : schemaPreferences.parse({});
+}

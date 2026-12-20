@@ -104,6 +104,8 @@ button:disabled {
   min-height: 44px;
 }
 
+.naissance button.principal,
+.accueil button.principal,
 .naissance button[type='submit'] {
   background: var(--accent);
   border-color: var(--accent);
@@ -265,11 +267,8 @@ button:disabled {
   justify-content: space-around;
 }
 
+.navigation a,
 .navigation button {
-  border: none;
-  border-radius: 0;
-  background: none;
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -280,7 +279,13 @@ button:disabled {
   font-weight: 600;
 }
 
-.navigation button[aria-current='page'] {
+.navigation button {
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+.navigation a[aria-current='page'] {
   text-decoration: underline 3px var(--accent);
   text-underline-offset: 4px;
 }
@@ -537,6 +542,162 @@ button:disabled {
   }
 }
 
+/* Accueil (#35) */
+.accueil {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.accueil h1 {
+  font-size: 2.25rem;
+}
+
+button.lien {
+  min-height: 44px;
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+}
+
+.case-ouverture {
+  min-height: 14rem;
+  justify-content: center;
+}
+
+/* Le Bébé hors Case : 4 calques empilés */
+.apercu-bebe {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background: #fff;
+  border: 3px solid var(--encre);
+}
+
+.apercu-bebe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.champ-prenom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.de {
+  font-size: 1.25rem;
+}
+
+.nuancier {
+  flex-wrap: wrap;
+}
+
+.pastille {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pastille input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pastille span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #0003;
+}
+
+.pastille input:checked + span {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.pastille input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.confirmation {
+  display: grid;
+  gap: 1rem;
+}
+
+.confirmation .actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Mamie */
+.case-mamie {
+  min-height: 0;
+  margin-bottom: 0.75rem;
+  background: #e8f0e4;
+}
+
+.mamie-conseil:empty {
+  display: none;
+}
+
+.mamie-conseil,
+.mamie-replique {
+  margin: 0 0 0.5rem;
+  font-style: italic;
+}
+
+.grille-soins button.soin-conseille {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* Navigation entre écrans : des boutons, mêmes styles que les onglets */
+.navigation button {
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: none;
+  background: none;
+  font-weight: 600;
+}
+
+.navigation button[aria-current='page'] {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 4px;
+}
+
+.album,
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.reglage {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* Son (#38) */
 .visuellement-cache {
   position: absolute;
@@ -573,4 +734,103 @@ button:disabled {
 
 .credits h2 {
   font-size: 1rem;
+}
+
+/* Réglages */
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.reglages > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-reglages {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.section-reglages p {
+  margin: 0;
+}
+
+.refus {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.confirmation p {
+  flex-basis: 100%;
+}
+
+button.lien {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+  justify-self: center;
+}
+
+/* Sauvegarde côté Parent */
+.rappel-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 2px dashed var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rappel-export p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.case-speciale {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 1rem;
+}
+
+.case-speciale h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.import {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 0.5rem;
+}
+
+.import > label {
+  font-weight: 600;
+}
+
+.section-reglages .bouton-son {
+  margin-left: 0;
 }

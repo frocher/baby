@@ -204,6 +204,15 @@ function consommableDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoi
   return SOINS[soin].consomme;
 }
 
+/** Ce que le Soin rend aux Jauges (hors baisse due au temps). */
+export function effetDuSoin(soin: SoinId): Partial<Jauges> {
+  return CALIBRAGE_DES_SOINS[soin].effet;
+}
+
+export function soinTermineLaJournee(soin: SoinId): boolean {
+  return SOINS[soin].termineLaJournee === true;
+}
+
 export class SoinImpossible extends Error {
   constructor(soin: SoinId) {
     super(soin);
@@ -251,6 +260,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   let apres: EtatPartie = {
     ...etat,
     hasard,
+    mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
     jauges,
     epanouissement,
     lassitude,

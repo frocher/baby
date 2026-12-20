@@ -157,3 +157,6 @@ export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon:
  * Sans équipement, le Soin reste possible, un peu moins efficace ; le super raccourcit en plus le Soin.
  */
 export const EFFET_DE_L_EQUIPEMENT: Record<Qualite | 'aucune', number> = { aucune: 0.8, simple: 1, bon: 1.25, super: 1.25 };
+
+/** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
+export const SOINS_GUIDES_PAR_MAMIE = 4;

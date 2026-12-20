@@ -76,7 +76,7 @@ describe('Trousseau de naissance', () => {
   });
 
   it('les Bébés suivants ne le reçoivent pas', () => {
-    const etat = naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, { trousseau: false });
+    const etat = naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false });
 
     expect(etat.stock).toEqual({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 });
   });
@@ -153,7 +153,7 @@ describe('Acheter des consommables', () => {
 
 describe('Refaire le plein', () => {
   const vide = (ageSemaines: number, sous: number): EtatPartie => {
-    const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42, { trousseau: false });
+    const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42, undefined, { trousseau: false });
     return { ...etat, sous, bebe: { ...etat.bebe, ageSemaines } };
   };
 

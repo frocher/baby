@@ -53,6 +53,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
     lassitude: oublier(etat.lassitude),
     sous: etat.sous + ALLOCATION,
     bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
+    mamie: { ...etat.mamie, premiereJournee: false },
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
   });
 }
