@@ -27,7 +27,7 @@ describe('sons joués quand la partie change', () => {
     const avant: EtatPartie = {
       ...ne,
       bebe: { ...ne.bebe, ageSemaines: 6 },
-      epanouissement: { alimentation: 100, hygiene: 100, curiosite: 100, langage: 100, motricite: 100 },
+      epanouissement: { alimentation: 300, hygiene: 300, curiosite: 300, langage: 300, motricite: 300 },
     };
     expect(sonsAJouer(avant, soigner(avant, 'calin'))).toEqual(['case-pose', 'premiere-fois']);
   });

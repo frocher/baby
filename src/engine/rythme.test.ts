@@ -121,3 +121,33 @@ describe('Coucher et énergie du lendemain', () => {
     expect(energieDuLendemain(vingtHeures)).toBeLessThan(apresJourneeComplete);
   });
 });
+
+describe('Une Journée close avant 20 h', () => {
+  const premiereJournee = () => ouvrir(nouveauNe(), le(20, 9));
+  const lendemain = (veille: EtatPartie) => ouvrir(veille, le(21, 8));
+
+  it('couché tôt, le Bébé vit quand même ses heures jusqu\'à 20 h : il dort jusqu\'au soir et se réveille plus affamé et moins amusé', () => {
+    const coucheTot = appliquerSoin(premiereJournee(), 'coucher').etat;
+    const nourriLeSoir = appliquerSoin(calinsJusqua(premiereJournee(), 18 * 60 + 30), 'nourrir').etat;
+    const coucheLeSoir = appliquerSoin(nourriLeSoir, 'coucher').etat;
+
+    expect(coucheTot.jauges.satiete).toBeLessThan(premiereJournee().jauges.satiete - 30);
+    expect(lendemain(coucheTot).jauges.satiete).toBeLessThan(lendemain(coucheLeSoir).jauges.satiete);
+    expect(lendemain(coucheTot).jauges.amusement).toBeLessThan(lendemain(coucheLeSoir).jauges.amusement);
+  });
+
+  it('couché tôt, il dort : son énergie ne baisse pas jusqu\'à 20 h', () => {
+    const avant = premiereJournee();
+    const coucheTot = appliquerSoin(avant, 'coucher').etat;
+
+    expect(coucheTot.jauges.energie).toBeGreaterThan(avant.jauges.energie - 10);
+  });
+
+  it('une Journée laissée en plan ne passe pas : le Bébé attend le Parent, ses Jauges ne bougent pas', () => {
+    const enPlan = appliquerSoin(premiereJournee(), 'calin').etat;
+    const { energie: _energie, ...jauges } = lendemain(enPlan).jauges;
+    const { energie: _avant, ...avant } = enPlan.jauges;
+
+    expect(jauges).toEqual(avant);
+  });
+});

@@ -12,7 +12,7 @@ import {
 } from './objets';
 import { clesDeTexteDeLaRentree, derniereJournee, faireLaRentree } from './rentree';
 import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
-import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
+import { expressionDuBebe, facteurDeBienEtre, faireEpanouir, passerLesHeuresRestantes } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
@@ -27,6 +27,7 @@ import {
   BONUS_DU_DOUDOU_PREFERE,
   CALIBRAGE_DES_SOINS,
   DEBUT_SOINS_DU_SOIR,
+  ECART_DU_BESOIN,
   EFFET_DE_L_EQUIPEMENT,
   FACTEURS_DE_LASSITUDE,
   FATIGUE_PAR_STADE,
@@ -131,17 +132,22 @@ interface DefinitionSoin {
   emplacement?: Emplacement;
   /** Les Stades où le Soin peut se donner, s'ils ne le sont pas tous. */
   stades?: readonly Stade[];
+  /**
+   * Le Soin répond au besoin de cette Jauge : il ne fait progresser le Domaine lié qu'à la mesure
+   * de ce besoin (changer un Bébé déjà propre, nourrir un Bébé rassasié ne lui apprend rien).
+   */
+  besoin?: 'satiete' | 'proprete';
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
 const SOINS: Record<SoinId, DefinitionSoin> = {
   calin: { doudou: true },
-  changer: { consomme: 'couches', emplacement: 'tableALanger' },
-  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'] },
-  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas' },
+  changer: { consomme: 'couches', emplacement: 'tableALanger', besoin: 'proprete' },
+  pot: { verrou: 'pot', emplacement: 'pot', stades: ['6-12', '12-18', '18-36'], besoin: 'proprete' },
+  nourrir: { raccourci: 'nourrirSeul', consomme: 'lait', emplacement: 'repas', besoin: 'satiete' },
   histoire: { lassant: 'livre' },
   jouer: { lassant: 'jouet' },
-  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire' },
+  bain: { raccourci: 'seLaveLesMains', consomme: 'toilette', emplacement: 'baignoire', besoin: 'proprete' },
   balade: { emplacement: 'poussette' },
   sieste: { emplacement: 'couchage', doudou: true },
   coucher: { termineLaJournee: true, emplacement: 'couchage' },
@@ -449,7 +455,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       : calibrage.gains;
   const gainsAvecObjet = SOINS[soin].lassant ? gainsAvecLObjet(etat, gainsDuSoin, options.objet) : gainsDuSoin;
   const gainsSelonLeSoin = soin === 'balade' ? multiplier(gainsAvecObjet, facteurDeBalade(etat)) : gainsAvecObjet;
-  const gains = gainsSelonLaPersonnalite(gainsSelonLeSoin, etat.personnalite);
+  const gains = gainsSelonLaPersonnalite(selonLeBesoin(etat, soin, gainsSelonLeSoin), etat.personnalite);
   const epanouissement = faireEpanouir(faireEpanouir(etat.epanouissement, gains, facteur), reponse.bonus, 1);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
@@ -460,7 +466,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     ...(reponse.doudouEcarte && { doudousEcartes: [...etat.doudousEcartes, reponse.doudouEcarte] }),
     hasard,
     mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
-    jauges,
+    // Couché avant 20 h, le Bébé vit quand même les heures qui restaient à sa Journée.
+    jauges: termineLaJournee ? passerLesHeuresRestantes(jauges, minute) : jauges,
     epanouissement,
     lassitude,
     stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },
@@ -562,6 +569,23 @@ function dansLesPortions(etat: EtatPartie, aliment: Aliment): boolean {
   const recommandees = tranche?.portions[aliment] ?? 0;
   const mangees = etat.journee.journal.filter((vignette) => vignette.aliment === aliment).length;
   return mangees < recommandees;
+}
+
+/** Le Domaine que fait progresser la réponse à chaque besoin. */
+const DOMAINE_DU_BESOIN = { satiete: 'alimentation', proprete: 'hygiene' } as const;
+
+/**
+ * Le gain du Domaine lié au besoin, multiplié par ce besoin : entier quand la Jauge est à
+ * 100 − ECART_DU_BESOIN ou moins, nul quand elle est pleine.
+ */
+function selonLeBesoin(etat: EtatPartie, soin: SoinId, gains: Partial<Epanouissement>): Partial<Epanouissement> {
+  const jauge = SOINS[soin].besoin;
+  if (jauge === undefined) return gains;
+  const domaine = DOMAINE_DU_BESOIN[jauge];
+  const gain = gains[domaine];
+  if (gain === undefined) return gains;
+  const besoin = Math.min(1, Math.max(0, (100 - etat.jauges[jauge]) / ECART_DU_BESOIN));
+  return { ...gains, [domaine]: gain * besoin };
 }
 
 function facteurDeLassitude(utilisations: number): number {

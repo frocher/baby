@@ -24,7 +24,7 @@ export const DEBUT_SOINS_DU_SOIR = 18 * 60;
 
 /** Énergie du Bébé au réveil, et ce qu'il en perd après un Coucher bâclé ou forcé. */
 export const ENERGIE_AU_REVEIL = 90;
-export const MALUS_COUCHER_RATE = 45;
+export const MALUS_COUCHER_RATE = 78;
 
 export const JAUGES_DE_NAISSANCE: Jauges = {
   energie: 80,
@@ -36,20 +36,26 @@ export const JAUGES_DE_NAISSANCE: Jauges = {
 /** Baisse de chaque Jauge par minute de l'heure du Bébé. */
 export const BAISSE_PAR_MINUTE: Jauges = {
   energie: 0.05,
-  satiete: 0.16,
-  proprete: 0.12,
-  amusement: 0.15,
+  satiete: 0.1,
+  proprete: 0.1,
+  amusement: 0.14,
 };
+
+/**
+ * Couché avant 20 h, le Bébé dort jusqu'au soir : ses Jauges (hors énergie) baissent pendant ces
+ * heures, multipliées par ce facteur (#40).
+ */
+export const BAISSE_PENDANT_LE_SOMMEIL = 0.5;
 
 /**
  * La baisse d'énergie est multipliée selon le Stade : un tout-petit se fatigue vite
  * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
  */
 export const FATIGUE_PAR_STADE: Record<Stade, number> = {
-  '0-6': 4,
-  '6-12': 2.3,
-  '12-18': 1.8,
-  '18-36': 1.3,
+  '0-6': 4.4,
+  '6-12': 2.7,
+  '12-18': 2.2,
+  '18-36': 1.7,
 };
 
 export interface CalibrageSoin {
@@ -70,18 +76,22 @@ export interface CalibrageSoin {
   gains: Partial<Epanouissement>;
 }
 
+/**
+ * Gains réglés par le simulateur (#40) : les cinq Domaines de l'Appliqué finissent à égalité (la
+ * Personnalité seule les départage), la Balade rapporte assez pour sa durée.
+ */
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
-  calin: { duree: 10, effet: { amusement: 15, energie: 2 }, gains: { langage: 1 } },
-  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 2 } },
-  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 40 }, gains: { hygiene: 3 } },
-  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
-  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2, curiosite: 2 } },
-  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
-  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 3, motricite: 2 } },
-  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
+  calin: { duree: 10, effet: { amusement: 10 }, gains: { langage: 1.98 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.08 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.28 } },
+  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 15.32 } },
+  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 4.02, curiosite: 1.61 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2.51, curiosite: 1.61 } },
+  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.56, motricite: 1.5 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 5.06, motricite: 3.74 } },
+  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1.5 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
-  coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1 } },
+  coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1.98 } },
 };
 
 /**
@@ -96,6 +106,12 @@ export const RENDEMENT_DE_LA_DUREE = 0.75;
  */
 export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
 
+/**
+ * Changer, le Pot, le Bain et Nourrir ne font progresser (hygiène, alimentation) qu'à la mesure du
+ * besoin : gain entier quand la Jauge a perdu au moins cet écart, nul quand elle est pleine (#40).
+ */
+export const ECART_DU_BESOIN = 40;
+
 /** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
 export const FREIN_JAUGE_VIDE = 0.25;
 
@@ -103,7 +119,7 @@ export const FREIN_JAUGE_VIDE = 0.25;
  * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
  * À ce seuil, le Domaine ne progresse plus qu'à moitié.
  */
-export const SEUIL_DE_RALENTISSEMENT = 1000;
+export const SEUIL_DE_RALENTISSEMENT = 720;
 
 /**
  * Lassitude : facteur de gain selon le nombre d'utilisations récentes du même jouet ou livre.
@@ -184,27 +200,41 @@ export const ANNIVERSAIRES = [12, 24] as const;
 /** Une Première fois est « en avance ! » si elle arrive au plus tant de semaines après son âge minimum (fixé par la spec). */
 export const AVANCE_EN_SEMAINES = 2;
 
-/** Prime de Sous versée à chaque Première fois. */
-export const PRIME_DE_PREMIERE_FOIS = 50;
+/**
+ * Prime de Sous versée à chaque Première fois. Allocation et prix sont des repères de la spec
+ * (section 6) ; cette prime est le seul revenu libre : réglée (#40) pour qu'un Appliqué ait tout son
+ * équipement en bon et environ la moitié en super à sa première Rentrée (≈ 15 × 790 Sous sur 3 ans).
+ */
+export const PRIME_DE_PREMIERE_FOIS = 790;
 
-/** Seuil d'Épanouissement (du Domaine de la Première fois, ou total) à atteindre, en plus de l'âge minimum. */
+/**
+ * Seuil d'Épanouissement (du Domaine de la Première fois, ou total) à atteindre, en plus de l'âge
+ * minimum. Réglés sur le simulateur (#40) : l'Optimiseur les franchit dès l'âge minimum (« En
+ * avance ! »), l'Appliqué une fois sur deux à l'âge minimum et presque toujours dans le mois.
+ */
 export const SEUILS_DES_PREMIERES_FOIS: Record<PremiereFoisId, number> = {
-  premierSourire: 20,
-  premierRire: 100,
-  attrapeUnObjet: 30,
-  premiereDent: 60,
-  premierBabillage: 40,
-  seTientAssis: 60,
-  quatrePattes: 90,
-  premierMot: 90,
-  premiersPas: 150,
-  premierBisou: 900,
-  mangeSeul: 250,
-  premierGribouillage: 200,
-  seLaveLesMains: 250,
-  premierePhrase: 250,
-  propreLeJour: 400,
+  premierSourire: 670,
+  premierRire: 1260,
+  attrapeUnObjet: 190,
+  premiereDent: 545,
+  premierBabillage: 390,
+  seTientAssis: 320,
+  quatrePattes: 385,
+  premierMot: 595,
+  premiersPas: 630,
+  premierBisou: 4860,
+  mangeSeul: 975,
+  premierGribouillage: 1070,
+  seLaveLesMains: 1360,
+  premierePhrase: 1500,
+  propreLeJour: 1805,
 };
+
+/**
+ * « Jamais ratée, seulement retardée » (spec §5.1) : passé son âge minimum, le seuil d'une Première
+ * fois baisse en ligne droite et s'efface après ce retard (#40).
+ */
+export const RETARD_MAXIMAL_EN_MOIS = 4;
 
 /** Repères de la courbe de croissance de l'Album (taille en cm selon l'âge en semaines). Chiffres réinventés, sans effet sur le jeu. */
 export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] = [
@@ -274,7 +304,7 @@ export const BONUS_DES_CHAUSSURES = 1.15;
 export const ACCELERATION_D_UN_IMPREVU = 4;
 
 /** Imprévus (#31) : Épanouissement gagné dans le Domaine lié quand le Soin suivant y répond. */
-export const BONUS_DE_REPONSE_IMMEDIATE = 2;
+export const BONUS_DE_REPONSE_IMMEDIATE = 3.6;
 
 /** Imprévus (#31) : au plus tant d'Imprévus par Journée (fixé par la spec). */
 export const IMPREVUS_PAR_JOURNEE = 2;
@@ -303,17 +333,17 @@ export const NUITS_CALMES_AVANT_UN_REVEIL = 4;
 export const CHANCE_D_UN_REVEIL_NOCTURNE = 0.3;
 
 /** Réveil nocturne (#31) : énergie perdue au réveil. */
-export const MALUS_DU_REVEIL_NOCTURNE = 20;
+export const MALUS_DU_REVEIL_NOCTURNE = 8;
 
-// Personnalité et Petits bonheurs (#32), à recaler avec le simulateur (#40).
+// Personnalité et Petits bonheurs (#32), réglés avec le simulateur (#40).
 
 /**
  * Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la
- * Personnalité. Le favorisé reste discret : dès ×1,1, l'Optimiseur enchaîne les Pots quand
- * l'hygiène est favorisée et passe sous 6 Soins distincts certaines Journées (cible « pas de Soin
- * miracle »). À recaler (#40) une fois les Domaines rééquilibrés.
+ * Personnalité. L'effet reste discret (±4 %) : les Domaines de l'Appliqué étant équilibrés, il
+ * suffit à placer le favorisé en tête et le freiné en dernier dans ~70 % des enfances ; plus fort,
+ * la Personnalité deviendrait lisible presque à coup sûr (≈ 85 % dès ±5 %).
  */
-export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.05, freine: 0.8 } as const;
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.04, freine: 0.96 } as const;
 
 /**
  * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes
@@ -343,13 +373,17 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-
 
 /**
  * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
- * simulateur : l'Appliqué autour du seuil le plus haut (médiane ≈ 5 855 sur 500 enfances), le Distrait vers 2 000,
- * le Négligent vers 300. En dessous du premier seuil : « À son rythme ».
+ * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 860 ; ses
+ * enfances vont de ≈ 8 750 à 8 980, l'Optimiseur dépasse 9 800) ; « Plein de curiosité » sous tout
+ * l'Appliqué et au-dessus de tout le Distrait (≈ 3 200 à 3 560) ; « Bien dans ses chaussons » sous le
+ * Distrait et au-dessus du Négligent (≈ 340 à 830). En dessous : « À son rythme ».
+ * Les enfances de l'Appliqué étant très groupées, le seuil le plus haut est sensible : à recaler
+ * dès qu'un réglage déplace l'Épanouissement de l'Appliqué.
  */
 export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
-  bienDansSesChaussons: 1000,
-  pleinDeCuriosite: 4000,
-  pretAConquerirLeMonde: 5855,
+  bienDansSesChaussons: 2000,
+  pleinDeCuriosite: 6000,
+  pretAConquerirLeMonde: 8862,
 };
 
 /** La prime de Rentrée, plus forte selon la Mention. */

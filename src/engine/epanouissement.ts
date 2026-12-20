@@ -1,5 +1,5 @@
 import type { Domaine, Epanouissement, Expression, Jauges } from './etat';
-import { FREIN_JAUGE_VIDE, MULTIPLICATEUR_DE_BIEN_ETRE, SEUIL_DE_RALENTISSEMENT } from './regles';
+import { BAISSE_PAR_MINUTE, BAISSE_PENDANT_LE_SOMMEIL, FIN_JOURNEE, FREIN_JAUGE_VIDE, MULTIPLICATEUR_DE_BIEN_ETRE, SEUIL_DE_RALENTISSEMENT } from './regles';
 
 export const DOMAINES: readonly Domaine[] = ['alimentation', 'hygiene', 'curiosite', 'langage', 'motricite'];
 
@@ -43,4 +43,16 @@ export function faireEpanouir(
     suivant[domaine] += (gain * facteur) / (1 + epanouissement[domaine] / SEUIL_DE_RALENTISSEMENT);
   }
   return suivant;
+}
+
+/**
+ * Un Coucher donné avant 20 h ne raccourcit pas la Journée du Bébé, qui dure 720 minutes : il dort
+ * jusqu'au soir. Pendant ces heures sans Soin, satiété, propreté et amusement baissent, moins vite
+ * qu'éveillé ; l'énergie non (elle est rendue au réveil). Une Journée laissée en plan, elle, ne
+ * passe pas : le Bébé attend pendant l'absence du Parent.
+ */
+export function passerLesHeuresRestantes(jauges: Jauges, minute: number): Jauges {
+  const restantes = Math.max(0, FIN_JOURNEE - minute) * BAISSE_PENDANT_LE_SOMMEIL;
+  const baisser = (nom: 'satiete' | 'proprete' | 'amusement') => Math.max(0, jauges[nom] - BAISSE_PAR_MINUTE[nom] * restantes);
+  return { ...jauges, satiete: baisser('satiete'), proprete: baisser('proprete'), amusement: baisser('amusement') };
 }

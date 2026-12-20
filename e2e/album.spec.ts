@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { auditer } from './accessibilite';
 import { faireNaitre, fixerLaGraine } from './naissance';
@@ -7,6 +8,24 @@ async function journeeOrdinaire(page: Page) {
   for (const soin of [/Nourrir/, /Câlin/, /Nourrir/, /Câlin/]) await page.getByRole('button', { name: soin }).click();
   await page.getByRole('button', { name: /Coucher/ }).click();
   await expect(page.getByText(/dort à poings fermés/)).toBeVisible();
+}
+
+/**
+ * Quelques Journées ordinaires ne suffisent pas au seuil du premier sourire (#40) : on exporte la
+ * partie, on lui donne l'Épanouissement d'un Bébé bien entouré, on la réimporte.
+ */
+async function bienEntouree(page: Page) {
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const telechargement = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter la partie' }).click();
+  const contenu = JSON.parse(readFileSync(await (await telechargement).path(), 'utf8'));
+  contenu.partie.epanouissement = { alimentation: 150, hygiene: 150, curiosite: 150, langage: 150, motricite: 150 };
+  await page.getByLabel('Importer une sauvegarde').setInputFiles({
+    name: 'lou.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(contenu)),
+  });
+  await page.getByRole('button', { name: 'Remplacer' }).click();
 }
 
 test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avance', async ({ page }) => {
@@ -22,6 +41,8 @@ test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avanc
     await page.clock.setFixedTime(new Date(`2026-12-${jour}T09:00:00`));
     await page.reload();
   }
+  await expect(page.getByText('1 mois et 1 semaine')).toBeVisible();
+  await bienEntouree(page);
   await expect(page.getByText('1 mois et 1 semaine')).toBeVisible();
 
   const cases = page.getByTestId('case');

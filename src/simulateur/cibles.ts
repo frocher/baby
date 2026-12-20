@@ -4,7 +4,10 @@ import {
   estJouetOuLivre,
   JOUETS_ET_LIVRES,
   MENTIONS,
+  moisMinimum,
   naitre,
+  PREMIERES_FOIS,
+  premiereFoisEnAvance,
   qualiteDeLEmplacement,
   SOINS_DISPONIBLES,
   estDebloque,
@@ -61,8 +64,9 @@ export class Simulation {
 
 /**
  * Une cible de calibrage (spec, section 16) : une mesure et ses bornes, tolérance comprise.
- * Une cible dont la mécanique n'existe pas encore indique le ticket qui l'apportera (`attendue`) :
- * elle reste listée et mesurée si possible, mais n'est pas vérifiée.
+ * Une cible dont la mécanique n'existe pas encore indique le ticket qui l'apportera (`attendue`) ;
+ * une cible incompatible avec d'autres cibles de la spec l'explique (`contradictoire`). Dans les
+ * deux cas elle reste listée et mesurée si possible, mais n'est pas vérifiée.
  */
 export interface Cible {
   famille: string;
@@ -74,6 +78,11 @@ export interface Cible {
   attendue?: string;
   /** Pourquoi la cible est attendue : ce qui manque encore. */
   raison?: string;
+  /**
+   * La cible contredit d'autres cibles de la spec telles qu'écrites : elle reste mesurée et affichée,
+   * mais n'est pas vérifiée tant que la spec n'a pas tranché. Le texte dit pourquoi, chiffres à l'appui.
+   */
+  contradictoire?: string;
   /** Unité d'affichage dans le rapport. */
   unite?: '%' | '';
 }
@@ -146,6 +155,33 @@ function objetsDistinctsDeLOptimiseur(simulation: Simulation): number {
   return journees.length === 0 ? 0 : minimum(journees.map((j) => j.objetsDistincts));
 }
 
+const SEMAINES_PAR_MOIS = 13 / 3;
+
+/** Le retard (en mois) de chaque Première fois vécue, par rapport à son âge minimum. */
+function retardsDesPremieresFois(synthese: Synthese): { retards: number[]; manquantes: number } {
+  const retards = synthese.finales.flatMap((etat) => etat.premieresFois.map((p) => (p.ageSemaines - moisMinimum(p.id) * SEMAINES_PAR_MOIS) / SEMAINES_PAR_MOIS));
+  return { retards, manquantes: synthese.finales.length * PREMIERES_FOIS.length - retards.length };
+}
+
+/** Le moins de Premières fois vécues à la Rentrée, parmi les enfances du profil. */
+const premieresFoisAtteintes = (simulation: Simulation, profil: NomDeProfil) => minimum(simulation.de(profil).finales.map((etat) => etat.premieresFois.length));
+
+/** Retard moyen (en mois) des Premières fois vécues. */
+const retardMoyen = (simulation: Simulation, profil: NomDeProfil) => moyenne(retardsDesPremieresFois(simulation.de(profil)).retards);
+
+/** Part des Premières fois (toutes enfances, les manquantes comprises) arrivées au plus `mois` après l'âge minimum. */
+function partDesPremieresFoisAvant(simulation: Simulation, profil: NomDeProfil, mois: number): number {
+  const { retards, manquantes } = retardsDesPremieresFois(simulation.de(profil));
+  return retards.filter((retard) => retard <= mois + 1e-9).length / (retards.length + manquantes);
+}
+
+/** Part des Premières fois « en avance ! » (dans les 2 semaines suivant l'âge minimum). */
+function partEnAvance(simulation: Simulation, profil: NomDeProfil): number {
+  const finales = simulation.de(profil).finales;
+  const enAvance = finales.flatMap((etat) => etat.premieresFois.filter((p) => premiereFoisEnAvance(p.id, p.ageSemaines)));
+  return enAvance.length / (finales.length * PREMIERES_FOIS.length);
+}
+
 /** Ce que rapporte une Journée à répéter un seul geste, rapporté à une Journée variée de l'Appliqué. */
 function soinMiracle(simulation: Simulation): number {
   const gestes: Geste[] = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin) => ({ soin }));
@@ -166,26 +202,8 @@ export const CIBLES: readonly Cible[] = [
   // Bien-être moyen
   { famille: 'Bien-être', nom: "Bien-être moyen de l'Optimiseur entre 75 et 90 %", mesurer: (s) => s.de('optimiseur').moyennes.bienEtre / 100, min: 0.75, max: 0.9, unite: '%' },
   { famille: 'Bien-être', nom: "Bien-être moyen de l'Appliqué entre 75 et 90 %", mesurer: (s) => s.de('applique').moyennes.bienEtre / 100, min: 0.75, max: 0.9, unite: '%' },
-  {
-    famille: 'Bien-être',
-    nom: 'Bien-être moyen du Distrait entre 50 et 65 %',
-    mesurer: (s) => s.de('distrait').moyennes.bienEtre / 100,
-    min: 0.5,
-    max: 0.65,
-    unite: '%',
-    attendue: '#40',
-    raison: "les Jauges ne baissent qu'avec les Soins : un Parent qui en donne peu les voit peu baisser. Les Imprévus (#31) n'y changent presque rien (−1 point) : le Distrait n'en vit que 0,7 par Journée, en résout la moitié, et la baisse accélérée (×4, même ×8 testé) ne joue que pendant ses quelques Soins suivants. Il faudrait que les heures sans Soin comptent aussi (Journée abandonnée ou couchée tôt)",
-  },
-  {
-    famille: 'Bien-être',
-    nom: 'Bien-être moyen du Négligent entre 30 et 45 %',
-    mesurer: (s) => s.de('negligent').moyennes.bienEtre / 100,
-    min: 0.3,
-    max: 0.45,
-    unite: '%',
-    attendue: '#40',
-    raison: "même cause que pour le Distrait : sa Journée tient en 2 heures, ses Jauges ont peu le temps de baisser ; il vit 0,5 Imprévu par Journée (Imprévus #31 livrés, effet −1 point)",
-  },
+  { famille: 'Bien-être', nom: 'Bien-être moyen du Distrait entre 50 et 65 %', mesurer: (s) => s.de('distrait').moyennes.bienEtre / 100, min: 0.5, max: 0.65, unite: '%' },
+  { famille: 'Bien-être', nom: 'Bien-être moyen du Négligent entre 30 et 45 %', mesurer: (s) => s.de('negligent').moyennes.bienEtre / 100, min: 0.3, max: 0.45, unite: '%' },
 
   // Jauge à 0 %
   { famille: 'Jauge à 0 %', nom: "jamais chez l'Appliqué", mesurer: (s) => s.de('applique').parts.jaugeAZero, max: 0, unite: '%' },
@@ -198,24 +216,30 @@ export const CIBLES: readonly Cible[] = [
 
   // Pas de Soin miracle
   { famille: 'Pas de Soin miracle', nom: "répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée", mesurer: soinMiracle, max: 0.5, unite: '%' },
-  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents (dès qu'il en possède 3)", mesurer: (s) => objetsDistinctsDeLOptimiseur(s), min: 3, attendue: '#40', raison: "depuis les vrais objets (#30), il faut les acheter : l'Optimiseur enchaîne ~55 Soins courts par Journée, ses consommables mangent l'Allocation et il ne possède au plus que 2 jouets ou livres (l'Appliqué, 23 Soins, en a 17) ; prix, consommation et revenus à recaler" },
+  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents (dès qu'il en possède 3)", mesurer: (s) => objetsDistinctsDeLOptimiseur(s), min: 3 },
   { famille: 'Pas de Soin miracle', nom: "l'Optimiseur donne chaque Journée au moins 6 Soins distincts", mesurer: (s) => minimum(journeesCompletes(s.de('optimiseur')).map((j) => j.soinsDistincts)), min: 6 },
 
-  // Cibles dont la mécanique arrive avec les tickets suivants.
-  { famille: 'Mérite', nom: "l'Optimiseur dépasse l'Appliqué d'au plus 15 % d'Épanouissement total", mesurer: (s) => s.de('optimiseur').moyennes.epanouissementFinal / s.de('applique').moyennes.epanouissementFinal - 1, max: 0.15, unite: '%', attendue: '#40', raison: "l'Optimiseur enchaîne les Soins courts avec des jouets neufs ; à revoir avec les objets (#30), les Événements (#31) et les Mentions (#34)" },
+  { famille: 'Mérite', nom: "l'Optimiseur dépasse l'Appliqué d'au plus 15 % d'Épanouissement total", mesurer: (s) => s.de('optimiseur').moyennes.epanouissementFinal / s.de('applique').moyennes.epanouissementFinal - 1, max: 0.15, unite: '%' },
   {
     famille: 'Mérite',
     nom: "l'Optimiseur obtient une Mention de plus dans moins de 20 % des parties",
     mesurer: mentionDePlus,
     max: 0.2,
     unite: '%',
-    attendue: '#40',
-    raison: "incompatible avec les cibles des Mentions telles qu'écrites : si l'Optimiseur a « Prêt à conquérir le monde » dans ≥ 90 % des parties et l'Appliqué dans 40 à 60 % (sinon « Plein de curiosité »), l'Optimiseur a une Mention de plus dans au moins 30 % des parties. À trancher dans la spec",
+    contradictoire:
+      "incompatible avec les cibles des Mentions telles qu'écrites (spec §16) : l'Optimiseur a « Prêt à conquérir le monde » dans au moins 90 % des parties, l'Appliqué dans au plus 60 % (sinon « Plein de curiosité », un cran en dessous). Quelle que soit l'association des parties, l'Optimiseur a donc une Mention de plus dans au moins 40 % − 10 % = 30 % des parties (borne de Fréchet : P(Opt prêt et App pas prêt) ≥ P(App pas prêt) − P(Opt pas prêt)), au-dessus des 20 % visés. À trancher dans la spec",
   },
-  { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", mesurer: (s) => s.de('applique').parts.personnaliteLisible, min: 0.6, max: 0.8, unite: '%', attendue: '#40', raison: "les Domaines de l'Appliqué sont trop inégaux (≈ 770 en hygiène, 900 en alimentation, 1 300 en langage, 1 460 en motricité, 1 560 en curiosité à 36 mois) et le ralentissement des Domaines développés tasse tout facteur de gain (l'Épanouissement final suit à peu près sa racine carrée) : avec l'effet retenu (×1,05 / ×0,8) on mesure 9 %, à ×1,3 / ×0,75 on n'atteint que 27 %, à ×2,5 / ×0,4 environ 65 %, mais dès ×1,1 sur le favorisé l'Optimiseur enchaîne les Pots (hygiène favorisée) et tombe sous 6 Soins distincts. Il faut d'abord rééquilibrer les gains par Domaine (et le Pot), puis renforcer EFFET_DE_LA_PERSONNALITE" },
+  { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", mesurer: (s) => s.de('applique').parts.personnaliteLisible, min: 0.6, max: 0.8, unite: '%' },
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super gagne au plus 10 % de plus qu'avec le Trousseau", mesurer: gainDeLHeritage, max: 0.1, unite: '%' },
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super n'a jamais plus d'une Mention au-dessus", mesurer: mentionsDeLHeritage, max: 1 },
-  { famille: 'Premières fois', nom: "l'Appliqué et le Distrait les atteignent toutes, le Négligent au moins 13 sur 15, aux âges visés", attendue: '#33' },
+  { famille: 'Premières fois', nom: "l'Appliqué les atteint toutes les 15 (dans chaque enfance)", mesurer: (s) => premieresFoisAtteintes(s, 'applique'), min: 15 },
+  { famille: 'Premières fois', nom: 'le Distrait les atteint toutes les 15 (dans chaque enfance)', mesurer: (s) => premieresFoisAtteintes(s, 'distrait'), min: 15 },
+  { famille: 'Premières fois', nom: 'le Négligent en atteint au moins 13 sur 15 (dans chaque enfance)', mesurer: (s) => premieresFoisAtteintes(s, 'negligent'), min: 13 },
+  { famille: 'Premières fois', nom: "l'Appliqué les vit dans le mois qui suit l'âge minimum dans au moins 80 % des cas", mesurer: (s) => partDesPremieresFoisAvant(s, 'applique', 1), min: 0.8, unite: '%' },
+  { famille: 'Premières fois', nom: 'le Distrait les vit 1 à 3 mois après l\'âge minimum (retard moyen, en mois)', mesurer: (s) => retardMoyen(s, 'distrait'), min: 1, max: 3 },
+  { famille: 'Premières fois', nom: 'le Négligent les vit 3 à 6 mois après l\'âge minimum (retard moyen, en mois)', mesurer: (s) => retardMoyen(s, 'negligent'), min: 3, max: 6 },
+  { famille: 'Premières fois', nom: "« En avance ! » environ une fois sur deux pour l'Appliqué", mesurer: (s) => partEnAvance(s, 'applique'), min: 0.4, max: 0.6, unite: '%' },
+  { famille: 'Premières fois', nom: "« En avance ! » presque toujours pour l'Optimiseur", mesurer: (s) => partEnAvance(s, 'optimiseur'), min: 0.9, unite: '%' },
   { famille: 'Mentions', nom: "l'Optimiseur « Prêt à conquérir le monde » dans au moins 90 % des parties", mesurer: (s) => s.de('optimiseur').mentions.pretAConquerirLeMonde, min: 0.9, unite: '%' },
   { famille: 'Mentions', nom: "l'Appliqué « Prêt à conquérir le monde » dans 40 à 60 % des parties", mesurer: (s) => s.de('applique').mentions.pretAConquerirLeMonde, min: 0.4, max: 0.6, unite: '%' },
   { famille: 'Mentions', nom: "l'Appliqué, sinon « Plein de curiosité »", mesurer: (s) => s.de('applique').mentions.pretAConquerirLeMonde + s.de('applique').mentions.pleinDeCuriosite, min: 0.95, unite: '%' },
@@ -224,9 +248,9 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Appliqué", mesurer: (s) => s.de('applique').parts.colisDeMamie, max: 0, unite: '%' },
   { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.colisDeMamie, max: 0, unite: '%' },
   { famille: 'Économie', nom: 'Colis de Mamie : au plus 5 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.colisDeMamie, max: 0.05, unite: '%' },
-  { famille: 'Économie', nom: "l'Appliqué achète environ un objet durable super toutes les 5 Journées (possédés à sa Rentrée)", mesurer: objetsSuperPar5Journees, min: 0.7, max: 1.4, attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
-  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, l'équipement essentiel est tout en bon (au moins)", mesurer: (s) => minimum(equipementALaRentree(s, ['bon', 'super'])), min: 1, unite: '%', attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
-  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, environ la moitié de l'équipement est en super", mesurer: (s) => moyenne(equipementALaRentree(s, ['super'])), min: 0.3, max: 0.7, unite: '%', attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
+  { famille: 'Économie', nom: "l'Appliqué achète environ un objet durable super toutes les 5 Journées (possédés à sa Rentrée)", mesurer: objetsSuperPar5Journees, min: 0.7, max: 1.4 },
+  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, l'équipement essentiel est tout en bon (au moins)", mesurer: (s) => minimum(equipementALaRentree(s, ['bon', 'super'])), min: 1, unite: '%' },
+  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, environ la moitié de l'équipement est en super", mesurer: (s) => moyenne(equipementALaRentree(s, ['super'])), min: 0.3, max: 0.7, unite: '%' },
   { famille: 'Événements', nom: "l'Appliqué vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('applique').moyennes.imprevus, min: 1, max: 2 },
   { famille: 'Événements', nom: 'réveil nocturne au plus une Journée sur 5', mesurer: (s) => s.de('applique').parts.reveilNocturne, max: 0.2, unite: '%' },
   { famille: 'Événements', nom: "l'Appliqué vit environ un Petit bonheur toutes les 2 Journées", mesurer: (s) => s.de('applique').moyennes.petitsBonheurs, min: 0.4, max: 0.6 },
