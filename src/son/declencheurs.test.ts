@@ -22,6 +22,16 @@ describe('sons joués quand la partie change', () => {
     expect(sonsAJouer(avant, acheter(avant, 'couches'))).toEqual(['achat']);
   });
 
+  it('une Première fois sonne son carillon après la Case du Soin', () => {
+    const ne = nouveauNe();
+    const avant: EtatPartie = {
+      ...ne,
+      bebe: { ...ne.bebe, ageSemaines: 6 },
+      epanouissement: { alimentation: 100, hygiene: 100, curiosite: 100, langage: 100, motricite: 100 },
+    };
+    expect(sonsAJouer(avant, soigner(avant, 'calin'))).toEqual(['case-pose', 'premiere-fois']);
+  });
+
   it('la Naissance tourne la première page', () => {
     expect(sonsAJouer(undefined, nouveauNe())).toEqual(['page-tourne']);
   });

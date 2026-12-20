@@ -111,7 +111,7 @@ describe('Équipement', () => {
       'nourrirSeul',
       'seLaveLesMains',
       'histoireLongue',
-      'seTientAssis',
+      'chaiseHaute',
     );
     for (const soin of SOINS_DISPONIBLES) {
       expect(dureeDuSoin(toutSuper, soin), soin).toBeGreaterThanOrEqual(CALIBRAGE_DES_SOINS[soin].duree / 2);
@@ -124,7 +124,7 @@ describe('Équipement', () => {
     expect(achatPossible(etat, 'petitPot')).toBe(false);
     expect(achatPossible(avecDeblocages(etat, 'pot'), 'petitPot')).toBe(true);
     expect(achatPossible(aAge(etat, 30), 'chaiseHaute')).toBe(false);
-    expect(achatPossible(avecDeblocages(aAge(etat, 30), 'seTientAssis'), 'chaiseHaute')).toBe(true);
+    expect(achatPossible(avecDeblocages(aAge(etat, 30), 'chaiseHaute'), 'chaiseHaute')).toBe(true);
     expect(achatPossible(aAge(etat, 76), 'litSimple')).toBe(false);
     expect(achatPossible(aAge(etat, 78), 'litSimple')).toBe(true);
   });

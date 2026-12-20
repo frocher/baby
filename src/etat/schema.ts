@@ -1,5 +1,15 @@
 import { z } from 'zod';
-import { ALLOCATION, APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, SOINS_DISPONIBLES, YEUX, type EtatPartie, type SoinId } from '../engine';
+import {
+  APPARENCE_PAR_DEFAUT,
+  CHEVEUX,
+  PEAUX,
+  PREMIERES_FOIS,
+  SOINS_DISPONIBLES,
+  YEUX,
+  type EtatPartie,
+  type PremiereFoisId,
+  type SoinId,
+} from '../engine';
 
 /**
  * Schéma zod de l'instantané (ADR 0003), validé au chargement et à l'import.
@@ -17,6 +27,7 @@ const schemaCase = z.object({
   minute: z.number(),
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
+  premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
   evenement: z.enum(['colisDeMamie']).optional(),
   bulle: z.string(),
   voixOff: z.string(),
@@ -46,7 +57,25 @@ export const schemaPartie = z.object({
     amusement: pourcentage,
   }),
   hasard: z.number().int(),
-  deblocages: z.array(z.enum(['pot', 'histoireLongue', 'nourrirSeul', 'seLaveLesMains', 'seTientAssis'])).default([]),
+  deblocages: z
+    .array(
+      z.enum([
+        'pot',
+        'histoireLongue',
+        'nourrirSeul',
+        'seLaveLesMains',
+        'jouetsASaisir',
+        'morceaux',
+        'comptines',
+        'chaiseHaute',
+        'exploration',
+        'marcheEnBalade',
+        'chaussuresDeMarche',
+        'dessin',
+        'culottes',
+      ]),
+    )
+    .default([]),
   epanouissement: z
     .object({
       alimentation: z.number().min(0),
@@ -57,6 +86,17 @@ export const schemaPartie = z.object({
     })
     .default({ alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 }),
   lassitude: z.record(z.string(), z.number().min(0)).default({}),
+  sous: z.number().min(0).default(0),
+  premieresFois: z
+    .array(
+      z.object({
+        id: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]),
+        ageSemaines: z.number().int().min(0),
+        case: schemaCase,
+      }),
+    )
+    .default([]),
+  doudouPrefere: z.string().nullable().default(null),
   naissance: z
     .object({
       apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
@@ -72,8 +112,7 @@ export const schemaPartie = z.object({
       lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
     })
     .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
-  // Une partie d'avant la Boutique (#29) reçoit une Allocation pour se fournir, placards vides.
-  sous: z.number().min(0).default(ALLOCATION),
+  // Une partie d'avant la Boutique (#29) commence placards vides : le colis de Mamie la dépannera.
   stock: z
     .object({
       couches: z.number().int().min(0),

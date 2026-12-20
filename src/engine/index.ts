@@ -1,7 +1,10 @@
 export * from './etat';
 export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
-export { ageDuBebe, stadeDuBebe } from './age';
-export type { AgeAffiche, Stade } from './age';
+export { ageDuBebe, courbeDeCroissance, stadeDuBebe, tailleDuBebe } from './age';
+export type { AgeAffiche, PointDeCroissance, Stade } from './age';
+export { PRIME_DE_PREMIERE_FOIS } from './regles';
+export { estDebloque, moisMinimum, PREMIERES_FOIS, premiereFoisEnAvance } from './premieresFois';
+export type { DeblocageParAge, PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 export type { OptionsDeNaissance } from './naissance';
 export {
   AchatImpossible,

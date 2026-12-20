@@ -2,8 +2,9 @@ import { qualiteDeLEmplacement, type Emplacement } from './boutique';
 import type { Case, Consommable, Coucher, EtatPartie, Evenement, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
+import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
+import { clesDeTexteDesAnniversaires } from './rythme';
 import {
-  AGE_DES_ALIMENTS,
   BAISSE_PAR_MINUTE,
   BONUS_DE_PORTION,
   CALIBRAGE_DES_SOINS,
@@ -37,8 +38,24 @@ export type Deblocage =
   | 'nourrirSeul'
   /** « Se lave les mains » : Bain plus court. */
   | 'seLaveLesMains'
-  /** « Se tient assis » : la chaise haute arrive dans la Boutique. */
-  | 'seTientAssis';
+  /** « Attrape un objet » : les jouets à saisir (Boutique). */
+  | 'jouetsASaisir'
+  /** « Première dent » : les aliments en morceaux. */
+  | 'morceaux'
+  /** « Premier babillage » : les comptines (Boutique). */
+  | 'comptines'
+  /** « Se tient assis » : la chaise haute (Boutique). */
+  | 'chaiseHaute'
+  /** « Quatre pattes » : les jeux d'exploration (Boutique). */
+  | 'exploration'
+  /** « Premiers pas » : la marche en balade. */
+  | 'marcheEnBalade'
+  /** « Premiers pas » : les chaussures de marche (Boutique). */
+  | 'chaussuresDeMarche'
+  /** « Premier gribouillage » : le dessin (Boutique). */
+  | 'dessin'
+  /** « Propre le jour » : les culottes à la place des couches. */
+  | 'culottes';
 
 /** Le lait, puis les 4 catégories d'aliments dès 6 mois. */
 export type Aliment = 'lait' | 'legumes' | 'fruits' | 'feculents' | 'laitages';
@@ -105,11 +122,12 @@ function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number):
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
   const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce', ...EVENEMENTS];
-  return sujets.flatMap((soin) =>
+  const desSoins = sujets.flatMap((soin) =>
     (['bulle', 'voixOff'] as const).flatMap((partie) =>
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
     ),
   );
+  return [...desSoins, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
 }
 
 export interface ResultatSoin {
@@ -135,7 +153,7 @@ export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
   return {
     durees: CALIBRAGE_DES_SOINS[soin].durees ?? [],
     histoireLongue: soin === 'histoire' && etat.deblocages.includes('histoireLongue'),
-    aliments: soin === 'nourrir' && etat.bebe.ageSemaines >= AGE_DES_ALIMENTS ? ALIMENTS : [],
+    aliments: soin === 'nourrir' && estDebloque(etat, 'aliments') ? ALIMENTS : [],
   };
 }
 
@@ -256,7 +274,6 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
   const minute = etat.journee.minute + duree;
-  const cases = [caseDuSoin];
   let apres: EtatPartie = {
     ...etat,
     hasard,
@@ -273,6 +290,9 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       journal: [...etat.journee.journal, caseDuSoin],
     },
   };
+  const [avecPremiereFois, caseDePremiereFois] = franchirUnePremiereFois(apres);
+  apres = avecPremiereFois;
+  const cases = caseDePremiereFois ? [caseDuSoin, caseDePremiereFois] : [caseDuSoin];
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
     const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });

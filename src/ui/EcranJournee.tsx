@@ -4,6 +4,7 @@ import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  PRIME_DE_PREMIERE_FOIS,
   type Bebe,
   type Case,
   type EtatPartie,
@@ -128,21 +129,12 @@ function Planche({ partie }: { partie: EtatPartie }) {
 }
 
 function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
-  const intl = useIntl();
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const premiereFois = vignette.premiereFois !== undefined;
+  const classes = ['case', premiereFois && 'case-grande case-premiere-fois', derniere && 'case-derniere'];
   return (
-    <li className={derniere ? 'case case-derniere' : 'case'} data-testid="case">
-      <p className="recitatif">
-        <FormattedMessage
-          id="case.recitatif"
-          values={{
-            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-            soin: intl.formatMessage({
-              id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
-            }),
-          }}
-        />
-      </p>
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case">
+      <RecitatifDeCase vignette={vignette} bebe={bebe} />
       {vignette.expression !== 'content' && (
         <p className={`expression expression-${vignette.expression}`}>
           <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
@@ -155,6 +147,38 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
         <FormattedMessage id={vignette.voixOff} values={valeurs} />
       </p>
     </li>
+  );
+}
+
+/** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
+export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
+  const intl = useIntl();
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  if (vignette.premiereFois) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage
+          id="premiereFois.annonce"
+          values={{ titre: intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs) }}
+        />{' '}
+        <span className="prime">
+          <FormattedMessage id="premiereFois.prime" values={{ sous: PRIME_DE_PREMIERE_FOIS }} />
+        </span>
+      </p>
+    );
+  }
+  return (
+    <p className="recitatif">
+      <FormattedMessage
+        id="case.recitatif"
+        values={{
+          heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
+          soin: intl.formatMessage({
+            id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
+          }),
+        }}
+      />
+    </p>
   );
 }
 

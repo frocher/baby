@@ -52,6 +52,8 @@ export function naitre(
     mamie: { premiereJournee: true, soinsDonnes: 0, lieuxVisites: [] },
     deblocages: [],
     lassitude: {},
+    premieresFois: [],
+    doudouPrefere: null,
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
     // L'Allocation de la première Journée est versée à son ouverture.
     sous: 0,
