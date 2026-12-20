@@ -101,6 +101,14 @@ describe('Équipement', () => {
     expect(dureeDuSoin(avecObjets('tableDeChange'), 'changer')).toBe(15);
   });
 
+  it("super : le couchage, qui ne raccourcit pas la Sieste, améliore l'énergie qu'elle rend", () => {
+    const fatigue = (etat: EtatPartie): EtatPartie => ({ ...etat, jauges: { ...etat.jauges, energie: 10 } });
+    const energieApres = (...objets: EquipementId[]) => appliquerSoin(fatigue(avecObjets(...objets)), 'sieste').etat.jauges.energie;
+
+    expect(energieApres('berceauCododo')).toBeGreaterThan(energieApres('berceauABarreaux'));
+    expect(energieApres('berceauABarreaux')).toBeGreaterThan(energieApres());
+  });
+
   it('sans équipement, le Soin reste possible, un peu moins efficace', () => {
     const affame = (etat: EtatPartie): EtatPartie => ({ ...etat, jauges: { ...etat.jauges, satiete: 10 } });
     const satieteApres = (etat: EtatPartie) => appliquerSoin(affame(etat), 'nourrir').etat.jauges.satiete;

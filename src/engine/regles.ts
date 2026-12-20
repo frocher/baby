@@ -195,6 +195,9 @@ export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon:
  */
 export const EFFET_DE_L_EQUIPEMENT: Record<Qualite | 'aucune', number> = { aucune: 0.8, simple: 1, bon: 1.25, super: 1.25 };
 
+/** Le super d'un Soin qu'il ne raccourcit pas (la Sieste, spec §3.3) : il fait remonter les Jauges davantage encore. */
+export const EFFET_DU_SUPER_SANS_RACCOURCI = 1.5;
+
 /** Âges (en mois) des anniversaires : une Case offerte ouvre la Journée qui les franchit (fixé par la spec). */
 export const ANNIVERSAIRES = [12, 24] as const;
 

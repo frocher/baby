@@ -32,6 +32,7 @@ import {
   DEBUT_SOINS_DU_SOIR,
   ECART_DE_LA_JAUGE,
   EFFET_DE_L_EQUIPEMENT,
+  EFFET_DU_SUPER_SANS_RACCOURCI,
   FACTEURS_DE_LASSITUDE,
   FATIGUE_PAR_STADE,
   FIN_JOURNEE,
@@ -355,7 +356,9 @@ export function dureeDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSo
 function effetEquipe(etat: EtatPartie, soin: SoinId): Partial<Jauges> {
   const { effet } = CALIBRAGE_DES_SOINS[soin];
   if (SOINS[soin].emplacement === undefined) return effet;
-  const facteur = EFFET_DE_L_EQUIPEMENT[qualiteDeLEquipement(etat, soin) ?? 'aucune'];
+  const qualite = qualiteDeLEquipement(etat, soin) ?? 'aucune';
+  const sansRaccourci = qualite === 'super' && CALIBRAGE_DES_SOINS[soin].dureeSuper === undefined;
+  const facteur = sansRaccourci ? EFFET_DU_SUPER_SANS_RACCOURCI : EFFET_DE_L_EQUIPEMENT[qualite];
   return Object.fromEntries(
     Object.entries(effet).map(([jauge, valeur]) => [jauge, valeur > 0 ? valeur * facteur : valeur]),
   );
