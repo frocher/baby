@@ -306,8 +306,13 @@ export const MALUS_DU_REVEIL_NOCTURNE = 20;
 
 // Personnalité et Petits bonheurs (#32), à recaler avec le simulateur (#40).
 
-/** Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la Personnalité. */
-export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.3, freine: 0.75 } as const;
+/**
+ * Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la
+ * Personnalité. Le favorisé reste discret : dès ×1,1, l'Optimiseur enchaîne les Pots quand
+ * l'hygiène est favorisée et passe sous 6 Soins distincts certaines Journées (cible « pas de Soin
+ * miracle »). À recaler (#40) une fois les Domaines rééquilibrés.
+ */
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.05, freine: 0.8 } as const;
 
 /**
  * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes

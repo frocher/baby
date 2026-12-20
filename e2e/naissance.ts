@@ -12,10 +12,12 @@ export async function faireNaitre(page: Page, prenom: string, sexe: 'fille' | 'g
 
 /**
  * Fixe la graine de la prochaine Naissance (à appeler avant `page.goto`) : le hasard de la partie
- * (Imprévus, réveils nocturnes…) devient le même à chaque exécution. La graine 3 donne une couche
- * sale au premier Nourrir de la deuxième Journée, et aucun doudou perdu les premiers jours.
+ * (Imprévus, Petits bonheurs, Personnalité…) devient le même à chaque exécution. La graine 2 donne
+ * une couche sale au premier Nourrir de la deuxième Journée (sans Petit bonheur), aucun doudou perdu
+ * les premiers jours, et le premier sourire au Câlin du quatrième jour (#32 : chaque nouveau tirage
+ * du moteur oblige à rechercher une graine qui vérifie tout cela).
  */
-export async function fixerLaGraine(page: Page, graine = 3) {
+export async function fixerLaGraine(page: Page, graine = 2) {
   // Code exécuté dans la page (le tsconfig des e2e n'a pas les types du DOM) : seule la graine
   // de naissance (un Uint32Array d'une case) est remplacée.
   await page.addInitScript(`{

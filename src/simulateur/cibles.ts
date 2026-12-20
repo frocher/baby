@@ -117,7 +117,7 @@ export const CIBLES: readonly Cible[] = [
   // Cibles dont la mécanique arrive avec les tickets suivants.
   { famille: 'Mérite', nom: "l'Optimiseur dépasse l'Appliqué d'au plus 15 % d'Épanouissement total", mesurer: (s) => s.de('optimiseur').moyennes.epanouissementFinal / s.de('applique').moyennes.epanouissementFinal - 1, max: 0.15, unite: '%', attendue: '#40', raison: "l'Optimiseur enchaîne les Soins courts avec des jouets neufs ; à revoir avec les objets (#30), les Événements (#31) et les Mentions (#34)" },
   { famille: 'Mérite', nom: "l'Optimiseur obtient une Mention de plus dans moins de 20 % des parties", attendue: '#34' },
-  { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", attendue: '#32' },
+  { famille: 'Personnalité', nom: "chez l'Appliqué, Domaine favorisé en tête et freiné en dernier dans ~70 % des enfances", mesurer: (s) => s.de('applique').parts.personnaliteLisible, min: 0.6, max: 0.8, unite: '%', attendue: '#40', raison: "les Domaines de l'Appliqué sont trop inégaux (≈ 770 en hygiène, 900 en alimentation, 1 300 en langage, 1 460 en motricité, 1 560 en curiosité à 36 mois) et le ralentissement des Domaines développés tasse tout facteur de gain (l'Épanouissement final suit à peu près sa racine carrée) : avec l'effet retenu (×1,05 / ×0,8) on mesure 9 %, à ×1,3 / ×0,75 on n'atteint que 27 %, à ×2,5 / ×0,4 environ 65 %, mais dès ×1,1 sur le favorisé l'Optimiseur enchaîne les Pots (hygiène favorisée) et tombe sous 6 Soins distincts. Il faut d'abord rééquilibrer les gains par Domaine (et le Pot), puis renforcer EFFET_DE_LA_PERSONNALITE" },
   { famille: 'Héritage', nom: "un Appliqué tout équipé en super gagne au plus 10 % de plus qu'avec le Trousseau", attendue: '#34' },
   { famille: 'Premières fois', nom: "l'Appliqué et le Distrait les atteignent toutes, le Négligent au moins 13 sur 15, aux âges visés", attendue: '#33' },
   { famille: 'Mentions', nom: 'répartition des Mentions par profil', attendue: '#34' },
@@ -127,6 +127,7 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Économie', nom: "l'Appliqué achète un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon, environ la moitié en super", attendue: '#34', raison: 'la Rentrée (#34) et les jouets, livres et doudous (#30)' },
   { famille: 'Événements', nom: "l'Appliqué vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('applique').moyennes.imprevus, min: 1, max: 2 },
   { famille: 'Événements', nom: 'réveil nocturne au plus une Journée sur 5', mesurer: (s) => s.de('applique').parts.reveilNocturne, max: 0.2, unite: '%' },
+  { famille: 'Événements', nom: "l'Appliqué vit environ un Petit bonheur toutes les 2 Journées", mesurer: (s) => s.de('applique').moyennes.petitsBonheurs, min: 0.4, max: 0.6 },
   { famille: 'Événements', nom: "2 à 4 « doudou perdu » par enfance chez l'Appliqué", mesurer: (s) => s.de('applique').moyennes.doudouPerduParEnfance, min: 2, max: 4 },
 ];
 
