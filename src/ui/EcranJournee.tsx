@@ -1,5 +1,6 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
+  ageDuBebe,
   dureeDuSoin,
   SOINS_DISPONIBLES,
   soinPossible,
@@ -40,7 +41,7 @@ function EnTete({ partie }: { partie: EtatPartie }) {
           <FormattedMessage
             id="journee.repere"
             values={{
-              age: <FormattedMessage id="bebe.age" values={{ semaines: bebe.ageSemaines, sexe: bebe.sexe }} />,
+              age: <FormattedMessage id="bebe.age" values={{ ...ageDuBebe(bebe.ageSemaines), sexe: bebe.sexe }} />,
               heure: (
                 <time data-testid="heure-bebe">
                   <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />

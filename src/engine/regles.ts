@@ -7,6 +7,16 @@ import type { Jauges } from './etat';
 export const DEBUT_JOURNEE = 8 * 60;
 export const FIN_JOURNEE = 20 * 60;
 
+/** Chaque Journée jouée fait vieillir le Bébé de 2 semaines (fixé par la spec, pas par le calibrage). */
+export const SEMAINES_PAR_JOURNEE = 2;
+
+/** Un Soin (autre que le Coucher) commencé à partir de cette heure du Bébé compte comme soin du soir. */
+export const DEBUT_SOINS_DU_SOIR = 18 * 60;
+
+/** Énergie du Bébé au réveil, et ce qu'il en perd après un Coucher bâclé ou forcé. */
+export const ENERGIE_AU_REVEIL = 90;
+export const MALUS_COUCHER_RATE = 25;
+
 export const JAUGES_DE_NAISSANCE: Jauges = {
   energie: 80,
   satiete: 70,
