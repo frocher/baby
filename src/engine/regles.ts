@@ -338,21 +338,26 @@ export const BONUS_DE_REPONSE_IMMEDIATE = 3.6;
 export const IMPREVUS_PAR_JOURNEE = 2;
 
 /**
- * Imprévus (#31) : chance de chaque Imprévu après un Soin qui remplit sa condition.
+ * Imprévus (#31) : chance de chaque Imprévu après un Soin qui remplit sa condition. Un Imprévu qui
+ * suit un Soin précis (`apres`) a cette chance à chaque fois ; les autres l'ont par tranche de
+ * `DUREE_DE_REFERENCE_DES_IMPREVUS` minutes de Soin.
  * Cibles : 1 à 2 Imprévus par Journée, 2 à 4 « doudou perdu » par enfance.
  */
 export const CHANCES_DES_IMPREVUS: Record<ImprevuId, number> = {
-  coucheSale: 0.2,
-  rotRate: 0.1,
-  pleursDuSoir: 0.15,
-  pousseeDentaire: 0.08,
-  pureePartout: 0.15,
+  coucheSale: 0.27,
+  rotRate: 0.14,
+  pleursDuSoir: 0.2,
+  pousseeDentaire: 0.11,
+  pureePartout: 0.2,
   doudouPerdu: 0.002,
-  grosBobo: 0.1,
-  grosseColere: 0.2,
-  petitAccident: 0.15,
-  fresqueMurale: 0.3,
+  grosBobo: 0.14,
+  grosseColere: 0.27,
+  petitAccident: 0.2,
+  fresqueMurale: 0.4,
 };
+
+/** Durée de Soin (en minutes) pour laquelle un Imprévu qui arrive avec le temps a sa chance entière. */
+export const DUREE_DE_REFERENCE_DES_IMPREVUS = 30;
 
 /** Réveil nocturne (#31) : au plus une Journée sur 5, donc au moins 4 nuits calmes entre deux (fixé par la spec). */
 export const NUITS_CALMES_AVANT_UN_REVEIL = 4;

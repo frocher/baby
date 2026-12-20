@@ -510,7 +510,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
       ...(reponse.imprevu && !termineLaJournee && { imprevu: reponse.imprevu }),
     },
   };
-  const [apresLesEvenements, cases] = vivreLaSuiteDuSoin(apresLeSoin, caseDuSoin, { soin, objet: options.objet }, duree);
+  const [apresLesEvenements, cases] = vivreLaSuiteDuSoin(apresLeSoin, caseDuSoin, { soin, objet: options.objet, duree });
   if (termineLaJournee || minute < FIN_JOURNEE) return { etat: apresLesEvenements, cases };
   return finirLaJourneeA20Heures(etat, apresLesEvenements, cases, jauges);
 }
@@ -598,7 +598,7 @@ function gainsDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Pa
 }
 
 /** Après le Soin : peut-être une Première fois, puis, avant 20 h, un Imprévu et un Petit bonheur. */
-function vivreLaSuiteDuSoin(etat: EtatPartie, caseDuSoin: Case, fait: { soin: SoinId; objet: string | undefined }, duree: number): [EtatPartie, Case[]] {
+function vivreLaSuiteDuSoin(etat: EtatPartie, caseDuSoin: Case, fait: { soin: SoinId; objet: string | undefined; duree: number }): [EtatPartie, Case[]] {
   const [avecPremiereFois, caseDePremiereFois] = franchirUnePremiereFois(etat);
   let apres = avecPremiereFois;
   const cases = caseDePremiereFois ? [caseDuSoin, caseDePremiereFois] : [caseDuSoin];
@@ -606,7 +606,7 @@ function vivreLaSuiteDuSoin(etat: EtatPartie, caseDuSoin: Case, fait: { soin: So
     const [avecImprevu, caseDImprevu] = tirerUnImprevu(apres, fait);
     apres = avecImprevu;
     if (caseDImprevu) cases.push(caseDImprevu);
-    const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, duree);
+    const [avecPetitBonheur, caseDePetitBonheur] = tirerUnPetitBonheur(apres, fait.duree);
     apres = avecPetitBonheur;
     if (caseDePetitBonheur) cases.push(caseDePetitBonheur);
   }

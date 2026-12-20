@@ -16,6 +16,7 @@ import {
   BONUS_DE_REPONSE_IMMEDIATE,
   CHANCE_D_UN_REVEIL_NOCTURNE,
   CHANCES_DES_IMPREVUS,
+  DUREE_DE_REFERENCE_DES_IMPREVUS,
   IMPREVUS_PAR_JOURNEE,
   MALUS_DU_REVEIL_NOCTURNE,
   NUITS_CALMES_AVANT_UN_REVEIL,
@@ -208,6 +209,8 @@ interface SoinTermine {
   soin: SoinId;
   /** Le jouet ou le livre du Soin. */
   objet: string | undefined;
+  /** Les minutes que le Soin a duré. */
+  duree: number;
 }
 
 function conditionRemplie(etat: EtatPartie, { stades, apres, depuis, jusqua, autourDe, jaugeSous, desLaMinute, doudou, dessin }: ConditionDImprevu, fait: SoinTermine): boolean {
@@ -245,6 +248,18 @@ function imprevusPossibles(etat: EtatPartie, fait: SoinTermine): ImprevuId[] {
   );
 }
 
+const PRECISION_DU_TIRAGE = 1_000_000;
+
+/**
+ * La chance d'un Imprévu après ce Soin. Celui qui suit un Soin précis (couche sale après Nourrir…)
+ * a sa chance à chaque fois ; les autres (pleurs du soir, doudou perdu…) arrivent avec le temps :
+ * leur chance croît avec la durée du Soin, pour qu'enchaîner des Soins courts n'en attire pas plus.
+ */
+function chanceDeLImprevu(id: ImprevuId, fait: SoinTermine): number {
+  const chance = CHANCES_DES_IMPREVUS[id];
+  return IMPREVUS[id].condition.apres ? chance : (chance * fait.duree) / DUREE_DE_REFERENCE_DES_IMPREVUS;
+}
+
 /**
  * Après chaque Soin (hors Coucher), un tirage à graine parmi les Imprévus dont la condition est
  * remplie et dont un Soin de réponse est possible : chacun a sa chance, et il n'en arrive qu'un.
@@ -255,10 +270,10 @@ function imprevusPossibles(etat: EtatPartie, fait: SoinTermine): ImprevuId[] {
 export function tirerUnImprevu(etat: EtatPartie, fait: SoinTermine): [EtatPartie, Case | undefined] {
   const possibles = imprevusPossibles(etat, fait);
   if (possibles.length === 0) return [etat, undefined];
-  const [tirage, apresTirage] = tirerEntier(etat.hasard, 1000);
+  const [tirage, apresTirage] = tirerEntier(etat.hasard, PRECISION_DU_TIRAGE);
   let cumul = 0;
   const id = possibles.find((candidat) => {
-    cumul += CHANCES_DES_IMPREVUS[candidat] * 1000;
+    cumul += chanceDeLImprevu(candidat, fait) * PRECISION_DU_TIRAGE;
     return tirage < cumul;
   });
   if (id === undefined) return [{ ...etat, hasard: apresTirage }, undefined];

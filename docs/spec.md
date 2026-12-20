@@ -99,7 +99,7 @@ Un **Événement** est soit un **Imprévu** (demande un Soin), soit un **Petit b
 
 ### 4.1 Déclenchement
 
-- Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie.
+- Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie. Un Imprévu qui suit un Soin précis (couche sale après Nourrir…) a sa chance à chaque fois ; les autres (pleurs du soir, poussée dentaire, doudou perdu, grosse colère) arrivent **avec le temps** : leur chance croît avec la durée du Soin, comme celle des Petits bonheurs, pour qu'enchaîner des Soins courts n'en attire pas davantage.
 - Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne.
 - Environ **un Petit bonheur toutes les 2 Journées**, hors de cette cible. Le tirage favorise le Petit bonheur du Domaine favorisé par la Personnalité.
 - **Aucun Événement pendant la première Journée**, que guide Mamie : le Parent découvre les Soins au calme.

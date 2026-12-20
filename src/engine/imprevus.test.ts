@@ -167,6 +167,17 @@ describe('Tirage des Imprévus', () => {
     }
   });
 
+  it("un Imprévu qui ne suit pas un Soin précis (pleurs du soir, doudou perdu…) arrive d'autant plus souvent que le Soin a duré", () => {
+    const pleursApres = (soin: SoinId, options: OptionsDeSoin = {}) =>
+      graines.filter((graine) => {
+        const etat = bebeDuDeuxiemeJour(graine);
+        const soir = { ...etat, jauges: { ...etat.jauges, amusement: 30 }, journee: { ...etat.journee, minute: 17 * 60 } };
+        return appliquerSoin(soir, soin, options).cases.some((vignette) => vignette.evenement === 'pleursDuSoir');
+      }).length;
+
+    expect(pleursApres('sieste', { duree: 120 })).toBeGreaterThan(4 * pleursApres('calin'));
+  });
+
   it('un seul Imprévu attend à la fois : sans réponse, aucun autre n\'arrive avant le Coucher', () => {
     for (const etat of sansReponse) {
       expect(imprevusDuJournal(etat.journee.journal).length).toBeLessThanOrEqual(1);
