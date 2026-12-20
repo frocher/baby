@@ -16,7 +16,7 @@ beforeAll(() => {
   mkdirSync('test-results', { recursive: true });
   writeFileSync(FICHIER_DU_RAPPORT, texte);
   process.stdout.write(`\n${texte}\nRapport écrit dans ${FICHIER_DU_RAPPORT}\n`);
-}, 600_000);
+});
 
 describe(`Cibles de calibrage (${ENFANCES_PAR_PROFIL} enfances par profil)`, () => {
   for (const cible of CIBLES) {

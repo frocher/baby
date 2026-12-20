@@ -12,6 +12,8 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # Le calibrage (500 enfances par profil) prend à lui seul plus de 10 min.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
