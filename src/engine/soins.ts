@@ -1,4 +1,5 @@
 import type { Case, EtatPartie, Jauges } from './etat';
+import { facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier } from './hasard';
 import { BAISSE_PAR_MINUTE, CALIBRAGE_DES_SOINS, FIN_JOURNEE, RENDEMENT_DE_LA_DUREE } from './regles';
 
@@ -159,11 +160,15 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     voixOff: cleDeTexte(soin, 'voixOff', voixOff),
   };
   const cases = [nouvelleCase];
+  // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
+  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
+  const epanouissement = faireEpanouir(etat.epanouissement, calibrage.gains, echelle * facteurDeBienEtre(jauges));
   return {
     etat: {
       ...etat,
       hasard,
-      jauges: faireEvoluer(etat.jauges, duree, calibrage.effet, echelle),
+      jauges,
+      epanouissement,
       journee: {
         ...etat.journee,
         minute: etat.journee.minute + duree,

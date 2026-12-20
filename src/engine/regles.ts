@@ -3,7 +3,7 @@
  * Ce sont des valeurs provisoires ; le simulateur (#28) les réglera jusqu'à ce que
  * les cibles de calibrage passent (spec, section 16).
  */
-import type { Jauges } from './etat';
+import type { Epanouissement, Jauges } from './etat';
 import type { SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
@@ -35,20 +35,22 @@ export interface CalibrageSoin {
   dureeLongue?: number;
   /** Effet sur les Jauges pour la durée de base, après leur baisse pendant le Soin. */
   effet: Partial<Jauges>;
+  /** Épanouissement gagné pour la durée de base, avant multiplicateurs (un ou deux Domaines). */
+  gains: Partial<Epanouissement>;
 }
 
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
-  calin: { duree: 10, effet: { amusement: 15, energie: 2 } },
-  changer: { duree: 15, effet: { proprete: 60 } },
-  pot: { duree: 10, effet: { proprete: 40 } },
-  nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 } },
-  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -8 } },
-  bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 } },
-  balade: { duree: 60, effet: { amusement: 25, energie: -10 } },
-  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 } },
+  calin: { duree: 10, effet: { amusement: 15, energie: 2 }, gains: { langage: 1 } },
+  changer: { duree: 15, effet: { proprete: 60 }, gains: { hygiene: 2 } },
+  pot: { duree: 10, effet: { proprete: 40 }, gains: { hygiene: 3 } },
+  nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
+  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -8 }, gains: { motricite: 2, curiosite: 2 } },
+  bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
+  balade: { duree: 60, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
+  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
   // Le rituel du soir ; la nuit et ses effets sur la Journée suivante viennent avec #27.
-  coucher: { duree: 30, effet: {} },
+  coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
 };
 
 /**
@@ -56,3 +58,18 @@ export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
  * l'effet croît moins vite que la durée : effet × (durée / durée de base) ^ exposant.
  */
 export const RENDEMENT_DE_LA_DUREE = 0.75;
+
+/**
+ * Multiplicateur de Bien-être : de MIN (Bien-être à 0 %) à MAX (Bien-être à 100 %),
+ * linéaire entre les deux.
+ */
+export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
+
+/** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
+export const FREIN_JAUGE_VIDE = 0.25;
+
+/**
+ * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
+ * À ce seuil, le Domaine ne progresse plus qu'à moitié.
+ */
+export const SEUIL_DE_RALENTISSEMENT = 1000;

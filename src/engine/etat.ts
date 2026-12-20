@@ -22,6 +22,12 @@ export interface Jauges {
   amusement: number;
 }
 
+/** Les 5 Domaines de l'Épanouissement. */
+export type Domaine = 'alimentation' | 'hygiene' | 'curiosite' | 'langage' | 'motricite';
+
+/** Le développement durable du Bébé ; le total est la somme des Domaines. */
+export type Epanouissement = Record<Domaine, number>;
+
 export interface Journee {
   /** Heure du Bébé, en minutes depuis minuit (8 h = 480). */
   minute: number;
@@ -50,4 +56,5 @@ export interface EtatPartie {
   hasard: Hasard;
   /** Soins et options débloqués par les Premières fois (#33). */
   deblocages: Deblocage[];
+  epanouissement: Epanouissement;
 }
