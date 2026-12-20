@@ -25,6 +25,21 @@ export function creerSortieWebAudio(): SortieAudio {
     return { contexte, general };
   }
 
+  // Les sons partent après l'enregistrement, hors du geste du Parent : certains navigateurs
+  // (Safari iOS) refuseraient alors de démarrer l'audio. On l'ouvre donc dès le premier geste.
+  if (typeof document !== 'undefined') {
+    const deverrouiller = () => {
+      try {
+        ouvrir();
+      } catch {
+        // pas de son, tant pis
+      }
+    };
+    for (const geste of ['pointerdown', 'keydown'] as const) {
+      document.addEventListener(geste, deverrouiller, { capture: true, passive: true });
+    }
+  }
+
   function charger(contexte: AudioContext, fichier: string): Promise<AudioBuffer> {
     let tampon = tampons.get(fichier);
     if (!tampon) {
