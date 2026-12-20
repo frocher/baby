@@ -2,10 +2,11 @@
  * Le catalogue des objets « du Bébé » (spec, section 7.1) : jouets, livres, doudous,
  * tenues et chaussures de marche. L'équipement est dans `boutique.ts`.
  */
-import type { Stade } from './age';
+import { stadeDuBebe, type Stade } from './age';
 import type { Qualite } from './boutique';
-import type { Domaine } from './etat';
+import type { Domaine, EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
+import { SAISONS, saisonDuBebe, type Saison } from './scenes';
 import type { Deblocage } from './soins';
 
 export interface JouetOuLivre {
@@ -103,4 +104,59 @@ export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard):
   if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
   const [i, suivant] = tirerEntier(hasard, doudous.length);
   return [doudous[i]!, suivant];
+}
+
+const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
+
+/** Une tenue existe pour une saison et un Stade, sans Qualité. */
+export type TenueId = `tenue-${Saison}-${Stade}`;
+
+export const TENUES: readonly TenueId[] = STADES.flatMap((stade) => SAISONS.map((saison): TenueId => `tenue-${saison}-${stade}`));
+
+export function estTenue(objet: string): objet is TenueId {
+  return (TENUES as readonly string[]).includes(objet);
+}
+
+export function saisonEtStadeDeLaTenue(tenue: TenueId): { saison: Saison; stade: Stade } {
+  const [, saison, ...stade] = tenue.split('-');
+  return { saison: saison as Saison, stade: stade.join('-') as Stade };
+}
+
+/** Les Coloris de tenue proposés à l'achat (les Cadeaux de Rentrée en ajouteront, #34). */
+export const COLORIS_DE_TENUE = ['sauge', 'ciel', 'coquelicot', 'moutarde', 'lavande', 'sable'] as const;
+export type ColorisDeTenue = (typeof COLORIS_DE_TENUE)[number];
+
+/** Les chaussures de marche, en vente dès « Premiers pas » : bonus à la Balade. */
+export const CHAUSSURES_DE_MARCHE = 'chaussuresDeMarche';
+export type ChaussuresId = typeof CHAUSSURES_DE_MARCHE;
+
+/** Une tenue d'un Stade passé est « trop petite » : elle reste dans l'armoire. */
+export function tropPetite(etat: EtatPartie, tenue: TenueId): boolean {
+  return STADES.indexOf(saisonEtStadeDeLaTenue(tenue).stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+}
+
+/** Les tenues possédées à la taille du Bébé. */
+function tenuesASaTaille(etat: EtatPartie): TenueId[] {
+  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  return etat.objets.filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
+}
+
+/** Ce que porte le Bébé : la tenue de la saison s'il l'a, sinon une autre tenue à sa taille. */
+export function tenuePortee(etat: EtatPartie): TenueId | undefined {
+  const tenues = tenuesASaTaille(etat);
+  const saison = saisonDuBebe(etat);
+  return tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ?? tenues[0];
+}
+
+export class ColorisImpossible extends Error {
+  constructor(tenue: string) {
+    super(tenue);
+    this.name = 'ColorisImpossible';
+  }
+}
+
+/** Change le Coloris d'une tenue possédée, gratuitement et sans prendre de temps. */
+export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): EtatPartie {
+  if (!etat.objets.includes(tenue) || !COLORIS_DE_TENUE.includes(coloris)) throw new ColorisImpossible(tenue);
+  return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
 }

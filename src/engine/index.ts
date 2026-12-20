@@ -22,9 +22,24 @@ export {
   qualiteDeLEmplacement,
   refaireLePlein,
 } from './boutique';
-export { DOUDOUS, estDoudou, estJouetOuLivre, JOUETS_ET_LIVRES, tirerLeDoudouPrefere } from './objets';
-export type { DoudouId, JouetOuLivre, JouetOuLivreId } from './objets';
-export type { Article, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export {
+  changerDeColoris,
+  CHAUSSURES_DE_MARCHE,
+  COLORIS_DE_TENUE,
+  ColorisImpossible,
+  DOUDOUS,
+  estDoudou,
+  estJouetOuLivre,
+  estTenue,
+  JOUETS_ET_LIVRES,
+  saisonEtStadeDeLaTenue,
+  TENUES,
+  tenuePortee,
+  tirerLeDoudouPrefere,
+  tropPetite,
+} from './objets';
+export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, TenueId } from './objets';
+export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';

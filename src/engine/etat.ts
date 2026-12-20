@@ -121,8 +121,10 @@ export interface EtatPartie {
   doudouSecret: string | null;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
-  /** Les objets durables possédés, par identifiant (l'équipement ; #30 : jouets, livres, doudous, tenues). */
+  /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */
   objets: string[];
+  /** Le Coloris de chaque tenue possédée (par identifiant de tenue). */
+  coloris: Record<string, string>;
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;

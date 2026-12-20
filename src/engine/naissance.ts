@@ -2,7 +2,7 @@ import { APPARENCE_PAR_DEFAUT } from './apparence';
 import type { ChoixDeNaissance, EtatPartie } from './etat';
 import { semer, tirerEntier } from './hasard';
 import { besoinParJournee } from './boutique';
-import { DOUDOU_DU_TROUSSEAU, tirerLeDoudouPrefere } from './objets';
+import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, TENUES, tirerLeDoudouPrefere, type TenueId } from './objets';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
 import { sceneSpeciale } from './scenes';
 
@@ -38,8 +38,9 @@ export function naitre(
   { trousseau = true }: OptionsDeNaissance = {},
 ): EtatPartie {
   const [cri, apresCri] = tirerEntier(semer(graine), VARIANTES_DE_CRI);
-  // Le berceau, la table à langer et la baignoire en qualité simple, et un doudou.
-  const objets: string[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU] : [];
+  // Le berceau, la table à langer et la baignoire en qualité simple, un doudou et une tenue par saison pour le Stade 0-6.
+  const tenues: TenueId[] = trousseau ? TENUES.filter((t) => t.endsWith('-0-6')) : [];
+  const objets: string[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU, ...tenues] : [];
   const [doudouSecret, hasard] = tirerLeDoudouPrefere(objets, apresCri);
   // Quelques jours de couches et de lait, de quoi tenir jusqu'à la première visite à la Boutique.
   const deQuoiTenir = (consommable: 'couches' | 'lait') =>
@@ -65,6 +66,7 @@ export function naitre(
     // L'Allocation de la première Journée est versée à son ouverture.
     sous: 0,
     objets,
+    coloris: Object.fromEntries(tenues.map((t) => [t, COLORIS_DE_TENUE[0]])),
     stock: { couches: deQuoiTenir('couches'), lait: deQuoiTenir('lait'), legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 },
   };
 }

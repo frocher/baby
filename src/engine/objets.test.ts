@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   AchatImpossible,
   appliquerSoin,
+  changerDeColoris,
   choixDuSoin,
+  COLORIS_DE_TENUE,
+  TENUES,
+  tenuePortee,
+  tropPetite,
   DOUDOUS,
   soinSansOption,
   tirerLeDoudouPrefere,
@@ -255,5 +260,66 @@ describe('Doudous', () => {
 
     expect(appliquerSoin(etat, 'calin', { doudou: 'doudouOurs' }).cases[0]?.objet).toBe('doudouOurs');
     expect(appliquerSoin(avecDoudous('doudouLapin'), 'calin').cases[0]?.objet).toBe('doudouLapin');
+  });
+});
+
+describe('Tenues et Coloris', () => {
+  const aAge = (etat: EtatPartie, ageSemaines: number): EtatPartie => ({ ...etat, bebe: { ...etat.bebe, ageSemaines } });
+
+  it('une tenue par saison et par Stade, sans Qualité', () => {
+    expect(TENUES).toHaveLength(16);
+    expect(TENUES).toContain('tenue-hiver-12-18');
+  });
+
+  it('seules les tenues du Stade du Bébé sont en vente', () => {
+    const etat = riche(DEBUT_DU_STADE['6-12']);
+
+    expect(enVente(etat, 'tenue-ete-6-12')).toBe(true);
+    expect(enVente(etat, 'tenue-ete-12-18')).toBe(false);
+    expect(enVente(etat, 'tenue-ete-0-6')).toBe(false);
+  });
+
+  it('une tenue d\'un Stade passé est « trop petite »', () => {
+    expect(tropPetite(riche(DEBUT_DU_STADE['6-12']), 'tenue-ete-0-6')).toBe(true);
+    expect(tropPetite(riche(DEBUT_DU_STADE['6-12']), 'tenue-ete-6-12')).toBe(false);
+  });
+
+  it('le Trousseau offre une tenue par saison pour le Stade 0-6, chacune avec son Coloris', () => {
+    const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+
+    for (const saison of ['printemps', 'ete', 'automne', 'hiver']) {
+      expect(etat.objets).toContain(`tenue-${saison}-0-6`);
+      expect(COLORIS_DE_TENUE).toContain(etat.coloris[`tenue-${saison}-0-6`]);
+    }
+  });
+
+  it('le Coloris se choisit à l\'achat', () => {
+    const etat = acheter(riche(DEBUT_DU_STADE['6-12']), 'tenue-hiver-6-12', { coloris: 'coquelicot' });
+
+    expect(etat.objets).toContain('tenue-hiver-6-12');
+    expect(etat.coloris['tenue-hiver-6-12']).toBe('coquelicot');
+  });
+
+  it('et se change gratuitement à tout moment, pour une tenue possédée', () => {
+    const etat = riche();
+    const apres = changerDeColoris(etat, 'tenue-ete-0-6', 'lavande');
+
+    expect(apres.coloris['tenue-ete-0-6']).toBe('lavande');
+    expect(apres.sous).toBe(etat.sous);
+    expect(apres.journee.minute).toBe(etat.journee.minute);
+    expect(() => changerDeColoris(etat, 'tenue-ete-6-12', 'lavande')).toThrow();
+  });
+
+  it('les chaussures de marche arrivent avec « Premiers pas »', () => {
+    expect(enVente(riche(DEBUT_DU_STADE['12-18']), 'chaussuresDeMarche')).toBe(false);
+    expect(enVente(riche(DEBUT_DU_STADE['12-18'], ['chaussuresDeMarche']), 'chaussuresDeMarche')).toBe(true);
+  });
+
+  it('le Bébé porte la tenue de la saison s\'il l\'a, sinon une autre tenue à sa taille', () => {
+    const etat = { ...riche(), naissance: { ...riche().naissance, date: '2026-07-01' } };
+
+    expect(tenuePortee(etat)).toBe('tenue-ete-0-6');
+    expect(tenuePortee({ ...etat, objets: ['tenue-hiver-0-6'] })).toBe('tenue-hiver-0-6');
+    expect(tenuePortee(aAge(etat, DEBUT_DU_STADE['6-12']))).toBeUndefined();
   });
 });

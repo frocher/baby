@@ -230,3 +230,9 @@ export const PRIX_D_UN_DOUDOU = 40;
 
 /** Amusement en plus quand le Câlin ou la Sieste se fait avec le Doudou préféré. */
 export const BONUS_DU_DOUDOU_PREFERE = 5;
+
+/** Prix de base d'une tenue (une par saison et par Stade). */
+export const PRIX_D_UNE_TENUE = 60;
+
+/** Prix de base des chaussures de marche. */
+export const PRIX_DES_CHAUSSURES = 100;

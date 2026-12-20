@@ -131,6 +131,7 @@ export const schemaPartie = z.object({
     })
     .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 }),
   objets: z.array(z.string()).default([]),
+  coloris: z.record(z.string(), z.string()).default({}),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */
