@@ -253,9 +253,20 @@ export const SOINS_GUIDES_PAR_MAMIE = 4;
 
 /**
  * Cases illustrées (#36). Sous ce Bien-être (après le Soin), Nourrir, Changer, Câlin et Coucher
- * montrent leur scène « grognon ». Provisoire : à recaler avec le calibrage (#28, #40).
+ * montrent leur scène « grognon ». Valeur assumée : sous le Bien-être moyen visé pour le Négligent
+ * (30 à 45 %, spec §16), le Bébé de l'Appliqué (75 à 90 %) n'est presque jamais grognon, celui du
+ * Négligent souvent.
  */
 export const SEUIL_GROGNON = 35;
+
+/** Pleurs du soir (spec §4.2) : « amusement bas, après 17 h ». */
+export const PLEURS_DU_SOIR = { seuilDAmusement: 50, desLaMinute: 17 * 60 } as const;
+
+/** Poussée dentaire (spec §4.2) : « autour de Première dent », de 4 semaines avant son âge minimum à 8 après. */
+export const POUSSEE_DENTAIRE = { semainesAvant: 4, semainesApres: 8 } as const;
+
+/** Grosse colère (spec §4.2) : « énergie basse ». */
+export const SEUIL_DE_LA_GROSSE_COLERE = 30;
 
 /** Une saison du Bébé dure environ 6 Journées (spec §6, Météo). */
 export const JOURNEES_PAR_SAISON = 6;

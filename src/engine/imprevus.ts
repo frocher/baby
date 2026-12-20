@@ -10,6 +10,9 @@ import { tirerEntier, tirerUneChance } from './hasard';
 import { estJouetOuLivre, JOUETS_ET_LIVRES, objetsSortis, type DoudouId, type JouetOuLivre } from './objets';
 import { moisMinimum, type PremiereFoisId } from './premieresFois';
 import {
+  PLEURS_DU_SOIR,
+  POUSSEE_DENTAIRE,
+  SEUIL_DE_LA_GROSSE_COLERE,
   BONUS_DE_REPONSE_IMMEDIATE,
   CHANCE_D_UN_REVEIL_NOCTURNE,
   CHANCES_DES_IMPREVUS,
@@ -88,13 +91,17 @@ export const IMPREVUS: Readonly<Record<ImprevuId, DefinitionImprevu>> = {
     domaine: 'hygiene',
   },
   pleursDuSoir: {
-    condition: { stades: ['0-6'], jaugeSous: { jauge: 'amusement', seuil: 50 }, desLaMinute: 17 * 60 },
+    condition: {
+      stades: ['0-6'],
+      jaugeSous: { jauge: 'amusement', seuil: PLEURS_DU_SOIR.seuilDAmusement },
+      desLaMinute: PLEURS_DU_SOIR.desLaMinute,
+    },
     reponses: ['calin'],
     jauge: 'amusement',
     domaine: 'langage',
   },
   pousseeDentaire: {
-    condition: { stades: ['6-12', '12-18'], autourDe: { premiereFois: 'premiereDent', semainesAvant: 4, semainesApres: 8 } },
+    condition: { stades: ['6-12', '12-18'], autourDe: { premiereFois: 'premiereDent', ...POUSSEE_DENTAIRE } },
     reponses: ['calin'],
     jauge: 'amusement',
     domaine: 'langage',
@@ -118,7 +125,7 @@ export const IMPREVUS: Readonly<Record<ImprevuId, DefinitionImprevu>> = {
     domaine: 'motricite',
   },
   grosseColere: {
-    condition: { stades: ['18-36'], jaugeSous: { jauge: 'energie', seuil: 30 } },
+    condition: { stades: ['18-36'], jaugeSous: { jauge: 'energie', seuil: SEUIL_DE_LA_GROSSE_COLERE } },
     reponses: ['sieste', 'calin'],
     jauge: 'energie',
     domaine: 'langage',
