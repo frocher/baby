@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENERGIE_AU_REVEIL, MALUS_COUCHER_RATE } from './regles';
 import {
   appliquerSoin,
   choixDuSoin,
@@ -212,7 +213,8 @@ describe('Doudou perdu', () => {
 });
 
 describe('Réveil nocturne', () => {
-  /** 40 Journées d'affilée, chacune réduite à un Coucher bâclé (réveil à 45 % d'énergie). */
+  /** 40 Journées d'affilée, chacune réduite à un Coucher bâclé (réveil avec le malus du Coucher raté). */
+  const apresUnCoucherBacle = ENERGIE_AU_REVEIL - MALUS_COUCHER_RATE;
   function enfance(graine: number): EtatPartie[] {
     let etat = ouvrir(naitre({ prenom: 'Lou', sexe: 'fille' }, graine), LUNDI);
     const journees = [etat];
@@ -231,12 +233,12 @@ describe('Réveil nocturne', () => {
     for (const journees of enfances) {
       for (const etat of journees.slice(1)) {
         if (!agitee(etat)) {
-          expect(etat.jauges.energie).toBe(45);
+          expect(etat.jauges.energie).toBe(apresUnCoucherBacle);
           continue;
         }
         reveils += 1;
         expect(etat.journee.journal[0]).toMatchObject({ minute: 8 * 60, evenement: 'reveilNocturne', scene: expect.stringMatching(/^evenement\.reveilNocturne\./) });
-        expect(etat.jauges.energie).toBeLessThan(45);
+        expect(etat.jauges.energie).toBeLessThan(apresUnCoucherBacle);
         expect(imprevuEnAttente(etat)).toBeUndefined();
       }
     }
