@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, saisonDuBebe, sceneSpeciale, type EtatPartie, type Jauges } from './index';
+import { appliquerSoin, naitre, ouvrir, saisonDuBebe, sceneSpeciale, type EtatPartie, type Jauges } from './index';
 
 const nouveauNe = (date?: string) => naitre({ prenom: 'Lou', sexe: 'fille' }, 42, date);
 const avec = (etat: EtatPartie, changements: { ageSemaines?: number; jauges?: Jauges; minute?: number }): EtatPartie => ({
@@ -15,7 +15,7 @@ describe('Scène d\'une Case de Soin', () => {
   it('suit le Soin et le Stade du Bébé', () => {
     expect(sceneDu(nouveauNe(), 'nourrir')).toBe('nourrir.0-6');
     expect(sceneDu(avec(nouveauNe(), { ageSemaines: 30 }), 'calin')).toBe('calin.6-12');
-    expect(sceneDu(avec(nouveauNe(), { ageSemaines: 70 }), 'bain')).toBe('bain.12-18');
+    expect(sceneDu(avec(nouveauNe(), { ageSemaines: 70 }), 'calin')).toBe('calin.12-18');
     expect(sceneDu(avec(nouveauNe(), { ageSemaines: 100 }), 'sieste')).toBe('sieste.18-36');
   });
 
@@ -88,6 +88,22 @@ describe('Scènes des Cases spéciales', () => {
     };
 
     expect(appliquerSoin(epanoui, 'calin').cases[1]?.scene).toBe('premiereFois.premierSourire');
+  });
+
+  it('illustre le Colis de Mamie selon le Stade du Bébé', () => {
+    const le = (jour: number) => ({ annee: 2026, mois: 12, jour, heure: 9, minute: 0 });
+    const couche = appliquerSoin(ouvrir(nouveauNe(), le(20)), 'coucher').etat;
+    const sansRien: EtatPartie = {
+      ...couche,
+      sous: 0,
+      bebe: { ...couche.bebe, ageSemaines: 30 },
+      stock: Object.fromEntries(Object.keys(couche.stock).map((c) => [c, 0])) as EtatPartie['stock'],
+    };
+
+    const colis = ouvrir(sansRien, le(21)).journee.journal[0];
+
+    expect(colis?.evenement).toBe('colisDeMamie');
+    expect(colis?.scene).toBe('colisDeMamie.6-12');
   });
 
   it('illustre le Trousseau qui ouvre la première Journée', () => {

@@ -18,7 +18,12 @@ import {
   type SoinId,
 } from './index';
 
-const nouveauNe = (): EtatPartie => ({ ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42), deblocages: ['pot'] });
+/** Un nouveau-né aux placards pleins : ces tests mesurent les gains, pas le stock. */
+const nouveauNe = (): EtatPartie => ({
+  ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42),
+  deblocages: ['pot'],
+  stock: { couches: 50, lait: 50, legumes: 50, fruits: 50, feculents: 50, laitages: 50, toilette: 50 },
+});
 const avecJauges = (jauges: Partial<Jauges>, etat = nouveauNe()): EtatPartie => ({
   ...etat,
   jauges: { ...etat.jauges, ...jauges },

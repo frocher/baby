@@ -1,7 +1,9 @@
+import { colisDeMamie } from './boutique';
 import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
 import { sceneSpeciale } from './scenes';
 import {
+  ALLOCATION,
   ANNIVERSAIRES,
   DEBUT_JOURNEE,
   ENERGIE_AU_REVEIL,
@@ -37,7 +39,7 @@ export function jourDeJeu(moment: MomentLocal): string {
  */
 export function ouvrir(etat: EtatPartie, maintenant: MomentLocal): EtatPartie {
   const jour = jourDeJeu(maintenant);
-  if (!etat.journee.jour) return { ...etat, journee: { ...etat.journee, jour } };
+  if (!etat.journee.jour) return { ...etat, sous: etat.sous + ALLOCATION, journee: { ...etat.journee, jour } };
   // Dates ISO : l'ordre alphabétique est l'ordre chronologique.
   if (jour <= etat.journee.jour) return etat;
   return journeeSuivante(etat, jour);
@@ -49,8 +51,9 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
   const ageSemaines = etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE;
-  return {
+  return colisDeMamie({
     ...etat,
+    sous: etat.sous + ALLOCATION,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
     bebe: { ...etat.bebe, ageSemaines },
@@ -63,7 +66,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
       coucher: null,
       ...ouvertureDAnniversaire(etat.bebe.ageSemaines, ageSemaines),
     },
-  };
+  });
 }
 
 /** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
