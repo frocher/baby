@@ -4,6 +4,7 @@ import {
   achatPossible,
   CHAUSSURES_DE_MARCHE,
   COLORIS_DE_TENUE,
+  colorisDeTenueDisponibles,
   CONSOMMABLES,
   DOUDOUS,
   estRange,
@@ -301,7 +302,7 @@ function ArticleTenue({ partie, tenue }: { partie: EtatPartie; tenue: TenueId })
             else setColorisAchat(choisi);
           }}
         >
-          {COLORIS_DE_TENUE.map((c) => (
+          {colorisDeTenueDisponibles(partie).map((c) => (
             <option key={c} value={c}>
               {intl.formatMessage({ id: `coloris.${c}` })}
             </option>

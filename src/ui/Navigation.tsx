@@ -1,11 +1,12 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 
-export type Ecran = 'journee' | 'boutique' | 'album' | 'reglages';
+export type Ecran = 'journee' | 'boutique' | 'album' | 'famille' | 'reglages' | 'rentree';
 
 const ECRANS: { ecran: Ecran; libelle: string }[] = [
   { ecran: 'journee', libelle: 'navigation.journee' },
   { ecran: 'boutique', libelle: 'navigation.boutique' },
   { ecran: 'album', libelle: 'navigation.album' },
+  { ecran: 'famille', libelle: 'navigation.famille' },
   { ecran: 'reglages', libelle: 'reglages.ouvrir' },
 ];
 

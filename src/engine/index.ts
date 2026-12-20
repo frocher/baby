@@ -84,6 +84,7 @@ export type { DefinitionPetitBonheur, PetitBonheurDeBase, PetitBonheurExclusif, 
 export {
   AGE_DE_LA_RENTREE,
   bulletinDeRentree,
+  clesDeTexteDeLaRentree,
   derniereJournee,
   deviner,
   FAMILLE_VIDE,

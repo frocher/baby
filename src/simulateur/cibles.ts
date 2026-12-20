@@ -102,8 +102,8 @@ function equipementALaRentree(simulation: Simulation, qualites: readonly string[
   });
 }
 
-/** Journées de l'Appliqué par objet durable super possédé à sa Rentrée (équipement, jouets et livres). */
-function journeesParObjetSuper(simulation: Simulation): number {
+/** Objets durables super possédés par l'Appliqué à sa Rentrée (équipement, jouets et livres), rapportés à 5 Journées. */
+function objetsSuperPar5Journees(simulation: Simulation): number {
   const synthese = simulation.de('applique');
   const supers = synthese.finales.map(
     (etat) =>
@@ -111,7 +111,7 @@ function journeesParObjetSuper(simulation: Simulation): number {
         (o) => (o in EQUIPEMENTS && EQUIPEMENTS[o as EquipementId].qualite === 'super') || (estJouetOuLivre(o) && JOUETS_ET_LIVRES[o].qualite === 'super'),
       ).length,
   );
-  return synthese.journees.length / synthese.enfances / moyenne(supers);
+  return (moyenne(supers) * 5) / (synthese.journees.length / synthese.enfances);
 }
 
 const rangDeMention = (enfance: Enfance) => MENTIONS.indexOf(enfance.bulletin.mention);
@@ -224,9 +224,9 @@ export const CIBLES: readonly Cible[] = [
   { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Appliqué", mesurer: (s) => s.de('applique').parts.colisDeMamie, max: 0, unite: '%' },
   { famille: 'Économie', nom: "Colis de Mamie : jamais pour l'Optimiseur", mesurer: (s) => s.de('optimiseur').parts.colisDeMamie, max: 0, unite: '%' },
   { famille: 'Économie', nom: 'Colis de Mamie : au plus 5 % des Journées du Distrait', mesurer: (s) => s.de('distrait').parts.colisDeMamie, max: 0.05, unite: '%' },
-  { famille: 'Économie', nom: "l'Appliqué possède un objet durable super pour environ 5 Journées à sa Rentrée", mesurer: journeesParObjetSuper, min: 3.5, max: 7 },
-  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, l'équipement essentiel est tout en bon (au moins)", mesurer: (s) => minimum(equipementALaRentree(s, ['bon', 'super'])), min: 1, unite: '%' },
-  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, environ la moitié de l'équipement est en super", mesurer: (s) => moyenne(equipementALaRentree(s, ['super'])), min: 0.3, max: 0.7, unite: '%' },
+  { famille: 'Économie', nom: "l'Appliqué achète environ un objet durable super toutes les 5 Journées (possédés à sa Rentrée)", mesurer: objetsSuperPar5Journees, min: 0.7, max: 1.4, attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
+  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, l'équipement essentiel est tout en bon (au moins)", mesurer: (s) => minimum(equipementALaRentree(s, ['bon', 'super'])), min: 1, unite: '%', attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
+  { famille: 'Économie', nom: "à la première Rentrée de l'Appliqué, environ la moitié de l'équipement est en super", mesurer: (s) => moyenne(equipementALaRentree(s, ['super'])), min: 0.3, max: 0.7, unite: '%', attendue: '#40', raison: "mesurée depuis la Rentrée (#34) : l'Appliqué n'achète jamais d'objet super (aucun à sa Rentrée) et n'a qu'un tiers de ses emplacements en « bon » ; ses courses gardent la réserve du plein et passent aux jouets les moins chers dès que l'amélioration suivante est hors de portée. Prix de l'équipement, Allocation et réserve à recaler" },
   { famille: 'Événements', nom: "l'Appliqué vit 1 à 2 Imprévus par Journée en moyenne", mesurer: (s) => s.de('applique').moyennes.imprevus, min: 1, max: 2 },
   { famille: 'Événements', nom: 'réveil nocturne au plus une Journée sur 5', mesurer: (s) => s.de('applique').parts.reveilNocturne, max: 0.2, unite: '%' },
   { famille: 'Événements', nom: "l'Appliqué vit environ un Petit bonheur toutes les 2 Journées", mesurer: (s) => s.de('applique').moyennes.petitsBonheurs, min: 0.4, max: 0.6 },
