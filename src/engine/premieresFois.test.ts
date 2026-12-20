@@ -37,13 +37,21 @@ describe('Premières fois', () => {
     expect(etat.premieresFois).toEqual([]);
   });
 
-  it('n\'est jamais ratée, seulement retardée : elle attend que le seuil soit franchi', () => {
-    const enRetard = { ...nouveauNe(), bebe: { ...nouveauNe().bebe, ageSemaines: 30 } };
-    const sansSourire = appliquerSoin(enRetard, 'calin');
+  it('attend que le seuil soit franchi', () => {
+    const tout = { ...nouveauNe(), bebe: { ...nouveauNe().bebe, ageSemaines: 6 } };
+    const sansSourire = appliquerSoin(tout, 'calin');
     expect(sansSourire.etat.premieresFois).toEqual([]);
 
-    const { etat } = appliquerSoin(bebeEpanoui(30, sansSourire.etat), 'calin');
+    const { etat } = appliquerSoin(bebeEpanoui(6, sansSourire.etat), 'calin');
     expect(etat.premieresFois.map((p) => p.id)).toEqual(['premierSourire']);
+  });
+
+  it('n\'est jamais ratée, seulement retardée : passé l\'âge minimum, son seuil s\'efface peu à peu', () => {
+    // Premier sourire (dès 1 mois) : un Bébé à peine épanoui l'attend encore à 2 mois, plus à 6 mois.
+    const peuEpanoui = (ageSemaines: number) => ({ ...nouveauNe(), bebe: { ...nouveauNe().bebe, ageSemaines } });
+
+    expect(appliquerSoin(peuEpanoui(8), 'calin').etat.premieresFois).toEqual([]);
+    expect(appliquerSoin(peuEpanoui(26), 'calin').etat.premieresFois.map((p) => p.id)).toEqual(['premierSourire']);
   });
 
   it('n\'arrive qu\'une fois', () => {

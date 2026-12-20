@@ -7,6 +7,7 @@ import {
   AGE_DU_LIT,
   AVANCE_EN_SEMAINES,
   PRIME_DE_PREMIERE_FOIS,
+  RETARD_MAXIMAL_EN_MOIS,
   SEUILS_DES_PREMIERES_FOIS,
 } from './regles';
 import type { Deblocage } from './soins';
@@ -105,11 +106,21 @@ export function clesDeTexteDesPremieresFois(): string[] {
   );
 }
 
+/**
+ * « Jamais ratée, seulement retardée » : passé l'âge minimum, le seuil baisse peu à peu et
+ * s'efface tout à fait RETARD_MAXIMAL_EN_MOIS plus tard.
+ */
+function seuilALAge(id: PremiereFoisId, ageSemaines: number): number {
+  const retard = ageSemaines - (moisMinimum(id) * 13) / 3;
+  const retardMaximal = (RETARD_MAXIMAL_EN_MOIS * 13) / 3;
+  return SEUILS_DES_PREMIERES_FOIS[id] * Math.max(0, 1 - Math.max(0, retard) / retardMaximal);
+}
+
 function atteinte(etat: EtatPartie, id: PremiereFoisId): boolean {
   const { condition, moisMinimum } = PREMIERES_FOIS_DE_LA_SPEC[id];
   if (ageDuBebe(etat.bebe.ageSemaines).mois < moisMinimum) return false;
   const valeur = condition === 'total' ? epanouissementTotal(etat.epanouissement) : etat.epanouissement[condition];
-  return valeur >= SEUILS_DES_PREMIERES_FOIS[id];
+  return valeur >= seuilALAge(id, etat.bebe.ageSemaines);
 }
 
 /**

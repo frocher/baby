@@ -218,6 +218,12 @@ export const SEUILS_DES_PREMIERES_FOIS: Record<PremiereFoisId, number> = {
   propreLeJour: 400,
 };
 
+/**
+ * « Jamais ratée, seulement retardée » (spec §5.1) : passé son âge minimum, le seuil d'une Première
+ * fois baisse en ligne droite et s'efface après ce retard (#40).
+ */
+export const RETARD_MAXIMAL_EN_MOIS = 4;
+
 /** Repères de la courbe de croissance de l'Album (taille en cm selon l'âge en semaines). Chiffres réinventés, sans effet sur le jeu. */
 export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] = [
   { ageSemaines: 0, taille: 50 },
