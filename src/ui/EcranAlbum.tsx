@@ -69,6 +69,7 @@ function CaseDeNaissance({ partie }: { partie: EtatPartie }) {
         bebe={bebe}
         stade={stadeDuBebe(0)}
         expression="content"
+        libelleDuFilet="naissance.apercu"
       />
       <div className="texte-case">
         {naissance.date && (

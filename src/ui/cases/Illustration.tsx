@@ -12,10 +12,12 @@ interface Props {
   bebe: Bebe;
   stade: Stade;
   expression: ExpressionDeCalque;
+  /** Clé du libellé du Bébé en calques, si la scène manque. */
+  libelleDuFilet?: string;
 }
 
 /** L'image d'une Case : sa scène recolorée, ou le filet de sécurité si elle manque. */
-export function Illustration({ scene, apparence, bebe, stade, expression }: Props) {
+export function Illustration({ scene, apparence, bebe, stade, expression, libelleDuFilet = 'scene.filet' }: Props) {
   const intl = useIntl();
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   const fichiers = fichiersDeLaScene(scene);
@@ -45,7 +47,7 @@ export function Illustration({ scene, apparence, bebe, stade, expression }: Prop
   }
   return (
     <div className="illustration filet" data-testid="filet" data-expression={expression} style={{ backgroundColor: couleurDuFilet(scene, stade) }}>
-      <ApercuBebe apparence={apparence} libelle={intl.formatMessage({ id: 'scene.filet' }, valeurs)} />
+      <ApercuBebe apparence={apparence} libelle={intl.formatMessage({ id: libelleDuFilet }, valeurs)} />
     </div>
   );
 }

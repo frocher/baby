@@ -743,37 +743,40 @@ button.lien {
   margin-left: 0;
 }
 
-/* Cases illustrées (#36) : la scène en image, le texte HTML par-dessus */
+/* Cases illustrées (#36) : la scène en fond, le texte HTML par-dessus. Le format est un
+   minimum (aspect-ratio) : un texte long agrandit la Case au lieu d'être coupé. */
 .case-illustree,
 .case-mamie.format-paysage,
 .case-naissance.format-paysage {
-  padding: 0;
-  min-height: 0;
-  overflow: hidden;
-  display: block;
+  padding: 0.5rem;
+  /* min-height auto, sans overflow: hidden : sinon aspect-ratio n'est plus un minimum et le texte est coupé */
+  min-height: auto;
+  isolation: isolate;
 }
 
-.illustration {
-  position: relative;
-  width: 100%;
+.format-carre {
   aspect-ratio: 1;
-  background: var(--fond-case);
 }
 
-.format-portrait .illustration {
+.format-portrait {
   aspect-ratio: 3 / 4;
 }
 
-.format-paysage .illustration {
+.format-paysage {
   aspect-ratio: 16 / 9;
+}
+
+.illustration {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--fond-case);
 }
 
 /* Une Case sur quatre s'élargit sur toute la rangée : la scène carrée est recadrée. */
 .case-large {
   grid-column: 1 / -1;
-}
-
-.case-large .illustration {
   aspect-ratio: 2 / 1;
 }
 
@@ -797,17 +800,11 @@ button.lien {
 }
 
 .texte-case {
-  position: absolute;
-  inset: 0;
-  padding: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  font-size: 0.875rem;
+  display: contents;
 }
 
-.texte-case .recitatif,
-.texte-case .voix-off {
+.case-illustree .recitatif,
+.case-illustree .voix-off {
   font-size: 0.8125rem;
 }
 
@@ -946,13 +943,5 @@ button.lien {
 .case-grande.case-illustree {
   aspect-ratio: auto;
   max-height: none;
-  min-height: 0;
-}
-
-.case-grande .illustration {
-  max-height: 22rem;
-}
-
-.case-grande .illustration .apercu-bebe {
-  max-height: 22rem;
+  min-height: min(22rem, 56vw);
 }

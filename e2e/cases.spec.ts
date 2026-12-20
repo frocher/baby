@@ -60,6 +60,26 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   expect(large!.width).toBeGreaterThan(etroite!.width * 1.5);
 });
 
+test.describe('sur mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('le texte agrandit la Case plutôt que d\'être coupé', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    for (const soin of [/Câlin/, /Nourrir/, /Changer/, /Nourrir/]) {
+      await page.getByRole('button', { name: '＋ Soin' }).click();
+      await page.getByRole('button', { name: soin }).click();
+    }
+    await expect(page.getByTestId('case').nth(3)).toHaveClass(/case-large/);
+
+    const debordent = `[...document.querySelectorAll('.case')].filter((e) => e.scrollHeight > e.clientHeight + 1).length`;
+    expect(await page.evaluate(debordent)).toBe(0);
+    await page.getByRole('button', { name: 'Album' }).click();
+    await expect(page.getByTestId('case-naissance')).toBeVisible();
+    expect(await page.evaluate(debordent)).toBe(0);
+  });
+});
+
 test('le service worker met les scènes WebP en cache', async ({ request }) => {
   const sw = await (await request.get('sw.js')).text();
 
