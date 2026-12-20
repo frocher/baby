@@ -302,6 +302,23 @@ test.describe('au clavier seul, sur ordinateur', () => {
   });
 });
 
+test.describe('petit écran', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('chaque onglet de la navigation tient dans la largeur de l\'écran', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    const onglets = page.getByRole('navigation', { name: 'Navigation' }).getByRole('button');
+    await expect(onglets).toHaveCount(5);
+    for (const onglet of await onglets.all()) {
+      const boite = (await onglet.boundingBox())!;
+      expect(boite.x).toBeGreaterThanOrEqual(0);
+      expect(boite.x + boite.width).toBeLessThanOrEqual(320);
+      expect(boite.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
 test.describe('très grand texte sur mobile', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

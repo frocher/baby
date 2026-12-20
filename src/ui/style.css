@@ -518,6 +518,23 @@ button:disabled {
   margin-top: auto;
 }
 
+/* Mobile : les 5 onglets se partagent la largeur. Avec une police de repli plus large
+   (Linux, certains Android), un libellé passe à la ligne dans son onglet au lieu de
+   pousser « Réglages » hors de l'écran. */
+@media (max-width: 899px) {
+  .navigation li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .navigation button {
+    width: 100%;
+    padding: 0 0.25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Très grand texte sur mobile : les onglets passent sur deux rangées plutôt que de déborder. */
 @media (max-width: 899px) {
   html[data-taille='tresGrand'] .navigation ul {
