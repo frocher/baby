@@ -12,6 +12,10 @@ _À éviter_ : joueur (dans l'interface), utilisateur, éducateur
 L'enfant dont le **Parent** s'occupe, de sa naissance à la **Rentrée**. Le **Parent** n'a qu'un **Bébé** à la fois. L'interface l'appelle affectueusement « ton petit bout ».
 _À éviter_ : enfant, personnage
 
+**Stade** :
+Une tranche d'âge du **Bébé** (0-6, 6-12, 12-18 et 18-36 mois), avec sa propre allure dessinée : assis aux deux premiers stades, debout ensuite.
+_À éviter_ : niveau, phase, âge (pour la tranche)
+
 **Jauge** :
 Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**.
 _À éviter_ : stat, besoin, indicateur
