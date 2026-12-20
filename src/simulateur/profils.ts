@@ -15,7 +15,6 @@ import {
   enVente,
   possede,
   prix,
-  stadeDuBebe,
   qualiteDeLEmplacement,
   refaireLePlein,
   type Emplacement,
@@ -33,6 +32,7 @@ import {
   type Jauges,
   type OptionsDeSoin,
   type SoinId,
+  stadeDe
 } from '../engine';
 import type { Affaires } from './affaires';
 import { ABANDONNER, type Geste, type Parent, type ProfilDeParent } from './simulateur';
@@ -143,7 +143,7 @@ function rangDuTempsGagne(article: EquipementId): number {
 
 /** Les jouets et livres en vente qu'il n'a pas encore : les meilleurs d'abord, ceux du Stade du Bébé avant les anciens. */
 function jouetsEtLivresSouhaites(etat: EtatPartie): JouetOuLivreId[] {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const stade = stadeDe(etat);
   const rang = (objet: JouetOuLivreId) => QUALITES.indexOf(JOUETS_ET_LIVRES[objet].qualite) + (JOUETS_ET_LIVRES[objet].stade === stade ? 3 : 0);
   return (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[])
     .filter((objet) => enVente(etat, objet) && !possede(etat, objet))

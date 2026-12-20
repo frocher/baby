@@ -15,12 +15,12 @@ import {
   estUnPetitBonheur,
   naitre,
   ouvrir,
-  stadeDuBebe,
   type EtatPartie,
   type MomentLocal,
   type OptionsDeSoin,
   type SoinId,
   type Stade,
+  stadeDe
 } from '../engine';
 import { affairesDeLaPartie, type Affaires } from './affaires';
 import { Tirage } from './tirage';
@@ -203,7 +203,7 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
   const duree = etat.journee.minute - depart.journee.minute;
   return [
     {
-      stade: stadeDuBebe(depart.bebe.ageSemaines),
+      stade: stadeDe(depart),
       soins,
       minutes,
       siestes,

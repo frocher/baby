@@ -7,17 +7,13 @@ import { IDS_DES_IMPREVUS, IMPREVUS } from './imprevus';
 import { IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS } from './petitsBonheurs';
 import { SAISONS, SOINS_GROGNONS, sceneDEvenement, sceneSpeciale } from './scenes';
 import { SOINS_DISPONIBLES, stadesDuSoin } from './soins';
-import { STADES } from './textes';
 import { ANNIVERSAIRES } from './regles';
-import type { Stade } from './age';
-
-/** Le mois où chaque Stade se termine. */
-const FIN_DU_STADE: Record<Stade, number> = { '0-6': 6, '6-12': 12, '12-18': 18, '18-36': 36 };
+import { MOIS_DE_FIN_DU_STADE, STADES, type Stade } from './age';
 
 /** Les Stades où un Imprévu peut vraiment arriver : ceux de sa table, après la Première fois qu'il attend. */
 function stadesDeLImprevu(id: (typeof IDS_DES_IMPREVUS)[number]): readonly Stade[] {
   const { stades, depuis } = IMPREVUS[id].condition;
-  return depuis === undefined ? stades : stades.filter((stade) => FIN_DU_STADE[stade] > moisMinimum(depuis));
+  return depuis === undefined ? stades : stades.filter((stade) => MOIS_DE_FIN_DU_STADE[stade] > moisMinimum(depuis));
 }
 
 export function clesDesScenes(): string[] {

@@ -1,4 +1,4 @@
-import { stadeDuBebe, type Stade } from './age';
+import { rangDuStade, stadeDe, stadeDuBebe } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
 import {
@@ -109,8 +109,6 @@ export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement
   return possedees.length > 0 ? QUALITES[Math.max(...possedees)] : undefined;
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-const rangDuStade = (stade: Stade) => STADES.indexOf(stade);
 
 
 export const CONSOMMABLES: readonly Consommable[] = [
@@ -152,7 +150,7 @@ export function journeesRestantes(etat: EtatPartie, consommable: Consommable): n
 /** Le prix d'un article au Stade du Bébé : +25 % par Stade. */
 export function prix(etat: EtatPartie, article: Article): number {
   const base = prixDeBase(article);
-  const rang = rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+  const rang = rangDuStade(stadeDe(etat));
   return Math.round(base * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
 }
 
@@ -168,12 +166,12 @@ export function enVente(etat: EtatPartie, article: Article): boolean {
   }
   if (estJouetOuLivre(article)) {
     const { stade, deblocage }: JouetOuLivre = JOUETS_ET_LIVRES[article];
-    const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+    const arrive = rangDuStade(stade) <= rangDuStade(stadeDe(etat));
     return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
   }
   if (estDoudou(article)) return article !== DOUDOU_TRICOTE;
   // Une tenue ne se vend qu'à la taille du Bébé.
-  if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDuBebe(etat.bebe.ageSemaines);
+  if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDe(etat);
   if (article === CHAUSSURES_DE_MARCHE) return estDebloque(etat, 'chaussuresDeMarche');
   return besoinDuBebe(etat, article) > 0;
 }

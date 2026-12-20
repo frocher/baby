@@ -1,4 +1,4 @@
-import { MENTIONS } from '../engine';
+import { MENTIONS, STADES } from '../engine';
 import { atteinte, type Cible, type Simulation } from './cibles';
 import type { Synthese } from './synthese';
 
@@ -15,7 +15,7 @@ export function rapport(syntheses: readonly Synthese[]): string {
     ['Soins par Journée', (s) => nombre(s.moyennes.soins)],
     ['Minutes utilisées (sur 720)', (s) => nombre(s.moyennes.minutes, 0)],
     ['Siestes par Journée', (s) => nombre(s.moyennes.siestes, 2)],
-    ...(['0-6', '6-12', '12-18', '18-36'] as const).map(
+    ...STADES.map(
       (stade): [string, (synthese: Synthese) => string] => [
         `  siestes ${stade} mois`,
         (s) => nombre(s.siestesParStade[stade] ?? 0, 2),

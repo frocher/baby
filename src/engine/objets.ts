@@ -2,7 +2,7 @@
  * Le catalogue des objets « du Bébé » (spec, section 7.1) : jouets, livres, doudous,
  * tenues et chaussures de marche. L'équipement est dans `boutique.ts`.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { rangDuStade, STADES, stadeDe, type Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Domaine, EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
@@ -109,8 +109,6 @@ export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard):
   return [doudous[i]!, suivant];
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 /** Une tenue existe pour une saison et un Stade, sans Qualité. */
 export type TenueId = `tenue-${Saison}-${Stade}`;
 
@@ -142,12 +140,12 @@ export type ChaussuresId = typeof CHAUSSURES_DE_MARCHE;
 
 /** Une tenue d'un Stade passé est « trop petite » : elle reste dans l'armoire. */
 export function tropPetite(etat: EtatPartie, tenue: TenueId): boolean {
-  return STADES.indexOf(saisonEtStadeDeLaTenue(tenue).stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+  return rangDuStade(saisonEtStadeDeLaTenue(tenue).stade) < rangDuStade(stadeDe(etat));
 }
 
 /** Les tenues possédées à la taille du Bébé. */
 function tenuesASaTaille(etat: EtatPartie): TenueId[] {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const stade = stadeDe(etat);
   return objetsSortis(etat).filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
 }
 

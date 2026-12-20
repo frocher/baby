@@ -10,7 +10,6 @@ import {
   estRange,
   JOUETS_ET_LIVRES,
   saisonEtStadeDeLaTenue,
-  stadeDuBebe,
   TENUES,
   tropPetite,
   consommablesARacheter,
@@ -28,8 +27,9 @@ import {
   type EquipementId,
   type EtatPartie,
   type JouetOuLivreId,
-  type Stade,
   type TenueId,
+  rangDuStade,
+  stadeDe
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { EnTete } from './EcranJournee';
@@ -192,11 +192,9 @@ function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; art
   );
 }
 
-const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 /** Les jouets ou les livres en vente (arrivés avec leur Stade ou leur Première fois) et ceux possédés. */
 function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famille: 'jouet' | 'livre' }) {
-  const stade = STADES.indexOf(stadeDuBebe(partie.bebe.ageSemaines));
+  const stade = rangDuStade(stadeDe(partie));
   const objets = (Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]).filter(
     (objet) => JOUETS_ET_LIVRES[objet].famille === famille && (enVente(partie, objet) || possede(partie, objet)),
   );
@@ -212,7 +210,7 @@ function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famill
             <p className="domaine">
               <FormattedMessage id="boutique.domaine" values={{ domaine: <FormattedMessage id={`domaine.${domaine}`} /> }} />
             </p>
-            {STADES.indexOf(stadeDeLObjet) < stade && (
+            {rangDuStade(stadeDeLObjet) < stade && (
               <p className="stade-passe">
                 <FormattedMessage id="boutique.stadePasse" />
               </p>

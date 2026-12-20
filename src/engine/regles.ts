@@ -352,7 +352,7 @@ export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.04, freine: 0.96 } as cons
 export const CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE = 0.001;
 
 /** Poids du Petit bonheur du Domaine favorisé au tirage, par Stade (les autres pèsent 1) : l'indice se précise avec l'âge. */
-export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<Stade, number>> = {
   '0-6': 3,
   '6-12': 4,
   '12-18': 5,
@@ -364,7 +364,7 @@ export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '
  * (ou boudeuse), par Stade : l'indice se précise avec l'âge. Au plus 0,5, pour qu'un Soin lié aux
  * deux Domaines ne puisse pas trahir les deux à la fois.
  */
-export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<Stade, number>> = {
   '0-6': 0.15,
   '6-12': 0.25,
   '12-18': 0.35,

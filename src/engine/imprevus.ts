@@ -3,10 +3,10 @@
  * une table de données ; le moteur la lit pour savoir quels Imprévus peuvent arriver après
  * un Soin, quel Soin y répond et quelle Jauge baisse plus vite tant qu'il attend.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { STADES, stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Case, Domaine, Epanouissement, EtatPartie, Jauges } from './etat';
-import { tirerEntier } from './hasard';
+import { tirerEntier, tirerUneChance } from './hasard';
 import { estJouetOuLivre, JOUETS_ET_LIVRES, objetsSortis, type JouetOuLivre } from './objets';
 import { moisMinimum, type PremiereFoisId } from './premieresFois';
 import {
@@ -17,8 +17,7 @@ import {
   MALUS_DU_REVEIL_NOCTURNE,
   NUITS_CALMES_AVANT_UN_REVEIL,
 } from './regles';
-import { sceneDEvenement } from './scenes';
-import { soinPossible, tirerCase, type SoinId } from './soins';
+import { soinPossible, tirerCaseDEvenement, type SoinId } from './soins';
 
 export type ImprevuId =
   | 'coucheSale'
@@ -74,12 +73,10 @@ export interface DefinitionImprevu {
   domaine: Domaine;
 }
 
-const TOUS_LES_STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 /** Les 10 Imprévus de la Journée (le 11ᵉ, le réveil nocturne, arrive la nuit). */
 export const IMPREVUS: Readonly<Record<ImprevuId, DefinitionImprevu>> = {
   coucheSale: {
-    condition: { stades: TOUS_LES_STADES, apres: ['nourrir'], jusqua: 'propreLeJour' },
+    condition: { stades: STADES, apres: ['nourrir'], jusqua: 'propreLeJour' },
     reponses: ['changer'],
     jauge: 'proprete',
     domaine: 'hygiene',
@@ -109,7 +106,7 @@ export const IMPREVUS: Readonly<Record<ImprevuId, DefinitionImprevu>> = {
     domaine: 'hygiene',
   },
   doudouPerdu: {
-    condition: { stades: TOUS_LES_STADES, doudou: true },
+    condition: { stades: STADES, doudou: true },
     reponses: ['calin'],
     jauge: 'amusement',
     domaine: 'langage',
@@ -127,7 +124,7 @@ export const IMPREVUS: Readonly<Record<ImprevuId, DefinitionImprevu>> = {
     domaine: 'langage',
   },
   petitAccident: {
-    condition: { stades: TOUS_LES_STADES, depuis: 'premierMot', jusqua: 'propreLeJour', apres: ['nourrir'] },
+    condition: { stades: STADES, depuis: 'premierMot', jusqua: 'propreLeJour', apres: ['nourrir'] },
     reponses: ['pot'],
     jauge: 'proprete',
     domaine: 'hygiene',
@@ -258,8 +255,7 @@ export function tirerUnImprevu(etat: EtatPartie, fait: SoinTermine): [EtatPartie
     return tirage < cumul;
   });
   if (id === undefined) return [{ ...etat, hasard: apresTirage }, undefined];
-  const [tiree, hasard] = tirerCase(etat, apresTirage, etat.journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
-  const vignette: Case = { ...tiree, scene: sceneDEvenement(id, stadeDuBebe(etat.bebe.ageSemaines)) };
+  const [vignette, hasard] = tirerCaseDEvenement(etat, apresTirage, id, expressionDuBebe(etat.jauges));
   return [
     {
       ...etat,
@@ -277,12 +273,9 @@ export function tirerUnImprevu(etat: EtatPartie, fait: SoinTermine): [EtatPartie
  */
 export function passerLaNuit(etat: EtatPartie): EtatPartie {
   if (etat.nuitsCalmes < NUITS_CALMES_AVANT_UN_REVEIL) return { ...etat, nuitsCalmes: etat.nuitsCalmes + 1 };
-  const [tirage, apresTirage] = tirerEntier(etat.hasard, 1000);
-  if (tirage >= CHANCE_D_UN_REVEIL_NOCTURNE * 1000) return { ...etat, hasard: apresTirage, nuitsCalmes: etat.nuitsCalmes + 1 };
+  const [agitee, apresTirage] = tirerUneChance(etat.hasard, CHANCE_D_UN_REVEIL_NOCTURNE);
+  if (!agitee) return { ...etat, hasard: apresTirage, nuitsCalmes: etat.nuitsCalmes + 1 };
   const jauges = { ...etat.jauges, energie: Math.max(0, etat.jauges.energie - MALUS_DU_REVEIL_NOCTURNE) };
-  const [tiree, hasard] = tirerCase(etat, apresTirage, etat.journee.minute, 'reveilNocturne', expressionDuBebe(jauges), {
-    evenement: 'reveilNocturne',
-  });
-  const vignette: Case = { ...tiree, scene: sceneDEvenement('reveilNocturne', stadeDuBebe(etat.bebe.ageSemaines)) };
+  const [vignette, hasard] = tirerCaseDEvenement(etat, apresTirage, 'reveilNocturne', expressionDuBebe(jauges));
   return { ...etat, hasard, jauges, nuitsCalmes: 0, journee: { ...etat.journee, journal: [vignette, ...etat.journee.journal] } };
 }

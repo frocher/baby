@@ -10,11 +10,9 @@
  * Choisir une variante ne consomme jamais plus de tirages qu'avant : les séquences du hasard
  * (graines des e2e, calibrage) restent les mêmes quand on ajoute des variantes.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { STADES, stadeDe, type Stade } from './age';
 import type { EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
-
-export const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
 
 /** Le registre d'une bulle : le Stade, ou les phrases une fois « Première phrase » vécue. */
 export type Palier = Stade | 'phrases';
@@ -29,7 +27,7 @@ export const VARIANTES_D_UN_EVENEMENT = 3;
 
 export function palierDuBebe(etat: Pick<EtatPartie, 'bebe' | 'premieresFois'>): Palier {
   if (etat.premieresFois.some((p) => p.id === 'premierePhrase')) return 'phrases';
-  return stadeDuBebe(etat.bebe.ageSemaines);
+  return stadeDe(etat);
 }
 
 /** Les paliers d'un Stade : 18-36 peut passer aux phrases. */

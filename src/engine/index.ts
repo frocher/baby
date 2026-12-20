@@ -1,6 +1,6 @@
 export * from './etat';
 export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
-export { ageDuBebe, courbeDeCroissance, stadeDuBebe, tailleDuBebe } from './age';
+export { ageDuBebe, courbeDeCroissance, MOIS_DE_FIN_DU_STADE, rangDuStade, STADES, stadeDe, stadeDuBebe, tailleDuBebe } from './age';
 export type { AgeAffiche, PointDeCroissance, Stade } from './age';
 export { PRIME_DE_PREMIERE_FOIS } from './regles';
 export { estDebloque, moisMinimum, PREMIERES_FOIS, premiereFoisEnAvance } from './premieresFois';

@@ -17,3 +17,9 @@ export function tirerEntier(hasard: Hasard, n: number): [number, Hasard] {
   const reel = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   return [Math.floor(reel * n), suivant];
 }
+
+/** Tire au millième près un événement de probabilité `chance` (0 à 1) : un seul tirage. */
+export function tirerUneChance(hasard: Hasard, chance: number): [boolean, Hasard] {
+  const [tirage, suivant] = tirerEntier(hasard, 1000);
+  return [tirage < chance * 1000, suivant];
+}

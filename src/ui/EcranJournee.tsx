@@ -11,6 +11,7 @@ import {
   type Case,
   type EtatPartie,
   type Jauges,
+  stadeDe
 } from '../engine';
 import { colorisPorte } from './apparence/palettes';
 import { BoutonSon } from './BoutonSon';
@@ -141,7 +142,7 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
                 apparence={partie.naissance.apparence}
                 coloris={colorisPorte(partie)}
                 bebe={bebe}
-                stade={stadeDuBebe(bebe.ageSemaines)}
+                stade={stadeDe(partie)}
                 expression="content"
               />
               <p className="bulle">

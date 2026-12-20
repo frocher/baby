@@ -1,4 +1,4 @@
-import { stadeDuBebe, type Stade } from './age';
+import { rangDuStade, STADES, stadeDe, type Stade } from './age';
 import { couchesOuCulottes, qualiteDeLEmplacement, type Emplacement } from './boutique';
 import {
   CHAUSSURES_DE_MARCHE,
@@ -41,11 +41,10 @@ import {
 } from './regles';
 import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './personnalite';
 import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
-import { sceneDuSoin } from './scenes';
+import { sceneDEvenement, sceneDuSoin } from './scenes';
 import {
   palierDuBebe,
   paliersDuStade,
-  STADES,
   tirerSansRepeter,
   variantes,
   VARIANTES_D_UN_EVENEMENT,
@@ -357,7 +356,7 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
 function gainsAvecLObjet(etat: EtatPartie, gains: Partial<Epanouissement>, objet: string | undefined): Partial<Epanouissement> {
   if (objet === undefined || !estJouetOuLivre(objet)) return multiplier(gains, GAIN_SANS_OBJET);
   const { qualite, stade, domaine } = JOUETS_ET_LIVRES[objet];
-  const passe = STADES.indexOf(stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+  const passe = rangDuStade(stade) < rangDuStade(stadeDe(etat));
   const facteur = GAIN_SELON_LA_QUALITE[qualite] * (passe ? GAIN_D_UN_STADE_PASSE : 1);
   const avecDomaine = { ...gains, [domaine]: (gains[domaine] ?? 0) * BONUS_DU_DOMAINE_PRINCIPAL };
   return multiplier(avecDomaine, facteur);
@@ -427,7 +426,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const doudou = options.doudou ?? doudouParDefaut(etat, soin);
   const objetDuSoin = SOINS[soin].lassant ? options.objet : doudou;
-  const fatigue = FATIGUE_PAR_STADE[stadeDuBebe(etat.bebe.ageSemaines)];
+  const fatigue = FATIGUE_PAR_STADE[stadeDe(etat)];
   const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
   const reponse = repondreALImprevu(etat, soin, SOINS[soin].doudou ? doudou : undefined);
   // Le Coucher efface l'Imprévu dès qu'il commence.
@@ -442,7 +441,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const [indice, hasard] =
     reponse.doudouRetrouve || reponse.doudouEcarte
       ? [undefined, apresCase]
-      : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDuBebe(etat.bebe.ageSemaines));
+      : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDe(etat));
   const caseDuSoin: Case = {
     ...tiree,
     ...(indice && { bulle: cleDIndice(soin, palierDuBebe(etat), indice.ton, indice.domaine) }),
@@ -529,11 +528,17 @@ export function tirerCase(
   textes: { bulles?: readonly string[]; voixOff?: readonly string[] } = {},
 ): [Case, Hasard] {
   const bulles = textes.bulles ?? bullesDuSujet(sujet, palierDuBebe(etat));
-  const voixOff = textes.voixOff ?? voixOffDuSujet(sujet, stadeDuBebe(etat.bebe.ageSemaines));
+  const voixOff = textes.voixOff ?? voixOffDuSujet(sujet, stadeDe(etat));
   const [i, apresBulle] = tirerEntier(hasard, bulles.length);
   const dejaLues = etat.journee.journal.map((vignette) => vignette.voixOff);
   const [voix, apresVoixOff] = tirerSansRepeter(apresBulle, voixOff, dejaLues);
   return [{ minute, ...raconte, bulle: bulles[i]!, voixOff: voix, expression }, apresVoixOff];
+}
+
+/** La Case haute d'un Événement, à l'heure du Bébé : ses textes tirés et sa scène en portrait. */
+export function tirerCaseDEvenement(etat: EtatPartie, hasard: Hasard, id: Evenement, expression: Expression): [Case, Hasard] {
+  const [tiree, suivant] = tirerCase(etat, hasard, etat.journee.minute, id, expression, { evenement: id });
+  return [{ ...tiree, scene: sceneDEvenement(id, stadeDe(etat)) }, suivant];
 }
 
 function sansImprevu(journee: Journee): Journee {

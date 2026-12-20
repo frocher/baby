@@ -6,13 +6,13 @@
  * Le catalogue est une table de données : les 5 Petits bonheurs de base, puis les 10 exclusifs
  * que la Rentrée offre en Cadeau (#34) et que `petitsBonheursDebloques` rend possibles.
  */
-import { stadeDuBebe, type Stade } from './age';
+import { STADES, stadeDe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Case, Domaine, EtatPartie } from './etat';
-import { tirerEntier } from './hasard';
+import { tirerEntier, tirerUneChance } from './hasard';
 import { CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE, FIN_JOURNEE, POIDS_DU_PETIT_BONHEUR_FAVORISE } from './regles';
-import { saisonDuBebe, sceneDEvenement, type Saison } from './scenes';
-import { tirerCase } from './soins';
+import { saisonDuBebe, type Saison } from './scenes';
+import { tirerCaseDEvenement } from './soins';
 
 export type PetitBonheurDeBase = 'goutteTout' | 'eclabousse' | 'observeUnOiseau' | 'chanteToutSeul' | 'danse';
 
@@ -41,14 +41,12 @@ export interface DefinitionPetitBonheur {
   deBase?: true;
 }
 
-const TOUS_LES_STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
-
 export const PETITS_BONHEURS: Readonly<Record<PetitBonheurId, DefinitionPetitBonheur>> = {
-  goutteTout: { domaine: 'alimentation', stades: TOUS_LES_STADES, deBase: true },
-  eclabousse: { domaine: 'hygiene', stades: TOUS_LES_STADES, deBase: true },
-  observeUnOiseau: { domaine: 'curiosite', stades: TOUS_LES_STADES, deBase: true },
-  chanteToutSeul: { domaine: 'langage', stades: TOUS_LES_STADES, deBase: true },
-  danse: { domaine: 'motricite', stades: TOUS_LES_STADES, deBase: true },
+  goutteTout: { domaine: 'alimentation', stades: STADES, deBase: true },
+  eclabousse: { domaine: 'hygiene', stades: STADES, deBase: true },
+  observeUnOiseau: { domaine: 'curiosite', stades: STADES, deBase: true },
+  chanteToutSeul: { domaine: 'langage', stades: STADES, deBase: true },
+  danse: { domaine: 'motricite', stades: STADES, deBase: true },
   premierFlocon: { stades: ['6-12', '12-18'], saisons: ['hiver'] },
   visiteDeMamie: { stades: ['0-6', '18-36'] },
   chatDuVoisin: { stades: ['12-18', '18-36'] },
@@ -70,7 +68,7 @@ export function estUnPetitBonheur(vignette: Pick<Case, 'evenement'>): boolean {
 
 /** Les Petits bonheurs qui peuvent arriver maintenant : ceux de base et ceux débloqués, à leur Stade et leur saison. */
 function petitsBonheursPossibles(etat: EtatPartie): PetitBonheurId[] {
-  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  const stade = stadeDe(etat);
   const saison = saisonDuBebe(etat);
   return IDS_DES_PETITS_BONHEURS.filter((id) => {
     const { stades, saisons, deBase } = PETITS_BONHEURS[id];
@@ -82,7 +80,7 @@ function petitsBonheursPossibles(etat: EtatPartie): PetitBonheurId[] {
 /** Le poids de chaque Petit bonheur au tirage : celui du Domaine favorisé pèse plus, et davantage avec l'âge. */
 function poids(etat: EtatPartie, id: PetitBonheurId): number {
   if (PETITS_BONHEURS[id].domaine !== etat.personnalite.favorise) return 1;
-  return POIDS_DU_PETIT_BONHEUR_FAVORISE[stadeDuBebe(etat.bebe.ageSemaines)];
+  return POIDS_DU_PETIT_BONHEUR_FAVORISE[stadeDe(etat)];
 }
 
 /**
@@ -98,13 +96,12 @@ export function tirerUnPetitBonheur(etat: EtatPartie, duree: number): [EtatParti
   const possibles = petitsBonheursPossibles(etat);
   if (possibles.length === 0) return [etat, undefined];
   const chance = 1 - Math.exp(-CHANCE_D_UN_PETIT_BONHEUR_PAR_MINUTE * duree);
-  const [tirage, apresTirage] = tirerEntier(etat.hasard, 1000);
-  if (tirage >= chance * 1000) return [{ ...etat, hasard: apresTirage }, undefined];
+  const [offert, apresTirage] = tirerUneChance(etat.hasard, chance);
+  if (!offert) return [{ ...etat, hasard: apresTirage }, undefined];
   const poidsDes = possibles.map((id) => poids(etat, id));
   const [choix, apresChoix] = tirerEntier(apresTirage, poidsDes.reduce((a, b) => a + b, 0));
   let cumul = 0;
   const id = possibles.find((_, i) => (cumul += poidsDes[i]!) > choix)!;
-  const [tiree, hasard] = tirerCase(etat, apresChoix, journee.minute, id, expressionDuBebe(etat.jauges), { evenement: id });
-  const vignette: Case = { ...tiree, scene: sceneDEvenement(id, stadeDuBebe(etat.bebe.ageSemaines)) };
+  const [vignette, hasard] = tirerCaseDEvenement(etat, apresChoix, id, expressionDuBebe(etat.jauges));
   return [{ ...etat, hasard, journee: { ...journee, journal: [...journee.journal, vignette] } }, vignette];
 }
