@@ -1,0 +1,23 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Éditeurs / IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# Secrets / environnement
+.env
+.env.*
+!.env.example
+
+# Claude Code (réglages locaux)
+.claude/settings.local.json
+
+# graft (cache, sessions, télémétrie)
+graft/.cache/
+
+# Logs
+*.log
