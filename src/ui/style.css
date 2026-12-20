@@ -306,3 +306,103 @@ button:disabled {
     }
   }
 }
+
+/* Réglages */
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.reglages > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-reglages {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.section-reglages p {
+  margin: 0;
+}
+
+.refus {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.confirmation p {
+  flex-basis: 100%;
+}
+
+button.lien {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+  justify-self: center;
+}
+
+.ouvrir-reglages {
+  margin-left: auto;
+  padding: 0 0.75rem;
+}
+
+/* Sauvegarde côté Parent */
+.rappel-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 2px dashed var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rappel-export p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.case-speciale {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 1rem;
+}
+
+.case-speciale h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.import {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 0.5rem;
+}
+
+.import > label {
+  font-weight: 600;
+}

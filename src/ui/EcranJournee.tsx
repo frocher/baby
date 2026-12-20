@@ -10,6 +10,7 @@ import {
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { valeursHeure } from './heure';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -18,17 +19,17 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie }: { partie: EtatPartie }) {
+export function EcranJournee({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
   return (
     <div className="journee">
-      <EnTete partie={partie} />
+      <EnTete partie={partie} ouvrirReglages={ouvrirReglages} />
       <Planche partie={partie} />
       <PanneauSoins partie={partie} />
     </div>
   );
 }
 
-function EnTete({ partie }: { partie: EtatPartie }) {
+function EnTete({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
   const intl = useIntl();
   const { bebe, journee, jauges } = partie;
   return (
@@ -65,6 +66,9 @@ function EnTete({ partie }: { partie: EtatPartie }) {
           );
         })}
       </ul>
+      <button type="button" className="ouvrir-reglages" onClick={ouvrirReglages}>
+        <FormattedMessage id="reglages.ouvrir" />
+      </button>
     </header>
   );
 }
@@ -76,6 +80,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -92,6 +97,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }

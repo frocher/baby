@@ -1,0 +1,109 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function faireNaitre(page: Page, prenom: string) {
+  await page.goto('./');
+  await page.getByLabel('Son prénom').fill(prenom);
+  await page.getByLabel('une fille').check();
+  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: prenom })).toBeVisible();
+}
+
+test('exporter la partie, puis la réimporter ici et sur un autre appareil', async ({ page, browser }) => {
+  await faireNaitre(page, 'Lou');
+  const cases = page.getByTestId('case');
+  await page.getByRole('button', { name: /Câlin/ }).click();
+  await expect(cases).toHaveCount(1);
+
+  // Export depuis les Réglages
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible();
+  await expect(page.getByText('Jamais exportée')).toBeVisible();
+  const telechargement = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter la partie' }).click();
+  const fichier = await telechargement;
+  expect(fichier.suggestedFilename()).toMatch(/^bebe-en-cases-lou-\d{4}-\d{2}-\d{2}\.json$/);
+  const chemin = await fichier.path();
+  await expect(page.getByText(/Dernier export : le \d+/)).toBeVisible();
+
+  // La partie continue après l'export
+  await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+  await page.getByRole('button', { name: /Nourrir/ }).click();
+  await expect(cases).toHaveCount(2);
+
+  // Import : confirmation, puis retour à la partie exportée
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByLabel('Importer une sauvegarde').setInputFiles(chemin);
+  await expect(page.getByText(/Remplacer la partie de Lou par celle de Lou/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remplacer' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeVisible();
+  await expect(cases).toHaveCount(1);
+  await page.reload();
+  await expect(cases).toHaveCount(1);
+
+  // Sur un autre appareil : « J'ai déjà une sauvegarde »
+  const autreAppareil = await browser.newContext();
+  const ailleurs = await autreAppareil.newPage();
+  await ailleurs.goto('./');
+  await ailleurs.getByRole('button', { name: "J'ai déjà une sauvegarde" }).click();
+  await ailleurs.getByLabel('Importer une sauvegarde').setInputFiles(chemin);
+  await ailleurs.getByRole('button', { name: 'Reprendre la partie' }).click();
+  await expect(ailleurs.getByRole('heading', { level: 1, name: 'Lou' })).toBeVisible();
+  await expect(ailleurs.getByTestId('case')).toHaveCount(1);
+  await expect(ailleurs.getByTestId('case').first()).toContainText('8 h — Câlin');
+  await autreAppareil.close();
+});
+
+test('un fichier invalide est refusé avec un message clair, sans toucher à la partie', async ({ page }) => {
+  await faireNaitre(page, 'Lou');
+  await page.getByRole('button', { name: /Câlin/ }).click();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+
+  await page.getByLabel('Importer une sauvegarde').setInputFiles({
+    name: 'courses.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"lait": 2, "couches": 40}'),
+  });
+  await expect(page.getByRole('alert')).toHaveText("Ce fichier n'est pas une sauvegarde de Bébé en Cases.");
+  await expect(page.getByRole('button', { name: 'Remplacer' })).toHaveCount(0);
+
+  await page.getByLabel('Importer une sauvegarde').setInputFiles({
+    name: 'photo.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('ceci n’est pas du JSON'),
+  });
+  await expect(page.getByRole('alert')).toContainText('illisible');
+
+  await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+  await expect(page.getByTestId('case')).toHaveCount(1);
+});
+
+test('après le premier Coucher, le jeu demande le stockage persistant et invite à installer', async ({ page }) => {
+  // Code exécuté dans la page (le tsconfig des e2e n'a pas les types du DOM).
+  await page.addInitScript(
+    'navigator.storage.persist = async () => { window.persistanceDemandee = true; return true; };',
+  );
+  await faireNaitre(page, 'Lou');
+  await page.getByRole('button', { name: /Coucher/ }).click();
+
+  const invitation = page.getByRole('region', { name: 'Pour ne jamais perdre Lou…' });
+  await expect(invitation).toBeVisible();
+  expect(await page.evaluate('window.persistanceDemandee')).toBe(true);
+  await invitation.getByRole('button', { name: 'Compris' }).click();
+  await expect(invitation).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Lou dort à poings fermés. À demain !')).toBeVisible();
+  await expect(invitation).toHaveCount(0);
+});
+
+test('le jeu est installable et se lance hors ligne', async ({ page, context }) => {
+  await page.goto('./');
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+  await page.evaluate('navigator.serviceWorker.ready.then(() => true)');
+  await page.reload();
+  await expect.poll(() => page.evaluate('!!navigator.serviceWorker.controller')).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByLabel('Son prénom')).toBeVisible();
+  await context.setOffline(false);
+});
