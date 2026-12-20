@@ -1,0 +1,401 @@
+<!doctype html>
+<!--
+  PROTOTYPE JETABLE — ticket « Écrans et navigation » (frocher/baby#17).
+  Trois variantes de l'interface de Bébé en Cases, switchables via ?variant=A|B|C
+  (barre flottante en bas, ou flèches ← →). État en mémoire uniquement.
+  A : Planche au centre + feuille de Soins (barre d'onglets en bas sur mobile, rail + panneau sur ordinateur)
+  B : Ligne du temps 8 h–20 h au centre, Planche en mode lecture séparé, menu tiroir
+  C : Livre de BD — on choisit le Soin dans la Case vide, onglets-signets pour les autres écrans
+  Redimensionner la fenêtre (< 900 px) pour voir la version mobile.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE — Écrans et navigation</title>
+<style>
+  :root { --encre:#1d1a22; --papier:#fffaf0; --creme:#f6ecd8; --accent:#e8664a; --doux:#7aa6c2; --vert:#6fae7a; --jaune:#f2c14e; --ombre:0 2px 8px rgba(0,0,0,.15); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { font-family: "Comic Neue", "Trebuchet MS", system-ui, sans-serif; color:var(--encre); background:#e9e2d4; }
+  button { font:inherit; cursor:pointer; }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  .muted { opacity:.65; font-size:.85em; }
+
+  /* ---------- Cases communes ---------- */
+  .planche { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:10px; background:white; border:3px solid var(--encre); }
+  .case { position:relative; border:2.5px solid var(--encre); background:var(--creme); min-height:130px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:28px 6px 6px; overflow:hidden; }
+  .case.large { grid-column:span 2; }
+  .case.haute { grid-row:span 2; background:#fde3d8; }
+  .case.derniere { outline:4px solid var(--jaune); outline-offset:-1px; }
+  .case .recit { position:absolute; top:0; left:0; background:var(--jaune); border-right:2px solid var(--encre); border-bottom:2px solid var(--encre); font-size:.72rem; padding:2px 6px; font-weight:bold; }
+  .case .bebe { font-size:2.6rem; line-height:1; }
+  .case .bulle { background:white; border:2px solid var(--encre); border-radius:14px; padding:3px 8px; font-size:.78rem; margin-bottom:4px; position:relative; }
+  .case .bulle.cri { border-radius:4px; transform:rotate(-2deg); font-weight:bold; }
+  .case .voix { font-size:.68rem; font-style:italic; background:#fff8; padding:1px 4px; margin-top:4px; }
+  .case .ono { position:absolute; right:6px; top:24px; font-weight:900; color:var(--accent); transform:rotate(8deg); font-size:1rem; }
+  .case.vide { border-style:dashed; background:#fffdf7; justify-content:center; }
+
+  .jauges { display:flex; gap:8px; flex-wrap:wrap; }
+  .jauge { flex:1; min-width:70px; font-size:.72rem; }
+  .jauge .barre { height:8px; background:#0001; border-radius:4px; overflow:hidden; border:1px solid #0003; }
+  .jauge .barre i { display:block; height:100%; background:var(--vert); }
+  .jauge.bas .barre i { background:var(--accent); }
+
+  .soin-btn { border:2px solid var(--encre); background:white; border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.8rem; }
+  .soin-btn .ic { font-size:1.6rem; }
+  .soin-btn.suggere { background:#fde3d8; box-shadow:0 0 0 3px var(--accent); }
+  .soin-btn.actif { background:var(--jaune); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:2px solid var(--encre); background:white; border-radius:20px; padding:4px 10px; font-size:.8rem; }
+  .chip.on { background:var(--doux); color:white; }
+  .go { background:var(--accent); color:white; border:2px solid var(--encre); border-radius:12px; padding:10px 16px; font-weight:bold; font-size:1rem; }
+
+  .ecran-simple { padding:16px; max-width:760px; margin:0 auto; }
+  .ecran-simple h2 { margin-top:0; }
+  .liste { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+  .item { background:white; border:2px solid var(--encre); border-radius:10px; padding:10px; }
+  .item.verrou { opacity:.45; }
+
+  @media (max-width:899px){ .planche { grid-template-columns:repeat(2,1fr); } .case.large { grid-column:span 2; } }
+
+  /* ---------- Switcher prototype ---------- */
+  #proto-bar { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); z-index:9999; background:#111; color:#fff; border-radius:999px; padding:6px 10px; display:flex; gap:8px; align-items:center; font:13px system-ui, sans-serif; box-shadow:0 4px 18px rgba(0,0,0,.4); }
+  #proto-bar button { background:#333; color:#fff; border:0; border-radius:999px; width:28px; height:28px; }
+  #proto-bar .lbl { min-width:220px; text-align:center; }
+  @media (min-width:900px){ #proto-bar { bottom:14px; } }
+
+  /* ================= VARIANTE A ================= */
+  .A { display:flex; flex-direction:column; height:100%; }
+  .A header { background:var(--papier); border-bottom:3px solid var(--encre); padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
+  .A header .ligne { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .A header .heure { font-size:1.4rem; font-weight:bold; }
+  .A .corps { flex:1; overflow:auto; padding:10px 10px 150px; }
+  .A nav.tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--papier); border-top:3px solid var(--encre); }
+  .A nav.tabs button { flex:1; background:none; border:0; padding:8px 0 10px; font-size:.7rem; display:flex; flex-direction:column; align-items:center; }
+  .A nav.tabs button .ic { font-size:1.3rem; }
+  .A nav.tabs button.on { color:var(--accent); font-weight:bold; }
+  .A .fab { position:fixed; right:14px; bottom:140px; background:var(--accent); color:white; border:3px solid var(--encre); border-radius:999px; padding:12px 18px; font-weight:bold; font-size:1rem; box-shadow:var(--ombre); }
+  .A .sheet-fond { position:fixed; inset:0; background:#0006; z-index:50; }
+  .A .sheet { position:fixed; left:0; right:0; bottom:0; background:var(--papier); border-top:3px solid var(--encre); border-radius:18px 18px 0 0; padding:14px 14px 90px; z-index:51; max-height:80vh; overflow:auto; }
+  .A .grille-soins { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .A .panneau { display:none; }
+  .A .rail { display:none; }
+  @media (min-width:900px){
+    .A { display:grid; grid-template-columns:88px 1fr 340px; grid-template-rows:auto 1fr; height:100vh; }
+    .A header { grid-column:2 / 4; }
+    .A .rail { display:flex; grid-row:1 / 3; flex-direction:column; background:var(--encre); padding-top:10px; gap:4px; }
+    .A .rail button { background:none; border:0; color:#fff9; padding:10px 0; font-size:.7rem; display:flex; flex-direction:column; align-items:center; }
+    .A .rail button .ic { font-size:1.4rem; }
+    .A .rail button.on { color:var(--jaune); }
+    .A nav.tabs, .A .fab { display:none; }
+    .A .corps { padding:16px; }
+    .A .panneau { display:block; overflow:auto; border-left:3px solid var(--encre); background:var(--papier); padding:14px; }
+    .A .panneau .grille-soins { grid-template-columns:repeat(3,1fr); }
+  }
+
+  /* ================= VARIANTE B ================= */
+  .B { min-height:100%; padding-bottom:140px; background:#f3efe6; }
+  .B .topbar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--encre); color:white; }
+  .B .topbar .titre { flex:1; font-weight:bold; }
+  .B .topbar .navdesk { display:none; gap:4px; }
+  .B .topbar .navdesk button { background:none; color:#fffa; border:0; padding:6px 10px; border-radius:8px; }
+  .B .topbar .navdesk button.on { background:#fff2; color:white; }
+  .B .burger { background:none; color:white; border:0; font-size:1.5rem; }
+  .B .tiroir-fond { position:fixed; inset:0; background:#0006; z-index:50; }
+  .B .tiroir { position:fixed; top:0; bottom:0; left:0; width:260px; background:var(--papier); z-index:51; padding:16px; display:flex; flex-direction:column; gap:6px; border-right:3px solid var(--encre); }
+  .B .tiroir button { text-align:left; background:none; border:0; padding:10px; border-radius:8px; font-size:1rem; }
+  .B .tiroir button.on { background:var(--jaune); }
+  .B .portrait { display:flex; gap:14px; align-items:center; padding:14px; }
+  .B .portrait .tete { width:110px; height:110px; border-radius:50%; background:var(--creme); border:3px solid var(--encre); display:flex; align-items:center; justify-content:center; font-size:3.6rem; flex-shrink:0; }
+  .B .anneaux { display:grid; grid-template-columns:repeat(2,1fr); gap:6px 14px; flex:1; }
+  .B .anneau { display:flex; align-items:center; gap:6px; font-size:.78rem; }
+  .B .anneau .rond { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:bold; }
+  .B .timeline-wrap { padding:0 14px; }
+  .B .timeline { position:relative; height:54px; background:white; border:2.5px solid var(--encre); border-radius:10px; overflow:hidden; }
+  .B .timeline .bloc { position:absolute; top:0; bottom:0; border-right:1px solid #fff; display:flex; align-items:center; justify-content:center; font-size:1.1rem; overflow:hidden; }
+  .B .timeline .ghost { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(45deg,#e8664a55,#e8664a55 6px,#e8664a22 6px,#e8664a22 12px); border:2px dashed var(--accent); }
+  .B .timeline .ev { position:absolute; top:-2px; font-size:.9rem; }
+  .B .graduations { display:flex; justify-content:space-between; font-size:.65rem; padding:2px 2px 0; }
+  .B .soins-row { display:flex; gap:8px; overflow-x:auto; padding:14px; }
+  .B .soins-row .soin-btn { min-width:78px; }
+  .B .options { margin:0 14px; background:white; border:2.5px solid var(--encre); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .B .lecture { position:fixed; inset:0; background:#1d1a22ee; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:white; }
+  .B .lecture .case { width:min(80vw,420px); min-height:300px; color:var(--encre); }
+  .B .lecture .case .bebe { font-size:5rem; }
+  .B .lecture .ctrl { display:flex; gap:10px; }
+  .B .lecture .ctrl button { background:white; border:0; border-radius:999px; padding:8px 14px; }
+  @media (min-width:900px){
+    .B .burger { display:none; }
+    .B .topbar .navdesk { display:flex; }
+    .B .layout { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; max-width:1200px; margin:0 auto; }
+    .B .soins-row { flex-wrap:wrap; }
+    .B .apercu-planche { display:block !important; padding:14px; }
+  }
+  .B .apercu-planche { display:none; }
+  .B .apercu-planche .planche { grid-template-columns:repeat(4,1fr); }
+  .B .apercu-planche .case { min-height:80px; }
+  .B .apercu-planche .case .bebe { font-size:1.6rem; }
+
+  /* ================= VARIANTE C ================= */
+  .C { min-height:100%; padding:14px 8px 150px; background:#5b4a3a; display:flex; justify-content:center; }
+  .C .livre { position:relative; width:100%; max-width:900px; }
+  .C .page { background:var(--papier); border:3px solid var(--encre); border-radius:4px 14px 14px 4px; box-shadow:8px 8px 0 #0004, inset 14px 0 18px -14px #0005; padding:14px 14px 18px 22px; min-height:70vh; }
+  .C .entete { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px dotted #0004; padding-bottom:6px; margin-bottom:8px; }
+  .C .entete h1 { font-size:1.15rem; margin:0; }
+  .C .marge { display:flex; gap:10px; font-size:.7rem; margin-bottom:8px; }
+  .C .marge .j { flex:1; }
+  .C .marge .trait { height:6px; border-bottom:2px solid var(--encre); position:relative; }
+  .C .marge .trait i { position:absolute; left:0; bottom:-2px; height:6px; background:var(--accent); border-radius:3px; }
+  .C .signets { display:flex; gap:4px; position:absolute; top:-30px; left:20px; }
+  .C .signets button { border:2.5px solid var(--encre); border-bottom:0; border-radius:8px 8px 0 0; padding:4px 10px; font-size:.78rem; background:#d9c9a8; }
+  .C .signets button.on { background:var(--papier); font-weight:bold; }
+  .C { padding-top:44px; }
+  @media (min-width:900px){
+    .C .signets { flex-direction:column; top:30px; left:auto; right:-112px; width:112px; }
+    .C .signets button { border:2.5px solid var(--encre); border-left:0; border-radius:0 8px 8px 0; text-align:left; }
+    .C { padding-top:14px; }
+  }
+  .C .case.vide { cursor:pointer; min-height:160px; }
+  .C .case.choix { grid-column:1 / -1; justify-content:flex-start; align-items:stretch; background:#fffdf7; border-style:solid; padding-top:32px; gap:8px; min-height:200px; }
+  .C .case.choix .grille { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .C .fin { text-align:center; padding:20px; font-size:1.1rem; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="proto-bar">
+  <button id="prev" title="Variante précédente">◀</button>
+  <span class="lbl" id="lbl"></span>
+  <button id="next" title="Variante suivante">▶</button>
+  <button id="reset" title="Recommencer la Journée">↺</button>
+</div>
+
+<script>
+// ===================== Moteur jouet (en mémoire) =====================
+const SOINS = [
+  { id:'nourrir', nom:'Nourrir', ic:'🍼', opts:[{cle:'objet', label:'Biberon', from:'biberons'}],
+    duree:o=>o.objet?.includes('super')?15:30, effet:{satiete:+45, energie:+5}, bulle:'Miam miam !', voix:'Doucement, il y en a pour tout le monde.', ono:'GLOU' },
+  { id:'changer', nom:'Changer', ic:'🧷', opts:[], duree:()=>15, effet:{proprete:+60}, bulle:'Areuh !', voix:'Et hop, tout propre.', ono:'' },
+  { id:'calin', nom:'Câlin', ic:'🤗', opts:[], duree:()=>10, effet:{amusement:+15, energie:+5}, bulle:'Mmmh…', voix:'Mon petit bout.', ono:'' },
+  { id:'histoire', nom:'Histoire', ic:'📖', opts:[{cle:'objet', label:'Livre', from:'livres'},{cle:'duree', label:'Longueur', choix:[['courte',20],['longue',40]]}],
+    duree:o=>o.duree==='longue'?40:20, effet:{amusement:+20}, bulle:'Encooore !', voix:'« Il était une fois… »', ono:'' },
+  { id:'jouer', nom:'Jouer', ic:'🧸', opts:[{cle:'objet', label:'Jouet', from:'jouets'},{cle:'duree', label:'Durée', choix:[['15 min',15],['30 min',30],['1 h',60]]}],
+    duree:o=>({'15 min':15,'30 min':30,'1 h':60})[o.duree||'30 min'], effet:{amusement:+35, energie:-10}, bulle:'Ah ah ah !', voix:'Tu tapes fort, dis donc.', ono:'BLONG' },
+  { id:'bain', nom:'Bain', ic:'🛁', opts:[], duree:()=>30, effet:{proprete:+50, amusement:+10}, bulle:'Splaaash', voix:'Pas dans les yeux, pas dans les yeux…', ono:'PLOUF' },
+  { id:'balade', nom:'Balade', ic:'🚼', opts:[{cle:'objet', label:'Tenue', from:'tenues'}], duree:()=>60, effet:{amusement:+30, energie:-5}, bulle:'Oh ! Oiseau !', voix:'Il fait frais aujourd\'hui.', ono:'' },
+  { id:'sieste', nom:'Sieste', ic:'😴', opts:[{cle:'duree', label:'Durée', choix:[['1 h',60],['1 h 30',90],['2 h',120]]}],
+    duree:o=>({'1 h':60,'1 h 30':90,'2 h':120})[o.duree||'1 h'], effet:{energie:+50}, bulle:'Zzz…', voix:'Enfin le calme.', ono:'' },
+  { id:'pot', nom:'Pot', ic:'🚽', opts:[], duree:()=>10, effet:{proprete:+20}, bulle:'Pas envie !', voix:'On essaie, juste pour voir.', ono:'' },
+  { id:'coucher', nom:'Coucher', ic:'🌙', opts:[], duree:()=>30, effet:{energie:+30}, bulle:'Dodo…', voix:'Bonne nuit, mon petit bout.', ono:'' },
+];
+const EVENEMENTS = [
+  { nom:'Couche sale !', bulle:'OUIIIN !', ono:'PROUT', effet:{proprete:-40}, suggere:'changer', voix:'Ah. Ça sent.' },
+  { nom:'Doudou perdu', bulle:'DOUDOUUU !', ono:'SNIF', effet:{amusement:-30}, suggere:'calin', voix:'Il était sous le canapé, évidemment.' },
+  { nom:'Petit creux', bulle:'Ga ! Ga !', ono:'GRR', effet:{satiete:-30}, suggere:'nourrir', voix:'Déjà ?!' },
+];
+const NOMS_J = { energie:'Énergie', satiete:'Satiété', proprete:'Propreté', amusement:'Amusement' };
+const MAX = 20*60;
+
+function neuf(){
+  return { minute:8*60, jauges:{energie:80, satiete:55, proprete:70, amusement:60}, sous:40, journal:[], fini:false, suggere:null,
+    inv:{ biberons:['Biberon simple','Biberon super'], livres:['Imagier (simple)','Petit Ours (bon)'], jouets:['Hochet (simple)','Cubes (bon)','Boîte à formes (super)'], tenues:['Body d\'été','Combinaison'] } };
+}
+let S = neuf();
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+const hh = m => `${Math.floor(m/60)} h${m%60 ? ' '+String(m%60).padStart(2,'0') : ''}`;
+const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+const bienEtre = () => Math.round(Object.values(S.jauges).reduce((a,b)=>a+b,0)/4);
+const soinById = id => SOINS.find(s=>s.id===id);
+const defaults = soin => Object.fromEntries(soin.opts.map(o=>[o.cle, o.choix ? o.choix[Math.min(1,o.choix.length-1)][0] : S.inv[o.from][0]]));
+function possible(soin, opts){ if (S.fini) return false; if (soin.id==='coucher') return true; return S.minute + soin.duree(opts||defaults(soin)) <= MAX - 30; }
+
+function faire(id, opts){
+  const soin = soinById(id); opts = {...defaults(soin), ...(opts||{})};
+  const d = soin.duree(opts), debut = S.minute;
+  // érosion des jauges avec les minutes du Bébé
+  S.jauges.satiete -= d/9; S.jauges.proprete -= d/12; S.jauges.energie -= d/14; S.jauges.amusement -= d/10;
+  const bonus = (opts.objet||'').includes('super') ? 1.3 : (opts.objet||'').includes('bon') ? 1.15 : 1;
+  for (const [k,v] of Object.entries(soin.effet)) S.jauges[k] += v>0 ? v*bonus : v;
+  for (const k in S.jauges) S.jauges[k] = clamp(S.jauges[k]);
+  S.minute += d;
+  const detail = Object.values(opts).filter(Boolean).join(' · ');
+  S.journal.push({ type:'soin', id, nom:soin.nom, ic:soin.ic, debut, d, bulle:soin.bulle, voix:soin.voix, ono:soin.ono, detail });
+  if (S.suggere === id) S.suggere = null;
+  if (id==='coucher'){ S.fini = true; render(); return; }
+  if (rnd() < 0.22){
+    const ev = EVENEMENTS[Math.floor(rnd()*EVENEMENTS.length)];
+    for (const [k,v] of Object.entries(ev.effet)) S.jauges[k] = clamp(S.jauges[k]+v);
+    S.journal.push({ type:'ev', nom:ev.nom, ic:'❗', debut:S.minute, d:0, bulle:ev.bulle, voix:ev.voix, ono:ev.ono });
+    S.suggere = ev.suggere;
+  }
+  render();
+}
+function acheter(nom, prix, from){ if (S.sous < prix) return; S.sous -= prix; S.inv[from].push(nom); render(); }
+
+// ===================== Morceaux de rendu communs =====================
+function htmlCase(e, i, n){
+  const cls = ['case']; if (e.type==='ev') cls.push('haute'); else if (i%4===3) cls.push('large'); if (i===n-1) cls.push('derniere');
+  const visage = e.type==='ev' ? '😭' : e.id==='sieste'||e.id==='coucher' ? '😴' : e.id==='pot' ? '😤' : e.id==='jouer'||e.id==='bain' ? '😆' : '🙂';
+  return `<div class="${cls.join(' ')}">
+    <div class="recit">${hh(e.debut)} — ${e.nom}${e.detail?` <span class="muted">(${e.detail})</span>`:''}</div>
+    ${e.ono?`<div class="ono">${e.ono} !</div>`:''}
+    <div class="bulle ${e.type==='ev'?'cri':''}">${e.bulle}</div>
+    <div class="bebe">${visage}</div>
+    <div class="voix">${e.voix}</div></div>`;
+}
+const htmlPlanche = (extra='') => `<div class="planche">${S.journal.map((e,i)=>htmlCase(e,i,S.journal.length)).join('')}${extra}</div>`;
+const htmlJauges = () => `<div class="jauges">${Object.entries(S.jauges).map(([k,v])=>`<div class="jauge ${v<30?'bas':''}">${NOMS_J[k]} ${v} %<div class="barre"><i style="width:${v}%"></i></div></div>`).join('')}</div>`;
+const finTexte = () => `🌙 ${'Lou'} dort. Prochaine Journée demain à 4 h. <span class="muted">(Bien-être moyen ${bienEtre()} %, ${S.journal.filter(e=>e.type==='soin').length} Soins)</span>`;
+
+function htmlOptions(soin, opts, onchg){
+  return soin.opts.map(o=>{
+    const valeurs = o.choix ? o.choix.map(c=>c[0]) : S.inv[o.from];
+    return `<div><div class="muted">${o.label}</div><div class="chips">${valeurs.map(v=>`<button class="chip ${opts[o.cle]===v?'on':''}" data-opt="${o.cle}" data-val="${v}">${v}</button>`).join('')}</div></div>`;
+  }).join('') || '<div class="muted">Pas d\'option pour ce Soin.</div>';
+}
+function bindOptions(root, opts){
+  root.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{ opts[b.dataset.opt]=b.dataset.val; render(); });
+}
+
+const ECRANS = [['journee','🧒','Journée'],['boutique','🛒','Boutique'],['album','📸','Album'],['famille','👪','Famille'],['reglages','⚙️','Réglages']];
+function htmlEcran(e){
+  if (e==='boutique') return `<div class="ecran-simple"><h2>Boutique <span class="muted">— ${S.sous} Sous · ne coûte pas de temps</span></h2>
+    <div class="liste">${[['Biberon super','biberons',25],['Livre « Les Couleurs » (bon)','livres',15],['Xylophone (super)','jouets',30],['Ciré de pluie','tenues',20],['Paquet de couches','',8]].map(([n,f,p])=>`<div class="item"><b>${n}</b><div class="muted">${p} Sous</div><button class="chip" data-achat="${n}|${p}|${f||'jouets'}" ${S.sous<p?'disabled':''}>Acheter</button></div>`).join('')}
+    <div class="item verrou"><b>Draisienne</b><div class="muted">Après « Premiers pas »</div></div></div></div>`;
+  if (e==='album') return `<div class="ecran-simple"><h2>Album de Lou</h2><p class="muted">4 mois et 2 semaines · courbe de croissance · souvenirs</p>
+    <div class="liste">${[['Premier sourire','2 mois'],['Tient sa tête','3 mois'],['Premier rire','4 mois']].map(([n,a])=>`<div class="item">⭐ <b>${n}</b><div class="muted">à ${a}</div></div>`).join('')}
+    ${['Se retourne','Premiers pas','Premier mot'].map(n=>`<div class="item verrou">❔ <b>${n}</b><div class="muted">bientôt !</div></div>`).join('')}</div></div>`;
+  if (e==='famille') return `<div class="ecran-simple"><h2>Famille</h2><p>Lou est ton premier petit bout. Après sa Rentrée, son Album et son Bulletin resteront ici.</p></div>`;
+  if (e==='reglages') return `<div class="ecran-simple"><h2>Réglages</h2><div class="liste">
+    <div class="item"><b>Exporter la sauvegarde</b><div class="muted">Dernier export : jamais ⚠️</div><button class="chip">Exporter</button></div>
+    <div class="item"><b>Importer</b><button class="chip">Choisir un fichier</button></div>
+    <div class="item"><b>Texte</b><div class="chips"><button class="chip on">Normal</button><button class="chip">Grand</button></div></div>
+    <div class="item"><b>Animations</b><div class="chips"><button class="chip on">Oui</button><button class="chip">Réduites</button></div></div></div></div>`;
+  return '';
+}
+function bindEcran(root){ root.querySelectorAll('[data-achat]').forEach(b=>b.onclick=()=>{ const [n,p,f]=b.dataset.achat.split('|'); acheter(n,+p,f); }); }
+
+// ===================== Variante A : Planche + feuille de Soins =====================
+const UA = { ecran:'journee', sheet:false, soin:null, opts:{} };
+function VariantA(){
+  const enTete = `<header><div class="ligne"><b>Lou · 4 mois ½</b><span class="heure">🕗 ${hh(S.minute)}</span><span>🪙 ${S.sous}</span></div>${htmlJauges()}</header>`;
+  const nav = cls => ECRANS.map(([k,ic,n])=>`<button class="${UA.ecran===k?'on':''}" data-ecran="${k}"><span class="ic">${ic}</span>${n}</button>`).join('');
+  const choix = () => {
+    if (S.fini) return `<p>${finTexte()}</p>`;
+    if (!UA.soin) return `<h3 style="margin:0 0 8px">Quel Soin ?</h3><div class="grille-soins">${SOINS.map(s=>`<button class="soin-btn ${S.suggere===s.id?'suggere':''}" data-soin="${s.id}" ${possible(s)?'':'disabled'}><span class="ic">${s.ic}</span>${s.nom}<span class="muted">${s.duree(defaults(s))} min</span></button>`).join('')}</div>`;
+    const s = soinById(UA.soin), d = s.duree(UA.opts);
+    return `<div style="display:flex;flex-direction:column;gap:10px"><div><button class="chip" data-retour>← Soins</button> <b style="font-size:1.2rem">${s.ic} ${s.nom}</b></div>
+      ${htmlOptions(s, UA.opts)}
+      <button class="go" data-faire ${possible(s,UA.opts)?'':'disabled'}>${s.nom} — ${d} min (jusqu'à ${hh(S.minute+d)})</button></div>`;
+  };
+  const corps = UA.ecran==='journee'
+    ? (S.journal.length ? htmlPlanche() : '<p class="muted">La planche du jour est vide. Choisis un premier Soin.</p>') + (S.fini?`<p>${finTexte()}</p>`:'')
+    : htmlEcran(UA.ecran);
+  return `<div class="A">
+    <div class="rail">${nav()}</div>
+    ${enTete}
+    <div class="corps">${corps}</div>
+    <aside class="panneau">${choix()}</aside>
+    <nav class="tabs">${nav()}</nav>
+    ${UA.ecran==='journee' && !S.fini ? `<button class="fab" data-ouvrir>＋ Soin</button>`:''}
+    ${UA.sheet ? `<div class="sheet-fond" data-fermer></div><div class="sheet">${choix()}</div>`:''}
+  </div>`;
+}
+function bindA(root){
+  root.querySelectorAll('[data-ecran]').forEach(b=>b.onclick=()=>{ UA.ecran=b.dataset.ecran; UA.sheet=false; render(); });
+  root.querySelectorAll('[data-ouvrir]').forEach(b=>b.onclick=()=>{ UA.sheet=true; UA.soin=null; render(); });
+  root.querySelectorAll('[data-fermer]').forEach(b=>b.onclick=()=>{ UA.sheet=false; render(); });
+  root.querySelectorAll('[data-soin]').forEach(b=>b.onclick=()=>{ const s=soinById(b.dataset.soin); UA.soin=s.id; UA.opts=defaults(s); if(!s.opts.length){ faire(s.id); UA.soin=null; UA.sheet=false; render(); } else render(); });
+  root.querySelectorAll('[data-retour]').forEach(b=>b.onclick=()=>{ UA.soin=null; render(); });
+  root.querySelectorAll('[data-faire]').forEach(b=>b.onclick=()=>{ const id=UA.soin; UA.soin=null; UA.sheet=false; faire(id, UA.opts); });
+  bindOptions(root, UA.opts); bindEcran(root);
+}
+
+// ===================== Variante B : Ligne du temps =====================
+const UB = { ecran:'journee', tiroir:false, soin:null, opts:{}, lecture:null };
+function VariantB(){
+  const pct = m => ((m-480)/720*100).toFixed(2)+'%';
+  const couleurs = ['#f6d6a8','#c9e2f0','#d8ecd0','#f3c9d6','#e4dbf5'];
+  const blocs = S.journal.filter(e=>e.type==='soin').map((e,i)=>`<div class="bloc" style="left:${pct(e.debut)};width:${(e.d/720*100).toFixed(2)}%;background:${couleurs[i%5]}" title="${hh(e.debut)} ${e.nom}">${e.ic}</div>`).join('');
+  const evs = S.journal.filter(e=>e.type==='ev').map(e=>`<div class="ev" style="left:calc(${pct(e.debut)} - 6px)">❗</div>`).join('');
+  let ghost = '';
+  if (UB.soin){ const s=soinById(UB.soin); ghost = `<div class="ghost" style="left:${pct(S.minute)};width:${(s.duree(UB.opts)/720*100).toFixed(2)}%"></div>`; }
+  const anneaux = Object.entries(S.jauges).map(([k,v])=>`<div class="anneau"><div class="rond" style="background:conic-gradient(${v<30?'var(--accent)':'var(--vert)'} ${v*3.6}deg,#0001 0)"><span style="background:#f3efe6;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center">${v}</span></div>${NOMS_J[k]}</div>`).join('');
+  const navItems = ECRANS.map(([k,ic,n])=>`<button class="${UB.ecran===k?'on':''}" data-ecran="${k}">${ic} ${n}</button>`).join('');
+  let journee = '';
+  if (UB.ecran==='journee'){
+    const s = UB.soin && soinById(UB.soin);
+    journee = `<div class="layout"><div>
+      <div class="portrait"><div class="tete">${S.fini?'😴':S.suggere?'😭':'🙂'}</div><div style="flex:1"><div><b>Lou</b>, 4 mois ½ · 🪙 ${S.sous}</div><div style="font-size:1.6rem;font-weight:bold">🕗 ${hh(S.minute)}</div><div class="anneaux">${anneaux}</div></div></div>
+      <div class="timeline-wrap"><div class="timeline">${blocs}${ghost}${evs}</div><div class="graduations">${[8,10,12,14,16,18,20].map(h=>`<span>${h} h</span>`).join('')}</div></div>
+      ${S.fini ? `<p style="padding:14px">${finTexte()}</p>` : `
+      <div class="soins-row">${SOINS.map(x=>`<button class="soin-btn ${S.suggere===x.id?'suggere':''} ${UB.soin===x.id?'actif':''}" data-soin="${x.id}" ${possible(x)?'':'disabled'}><span class="ic">${x.ic}</span>${x.nom}</button>`).join('')}</div>
+      ${s ? `<div class="options"><b>${s.ic} ${s.nom}</b>${htmlOptions(s, UB.opts)}<button class="go" data-faire ${possible(s,UB.opts)?'':'disabled'}>Valider — ${hh(S.minute)} → ${hh(S.minute+s.duree(UB.opts))}</button></div>` : '<p class="muted" style="padding:0 14px">Touche un Soin : son créneau s\'affiche sur la ligne du temps.</p>'}`}
+      <div style="padding:14px"><button class="chip" data-lire ${S.journal.length?'':'disabled'}>📖 Lire la planche du jour (${S.journal.length} Cases)</button></div>
+    </div><div class="apercu-planche"><div class="muted">Planche du jour</div>${htmlPlanche()}</div></div>`;
+  }
+  const lecture = UB.lecture!=null && S.journal.length ? `<div class="lecture">${htmlCase(S.journal[UB.lecture], 0, 1)}<div>${UB.lecture+1} / ${S.journal.length}</div><div class="ctrl"><button data-lec="-1">◀</button><button data-lec="x">Fermer</button><button data-lec="1">▶</button></div></div>` : '';
+  return `<div class="B"><div class="topbar"><button class="burger" data-tiroir>☰</button><span class="titre">Bébé en Cases</span><div class="navdesk">${navItems}</div></div>
+    ${UB.tiroir?`<div class="tiroir-fond" data-tiroir></div><div class="tiroir">${navItems}</div>`:''}
+    ${UB.ecran==='journee'?journee:htmlEcran(UB.ecran)}${lecture}</div>`;
+}
+function bindB(root){
+  root.querySelectorAll('[data-tiroir]').forEach(b=>b.onclick=()=>{ UB.tiroir=!UB.tiroir; render(); });
+  root.querySelectorAll('[data-ecran]').forEach(b=>b.onclick=()=>{ UB.ecran=b.dataset.ecran; UB.tiroir=false; render(); });
+  root.querySelectorAll('[data-soin]').forEach(b=>b.onclick=()=>{ const s=soinById(b.dataset.soin); UB.soin = UB.soin===s.id?null:s.id; UB.opts=defaults(s); render(); });
+  root.querySelectorAll('[data-faire]').forEach(b=>b.onclick=()=>{ const id=UB.soin; UB.soin=null; faire(id, UB.opts); });
+  root.querySelectorAll('[data-lire]').forEach(b=>b.onclick=()=>{ UB.lecture=S.journal.length-1; render(); });
+  root.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>{ const v=b.dataset.lec; if(v==='x') UB.lecture=null; else UB.lecture=(UB.lecture+ +v+S.journal.length)%S.journal.length; render(); });
+  bindOptions(root, UB.opts); bindEcran(root);
+}
+
+// ===================== Variante C : Livre de BD =====================
+const UC = { ecran:'journee', ouvert:false, soin:null, opts:{} };
+function VariantC(){
+  const signets = ECRANS.map(([k,ic,n])=>`<button class="${UC.ecran===k?'on':''}" data-ecran="${k}">${ic} ${n}</button>`).join('');
+  let page;
+  if (UC.ecran==='journee'){
+    const marge = Object.entries(S.jauges).map(([k,v])=>`<div class="j">${NOMS_J[k]}<div class="trait"><i style="width:${v}%;${v<30?'':'background:var(--vert)'}"></i></div></div>`).join('');
+    let derniere = '';
+    if (S.fini) derniere = '';
+    else if (!UC.ouvert) derniere = `<div class="case vide" data-ouvrir><div style="font-size:2rem">✏️</div><b>${hh(S.minute)} — Et maintenant ?</b><span class="muted">${S.suggere?'Lou a besoin de toi !':'touche pour dessiner la case suivante'}</span></div>`;
+    else if (!UC.soin) derniere = `<div class="case choix"><div class="recit">${hh(S.minute)} — …</div><div class="grille">${SOINS.map(s=>`<button class="soin-btn ${S.suggere===s.id?'suggere':''}" data-soin="${s.id}" ${possible(s)?'':'disabled'}><span class="ic">${s.ic}</span>${s.nom}<span class="muted">${s.duree(defaults(s))}′</span></button>`).join('')}</div><button class="chip" data-fermer style="align-self:flex-end">Annuler</button></div>`;
+    else { const s=soinById(UC.soin); derniere = `<div class="case choix"><div class="recit">${hh(S.minute)} — ${s.nom}</div><div style="font-size:2.4rem;text-align:center">${s.ic}</div>${htmlOptions(s, UC.opts)}<div style="display:flex;gap:8px;justify-content:flex-end"><button class="chip" data-retour>← autre Soin</button><button class="go" data-faire ${possible(s,UC.opts)?'':'disabled'}>Dessiner la case (${s.duree(UC.opts)} min)</button></div></div>`; }
+    page = `<div class="entete"><h1>Journée du 20 décembre — Lou, 4 mois ½</h1><span>🕗 ${hh(S.minute)} · 🪙 ${S.sous}</span></div>
+      <div class="marge">${marge}</div>
+      ${htmlPlanche(derniere)}
+      ${S.fini?`<div class="fin">— Fin de la Journée —<br><span class="muted">${finTexte()}</span><br><i>À suivre demain…</i></div>`:''}`;
+  } else page = htmlEcran(UC.ecran);
+  return `<div class="C"><div class="livre"><div class="signets">${signets}</div><div class="page">${page}</div></div></div>`;
+}
+function bindC(root){
+  root.querySelectorAll('[data-ecran]').forEach(b=>b.onclick=()=>{ UC.ecran=b.dataset.ecran; render(); });
+  root.querySelectorAll('[data-ouvrir]').forEach(b=>b.onclick=()=>{ UC.ouvert=true; UC.soin=null; render(); });
+  root.querySelectorAll('[data-fermer]').forEach(b=>b.onclick=()=>{ UC.ouvert=false; render(); });
+  root.querySelectorAll('[data-soin]').forEach(b=>b.onclick=()=>{ const s=soinById(b.dataset.soin); if(!s.opts.length){ UC.ouvert=false; faire(s.id); return; } UC.soin=s.id; UC.opts=defaults(s); render(); });
+  root.querySelectorAll('[data-retour]').forEach(b=>b.onclick=()=>{ UC.soin=null; render(); });
+  root.querySelectorAll('[data-faire]').forEach(b=>b.onclick=()=>{ const id=UC.soin; UC.soin=null; UC.ouvert=false; faire(id, UC.opts); });
+  bindOptions(root, UC.opts); bindEcran(root);
+}
+
+// ===================== Switcher =====================
+const VARIANTES = { A:['Planche + feuille de Soins',VariantA,bindA], B:['Ligne du temps',VariantB,bindB], C:['Livre de BD',VariantC,bindC] };
+const cles = Object.keys(VARIANTES);
+let v = new URLSearchParams(location.search).get('variant'); if (!VARIANTES[v]) v='A';
+function setVariant(n){ v=n; const u=new URL(location); u.searchParams.set('variant',v); history.replaceState(null,'',u); render(); }
+function render(){
+  const app = document.getElementById('app'); const [nom,f,bind] = VARIANTES[v];
+  app.innerHTML = f(); bind(app);
+  document.getElementById('lbl').textContent = `${v} (${nom})`;
+}
+document.getElementById('prev').onclick=()=>setVariant(cles[(cles.indexOf(v)+cles.length-1)%cles.length]);
+document.getElementById('next').onclick=()=>setVariant(cles[(cles.indexOf(v)+1)%cles.length]);
+document.getElementById('reset').onclick=()=>{ S=neuf(); seed=7; render(); };
+addEventListener('keydown',e=>{ if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key==='ArrowLeft') document.getElementById('prev').click(); if (e.key==='ArrowRight') document.getElementById('next').click(); });
+render();
+</script>
+</body>
+</html>
