@@ -1,4 +1,12 @@
+import type { Hasard } from './hasard';
+import type { SoinId } from './soins';
+
 export type Sexe = 'fille' | 'garcon';
+
+export interface ChoixDeNaissance {
+  prenom: string;
+  sexe: Sexe;
+}
 
 export interface Bebe {
   prenom: string;
@@ -18,14 +26,15 @@ export interface Journee {
   /** Heure du Bébé, en minutes depuis minuit (8 h = 480). */
   minute: number;
   terminee: boolean;
-  planche: Case[];
+  /** Le Journal de la Journée : ses Cases dans l'ordre, que l'interface affiche en Planche. */
+  journal: Case[];
 }
 
-/** Une vignette de la Planche. Les textes sont des clés de catalogue, traduites par l'interface. */
+/** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
 export interface Case {
   /** Heure du Bébé au début du Soin. */
   minute: number;
-  soin: string;
+  soin: SoinId;
   /** Clé de la bulle du Bébé. */
   bulle: string;
   /** Clé de la voix off du Parent. */
@@ -38,5 +47,5 @@ export interface EtatPartie {
   journee: Journee;
   jauges: Jauges;
   /** État du générateur pseudo-aléatoire, sauvegardé avec la partie. */
-  hasard: number;
+  hasard: Hasard;
 }

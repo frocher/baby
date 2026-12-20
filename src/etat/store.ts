@@ -1,17 +1,24 @@
 import { create } from 'zustand';
-import { appliquerSoin, naitre, soinPossible, type EtatPartie, type Sexe, type SoinId } from '../engine';
+import {
+  appliquerSoin,
+  naitre,
+  soinPossible,
+  type ChoixDeNaissance,
+  type EtatPartie,
+  type SoinId,
+} from '../engine';
 import { chargerPartie, enregistrerPartie } from './sauvegarde';
 
-interface Store {
+interface EtatDuJeu {
   /** Tant que la sauvegarde n'est pas relue, rien n'est affiché ni écrit. */
   statut: 'chargement' | 'pret';
   partie: EtatPartie | undefined;
   demarrer: () => Promise<void>;
-  faireNaitre: (choix: { prenom: string; sexe: Sexe }) => Promise<void>;
+  faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
   soigner: (soin: SoinId) => Promise<void>;
 }
 
-export const useJeu = create<Store>((setState, getState) => {
+export const useJeu = create<EtatDuJeu>((setState, getState) => {
   /** Vrai pendant l'écriture d'un nouvel état : les Soins arrivés entre-temps sont ignorés. */
   let enregistrementEnCours = false;
 

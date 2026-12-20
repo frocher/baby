@@ -10,7 +10,7 @@ describe('Naissance', () => {
     expect(etat.bebe).toEqual({ prenom: 'Lou', sexe: 'fille', ageSemaines: 0 });
     expect(etat.journee.minute).toBe(HUIT_HEURES);
     expect(etat.journee.terminee).toBe(false);
-    expect(etat.journee.planche).toEqual([]);
+    expect(etat.journee.journal).toEqual([]);
   });
 
   it('donne au Bébé 4 Jauges en pourcentage', () => {
@@ -27,12 +27,12 @@ describe('Naissance', () => {
 describe('Soins', () => {
   const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
 
-  it('un Câlin fait avancer l\'heure du Bébé de 10 minutes et ajoute sa Case à la Planche', () => {
+  it('un Câlin fait avancer l\'heure du Bébé de 10 minutes et ajoute sa Case au Journal', () => {
     const { etat } = appliquerSoin(nouveauNe(), 'calin');
 
     expect(etat.journee.minute).toBe(HUIT_HEURES + 10);
-    expect(etat.journee.planche).toHaveLength(1);
-    expect(etat.journee.planche[0]).toMatchObject({ minute: HUIT_HEURES, soin: 'calin' });
+    expect(etat.journee.journal).toHaveLength(1);
+    expect(etat.journee.journal[0]).toMatchObject({ minute: HUIT_HEURES, soin: 'calin' });
   });
 
   it('Nourrir dure 30 minutes et fait remonter la satiété', () => {
@@ -65,12 +65,12 @@ describe('Soins', () => {
 describe('Coucher', () => {
   const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
 
-  it('termine la Journée et clôt la Planche par sa Case', () => {
+  it('termine la Journée et clôt le Journal par sa Case', () => {
     const { etat } = appliquerSoin(nouveauNe(), 'coucher');
 
     expect(etat.journee.terminee).toBe(true);
     expect(etat.journee.minute).toBe(HUIT_HEURES + 30);
-    expect(etat.journee.planche.at(-1)).toMatchObject({ soin: 'coucher' });
+    expect(etat.journee.journal.at(-1)).toMatchObject({ soin: 'coucher' });
   });
 
   it('aucun Soin n\'est possible une fois le Bébé couché', () => {
@@ -84,23 +84,23 @@ describe('Coucher', () => {
 
 describe('Fin de Journée à 20 h', () => {
   const VINGT_HEURES = 20 * 60;
-  const a = (minute: number): EtatPartie => {
+  const journeeA = (minute: number): EtatPartie => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
     return { ...etat, journee: { ...etat.journee, minute } };
   };
 
   it('un Soin qui finirait à 20 h pile reste possible', () => {
-    expect(soinPossible(a(VINGT_HEURES - 30), 'nourrir')).toBe(true);
+    expect(soinPossible(journeeA(VINGT_HEURES - 30), 'nourrir')).toBe(true);
   });
 
   it('un Soin qui dépasserait 20 h est impossible', () => {
-    expect(soinPossible(a(VINGT_HEURES - 20), 'nourrir')).toBe(false);
-    expect(() => appliquerSoin(a(VINGT_HEURES - 20), 'nourrir')).toThrow(SoinImpossible);
+    expect(soinPossible(journeeA(VINGT_HEURES - 20), 'nourrir')).toBe(false);
+    expect(() => appliquerSoin(journeeA(VINGT_HEURES - 20), 'nourrir')).toThrow(SoinImpossible);
   });
 
   it('le Coucher reste toujours possible', () => {
-    expect(soinPossible(a(VINGT_HEURES - 5), 'coucher')).toBe(true);
-    expect(appliquerSoin(a(VINGT_HEURES - 5), 'coucher').etat.journee.terminee).toBe(true);
+    expect(soinPossible(journeeA(VINGT_HEURES - 5), 'coucher')).toBe(true);
+    expect(appliquerSoin(journeeA(VINGT_HEURES - 5), 'coucher').etat.journee.terminee).toBe(true);
   });
 });
 
@@ -115,13 +115,13 @@ describe('Textes des Cases et hasard à graine', () => {
     expect(cases[0]?.voixOff).toMatch(/^case\.nourrir\.voixOff\./);
   });
 
-  it('la même graine donne la même Planche', () => {
+  it('la même graine donne le même Journal', () => {
     const soins: SoinId[] = ['calin', 'nourrir', 'changer', 'calin', 'coucher'];
 
     const premiere = soigner(naitre({ prenom: 'Lou', sexe: 'fille' }, 7), soins);
     const seconde = soigner(naitre({ prenom: 'Lou', sexe: 'fille' }, 7), soins);
 
-    expect(seconde.journee.planche).toEqual(premiere.journee.planche);
+    expect(seconde.journee.journal).toEqual(premiere.journee.journal);
   });
 
   it('les textes varient d\'une graine à l\'autre', () => {
@@ -149,7 +149,7 @@ describe('Scénario : Naissance, trois Soins, Coucher', () => {
       etat = appliquerSoin(etat, soin).etat;
     }
 
-    expect(etat.journee.planche.map(({ minute, soin }) => [minute, soin])).toEqual([
+    expect(etat.journee.journal.map(({ minute, soin }) => [minute, soin])).toEqual([
       [8 * 60, 'calin'],
       [8 * 60 + 10, 'nourrir'],
       [8 * 60 + 40, 'changer'],

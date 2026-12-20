@@ -1,5 +1,5 @@
 {
-  "//": "Le moteur ne voit ni le DOM ni React : toute référence à window, document ou react casse la compilation.",
+  "//": "Le moteur ne voit pas le DOM : toute référence à window ou document casse la compilation. L'absence d'imports externes (React compris) est vérifiée par src/engine/isolation.test.ts.",
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022"],

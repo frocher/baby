@@ -3,6 +3,7 @@ import {
   dureeDuSoin,
   SOINS_DISPONIBLES,
   soinPossible,
+  type Bebe,
   type Case,
   type EtatPartie,
   type Jauges,
@@ -35,11 +36,17 @@ function EnTete({ partie }: { partie: EtatPartie }) {
       <div className="identite">
         <h1>{bebe.prenom}</h1>
         <p>
-          <FormattedMessage id="bebe.age" values={{ semaines: bebe.ageSemaines, sexe: bebe.sexe }} />
-          {' · '}
-          <time data-testid="heure-bebe">
-            <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />
-          </time>
+          <FormattedMessage
+            id="journee.repere"
+            values={{
+              age: <FormattedMessage id="bebe.age" values={{ semaines: bebe.ageSemaines, sexe: bebe.sexe }} />,
+              heure: (
+                <time data-testid="heure-bebe">
+                  <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />
+                </time>
+              ),
+            }}
+          />
         </p>
       </div>
       <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
@@ -69,17 +76,17 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
-      {journee.planche.length === 0 ? (
+      {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
         </p>
-      ) : (
-        <ol className="cases" aria-live="polite">
-          {journee.planche.map((c, i) => (
-            <VueCase key={i} c={c} derniere={i === journee.planche.length - 1} prenom={bebe.prenom} sexe={bebe.sexe} />
-          ))}
-        </ol>
       )}
+      {/* Toujours montée, même vide : une région live insérée déjà remplie n'est pas annoncée. */}
+      <ol className="cases" aria-live="polite">
+        {journee.journal.map((vignette, i) => (
+          <VueCase key={i} vignette={vignette} derniere={i === journee.journal.length - 1} bebe={bebe} />
+        ))}
+      </ol>
       {journee.terminee && (
         <p className="fin-journee" role="status">
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
@@ -89,25 +96,25 @@ function Planche({ partie }: { partie: EtatPartie }) {
   );
 }
 
-function VueCase({ c, derniere, prenom, sexe }: { c: Case; derniere: boolean; prenom: string; sexe: string }) {
+function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
   const intl = useIntl();
-  const valeurs = { prenom, sexe };
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   return (
     <li className={derniere ? 'case case-derniere' : 'case'} data-testid="case">
       <p className="recitatif">
         <FormattedMessage
           id="case.recitatif"
           values={{
-            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(c.minute)),
-            soin: intl.formatMessage({ id: `soin.${c.soin}` }),
+            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
+            soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
           }}
         />
       </p>
       <p className="bulle">
-        <FormattedMessage id={c.bulle} values={valeurs} />
+        <FormattedMessage id={vignette.bulle} values={valeurs} />
       </p>
       <p className="voix-off">
-        <FormattedMessage id={c.voixOff} values={valeurs} />
+        <FormattedMessage id={vignette.voixOff} values={valeurs} />
       </p>
     </li>
   );

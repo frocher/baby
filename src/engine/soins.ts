@@ -6,6 +6,8 @@ export type SoinId = 'calin' | 'nourrir' | 'changer' | 'coucher';
 
 interface DefinitionSoin {
   duree: number;
+  /** Le Coucher : toujours possible, même après 20 h, et il termine la Journée. */
+  termineLaJournee?: true;
   /** Effet sur les Jauges, appliqué après leur baisse pendant la durée du Soin. */
   effet: Partial<Jauges>;
 }
@@ -15,7 +17,7 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   nourrir: { duree: 30, effet: { satiete: 45, proprete: -10 } },
   changer: { duree: 15, effet: { proprete: 60 } },
   // Le rituel du soir ; la nuit et ses effets sur la Journée suivante viendront avec #27.
-  coucher: { duree: 30, effet: {} },
+  coucher: { duree: 30, effet: {}, termineLaJournee: true },
 };
 
 /** Nombre de variantes de bulle et de voix off par Soin (la spec en vise 6, #41). */
@@ -51,7 +53,7 @@ export function dureeDuSoin(soin: SoinId): number {
 
 export class SoinImpossible extends Error {
   constructor(soin: SoinId) {
-    super(`Soin impossible maintenant : ${soin}`);
+    super(soin);
     this.name = 'SoinImpossible';
   }
 }
@@ -59,12 +61,13 @@ export class SoinImpossible extends Error {
 /** Un Soin est grisé s'il finirait après 20 h ; le Coucher reste toujours possible. */
 export function soinPossible(etat: EtatPartie, soin: SoinId): boolean {
   if (etat.journee.terminee) return false;
-  return soin === 'coucher' || etat.journee.minute + SOINS[soin].duree <= FIN_JOURNEE;
+  const { duree, termineLaJournee } = SOINS[soin];
+  return termineLaJournee === true || etat.journee.minute + duree <= FIN_JOURNEE;
 }
 
 export function appliquerSoin(etat: EtatPartie, soin: SoinId): ResultatSoin {
   if (!soinPossible(etat, soin)) throw new SoinImpossible(soin);
-  const { duree, effet } = SOINS[soin];
+  const { duree, effet, termineLaJournee = false } = SOINS[soin];
   const [bulle, apresBulle] = tirerEntier(etat.hasard, VARIANTES_DE_TEXTE);
   const [voixOff, hasard] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
   const nouvelleCase: Case = {
@@ -82,8 +85,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId): ResultatSoin {
       journee: {
         ...etat.journee,
         minute: etat.journee.minute + duree,
-        terminee: soin === 'coucher',
-        planche: [...etat.journee.planche, ...cases],
+        terminee: termineLaJournee,
+        journal: [...etat.journee.journal, ...cases],
       },
     },
     cases,

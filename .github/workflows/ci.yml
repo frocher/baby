@@ -1,9 +1,13 @@
-name: CI
+name: CI et déploiement
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
@@ -25,3 +29,27 @@ jobs:
           name: playwright-report
           path: test-results/
           retention-days: 7
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  # Ne déploie que si toute la CI (typecheck, Vitest, Playwright) est passée.
+  deploiement:
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deploiement
+        uses: actions/deploy-pages@v4

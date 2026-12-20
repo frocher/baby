@@ -17,9 +17,9 @@ npx playwright install chromium
 npm run test:e2e     # parcours Playwright de bout en bout
 ```
 
-- `src/engine/` : le moteur de règles, en TypeScript pur (`état + Soin → nouvel état + Cases`). Il émet des clés de texte, jamais de texte.
+- `src/engine/` : le moteur de règles, en TypeScript pur (`état + Soin → nouvel état + Cases du Journal`). Il émet des clés de texte, jamais de texte.
 - `src/i18n/fr.json` : les messages ICU, traduits par `react-intl`.
 - `src/etat/` : le store Zustand et la sauvegarde de l'instantané dans IndexedDB.
 - `src/ui/` : les écrans React.
 
-Le déploiement sur GitHub Pages passe par `.github/workflows/deploy.yml` ; dans les réglages du dépôt, la source de Pages doit être « GitHub Actions ».
+Le déploiement sur GitHub Pages passe par le job `deploiement` de `.github/workflows/ci.yml`, une fois toute la CI passée ; dans les réglages du dépôt, la source de Pages doit être « GitHub Actions ».

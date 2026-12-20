@@ -31,6 +31,7 @@
 
   "planche.titre": "La Planche du jour",
   "planche.vide": "La Planche attend sa première Case.",
+  "journee.repere": "{age} · {heure}",
   "journee.finie": "{prenom} dort à poings fermés. À demain !",
 
   "case.recitatif": "{heure} — {soin}",
