@@ -437,7 +437,8 @@ export const PROFILS = { optimiseur, applique, distrait, negligent } satisfies R
 
 /**
  * Répète toute la Journée le même geste (même Soin, même jouet ou livre), puis couche le Bébé :
- * sert à vérifier qu'aucun Soin n'est miraculeux.
+ * sert à vérifier qu'aucun Soin n'est miraculeux. Son jouet ou son livre lui est offert dès sa
+ * première Journée : la sonde mesure la répétition, pas l'épargne.
  */
 export function repetitif(geste: Geste): ProfilDeParent {
   const objet = geste.options?.objet;
@@ -445,7 +446,7 @@ export function repetitif(geste: Geste): ProfilDeParent {
     nom: `Répétitif (${geste.soin}${objet ? ` avec ${objet}` : ''})`,
     adopter(): Parent {
       return {
-        faireLesCourses: coursesPrevoyantes,
+        faireLesCourses: (etat) => coursesPrevoyantes(objet && !possede(etat, objet) ? { ...etat, objets: [...etat.objets, objet] } : etat),
         decider: (etat) => (faisable(etat, geste) ? geste : COUCHER),
       };
     },

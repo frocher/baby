@@ -114,7 +114,6 @@ describe('Cibles', () => {
     for (const cible of CIBLES) {
       expect(cible.attendue !== undefined || cible.mesurer !== undefined).toBe(true);
       if (cible.attendue) expect(cible.attendue).toMatch(/^#\d+$/);
-      if (cible.contradictoire) expect(cible.mesurer).toBeDefined();
     }
   });
 

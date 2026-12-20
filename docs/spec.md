@@ -101,7 +101,7 @@ Un **Événement** est soit un **Imprévu** (demande un Soin), soit un **Petit b
 ### 4.1 Déclenchement
 
 - Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie. Un Imprévu qui suit un Soin précis (couche sale après Nourrir…) a sa chance à chaque fois ; les autres (pleurs du soir, poussée dentaire, doudou perdu, grosse colère) arrivent **avec le temps** : leur chance croît avec la durée du Soin, comme celle des Petits bonheurs, pour qu'enchaîner des Soins courts n'en attire pas davantage.
-- Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne.
+- Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne pour un Parent qui y répond (voir [section 16](#16-calibrage)).
 - Environ **un Petit bonheur toutes les 2 Journées**, hors de cette cible. Le tirage favorise le Petit bonheur du Domaine favorisé par la Personnalité.
 - **Aucun Événement pendant la première Journée**, que guide Mamie : le Parent découvre les Soins au calme.
 - Un Imprévu n'est tiré que si le Soin qui y répond est **possible à ce moment-là** (débloqué, consommable en stock, assez de temps avant 20 h) : jamais d'Imprévu sans réponse possible.
@@ -480,17 +480,17 @@ Détail : [« Cibles de calibrage et profils de Parent »](https://github.com/fr
 | Négligent | 4 à 6 Soins, toujours les mêmes ; une Jauge toujours oubliée ; n'achète que le nécessaire |
 
 **Cibles**
-- **Mérite** : l'Optimiseur dépasse l'Appliqué d'au plus **15 %** d'Épanouissement total, et obtient une Mention de plus dans moins de 20 % des parties.
-- **Pas de Soin miracle** : répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée. L'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents et 6 Soins distincts.
+- **Mérite** : l'Optimiseur dépasse l'Appliqué d'au plus **15 %** d'Épanouissement total, et obtient **deux** Mentions de plus que l'Appliqué dans moins de 20 % des parties (une Mention d'écart est attendue : l'Optimiseur est « Prêt à conquérir le monde » presque toujours, l'Appliqué une fois sur deux).
+- **Pas de Soin miracle** : répéter un seul Soin, ou un seul jouet ou livre super (son Domaine principal compris), rapporte moins de la moitié d'une Journée variée. L'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents dès qu'il en possède 3, ce qui arrive au plus tard à sa 12ᵉ Journée (le premier Bébé n'en reçoit aucun dans le Trousseau : ils s'achètent avec les premiers Sous) ; il donne chaque Journée au moins 6 Soins distincts.
 - **Personnalité lisible** : chez l'Appliqué, le Domaine favorisé termine en tête et le freiné en dernier dans ~70 % des enfances.
-- **Plafond de l'héritage** : un Appliqué tout équipé en super gagne au plus **10 %** de plus qu'avec le Trousseau, jamais plus d'une Mention au-dessus.
+- **Plafond de l'héritage** : un Appliqué tout équipé en super gagne au plus **10 %** de plus qu'avec le Trousseau, jamais plus d'une Mention au-dessus (sur les mêmes 500 graines).
 - **Premières fois** : l'Appliqué et le Distrait les atteignent toutes ; le Négligent au moins 13 sur 15. Âge par rapport au minimum : Appliqué dans le mois dans ≥ 80 % des cas ; Distrait 1 à 3 mois plus tard ; Négligent 3 à 6 mois plus tard. « En avance ! » : environ une fois sur deux pour l'Appliqué, presque toujours pour l'Optimiseur.
 - **Mentions** : Optimiseur « Prêt à conquérir le monde » ≥ 90 % ; Appliqué « Prêt à conquérir le monde » 40-60 %, sinon « Plein de curiosité » ; Distrait « Bien dans ses chaussons » ≥ 60 % ; Négligent « À son rythme » ≥ 70 %.
-- **Bien-être moyen** : 75-90 % (Optimiseur, Appliqué), 50-65 % (Distrait), 30-45 % (Négligent). Une Jauge à 0 % jamais chez l'Appliqué, dans moins de 10 % des Journées du Distrait.
-- **Rythme** : Appliqué 18 à 24 Soins et ≥ 90 % des 720 minutes ; siestes 2 à 3 par Journée au premier Stade, une au dernier.
+- **Bien-être moyen** : 75-90 % (Optimiseur, Appliqué), 50-65 % (Distrait), 30-45 % (Négligent). Une Jauge à 0 % jamais chez l'Appliqué, dans au plus 8 % des Journées de l'Optimiseur (laisser une Jauge se vider ne doit pas être une stratégie ; ce plancher et le plafond de 90 % de Bien-être tirent en sens contraires : moins de Jauges à 0 demande plus d'énergie, donc plus de Bien-être), dans moins de 10 % des Journées du Distrait.
+- **Rythme** : Appliqué 18 à 24 Soins et ≥ 90 % des 720 minutes ; siestes 2 à 3 par Journée au premier Stade, une au dernier. Optimiseur au plus 40 Soins par Journée : garde-fou contre l'enchaînement de Soins courts (il en donne environ 38 ; la durée des Soins est fixée par cette spec, et les règles essayées pour descendre vers 30 lui retiraient tout avantage sur l'Appliqué).
 - **Économie** : Appliqué, un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon et environ la moitié en super. Colis de Mamie : jamais pour l'Appliqué ni l'Optimiseur, ≤ 5 % des Journées du Distrait.
 - **Lassitude** : 3ᵉ utilisation dans la Journée ≤ moitié du gain ; effacée en ~2 Journées.
-- **Événements** : 1 à 2 Imprévus par Journée en moyenne ; réveil nocturne au plus une Journée sur 5 ; 2 à 4 « doudou perdu » par enfance.
+- **Événements** : 1 à 2 Imprévus par Journée en moyenne et 2 à 4 « doudou perdu » par enfance, chez l'Appliqué comme chez l'Optimiseur ; réveil nocturne au plus une Journée sur 5. Le Distrait et le Négligent en vivent moins : ils laissent les Imprévus en attente, et un seul attend à la fois.
 
 **Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; niveau d'une Jauge basse où le frein commence ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; bonus des aliments en morceaux et de la marche en balade ; portions alimentaires par âge.
 

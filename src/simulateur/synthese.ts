@@ -7,6 +7,8 @@ export interface Synthese {
   enfances: number;
   /** Toutes les Journées de toutes les enfances, pour les cibles qui en ont besoin. */
   journees: BilanDeJournee[];
+  /** Les Journées de chaque enfance, dans l'ordre. */
+  journeesParEnfance: BilanDeJournee[][];
   /** L'état de chaque enfance à la Rentrée, Bulletin reçu. */
   finales: EtatPartie[];
   /** Le Bulletin de Rentrée de chaque enfance. */
@@ -76,6 +78,7 @@ export function simulerProfil(profil: ProfilDeParent, graines: readonly number[]
     profil: profil.nom,
     enfances: enfances.length,
     journees,
+    journeesParEnfance: enfances.map((enfance) => enfance.journees),
     finales: enfances.map((enfance) => enfance.etatFinal),
     bulletins: enfances.map((enfance) => enfance.bulletin),
     mentions: Object.fromEntries(MENTIONS.map((m) => [m, part(enfances, (e) => e.bulletin.mention === m)])) as Record<Mention, number>,
