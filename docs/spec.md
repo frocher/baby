@@ -380,7 +380,7 @@ Détail : [« Style graphique du bébé »](https://github.com/frocher/baby/issu
 - Une Case montre l'heure et le nom du Soin ou de l'Événement (récitatif), l'expression du Bébé, sa bulle, la voix off du Parent, parfois une onomatopée. Les cris s'affichent dans des **bulles hérissées**.
 - Les bulles suivent le langage du Stade : **babillage avant 12 mois**, mots ensuite, phrases après « Première phrase ».
 - Pour chaque Soin et chaque Stade : au moins **6 voix off et 6 bulles**, plus une bulle **enthousiaste** et une bulle **boudeuse** par Domaine lié (indices de Personnalité). Pas de voix off répétée dans la même Journée.
-- Événements et Cases spéciales : 3 variantes.
+- Événements et Cases spéciales : 3 variantes (de bulle, pour chaque langage — babillage, mots, phrases — que le Bébé peut parler aux Stades où ils arrivent ; de voix off).
 - Chaque scène a une **courte description** pour les lecteurs d'écran.
 
 ---

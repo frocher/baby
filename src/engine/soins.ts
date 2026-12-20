@@ -16,7 +16,7 @@ import { expressionDuBebe, facteurDeBienEtre, faireEpanouir, passerLesHeuresRest
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
-import { IDS_DES_IMPREVUS, IMPREVUS, repondreALImprevu, tirerUnImprevu, type EffetSurLImprevu } from './imprevus';
+import { IDS_DES_IMPREVUS, IMPREVUS, repondreALImprevu, tirerUnImprevu, type EffetSurLImprevu, type ImprevuId } from './imprevus';
 import {
   ACCELERATION_D_UN_IMPREVU,
   BAISSE_PAR_MINUTE,
@@ -40,9 +40,11 @@ import {
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
 import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './personnalite';
-import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
+import { IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS, tirerUnPetitBonheur, type PetitBonheurId } from './petitsBonheurs';
 import { sceneDEvenement, sceneDuSoin } from './scenes';
 import {
+  langageDuPalier,
+  langagesDesStades,
   palierDuBebe,
   paliersDuStade,
   tirerSansRepeter,
@@ -177,11 +179,18 @@ export function stadesDuSoin(soin: SoinId): readonly Stade[] {
   return SOINS[soin].stades ?? STADES;
 }
 
-/** Les bulles possibles d'une Case : celles du palier de langage pour un Soin. */
+/** Les bulles possibles d'une Case : celles du palier pour un Soin, celles du Langage pour le reste. */
 function bullesDuSujet(sujet: SujetDeCase, palier: Palier): string[] {
   return estUnSoin(sujet)
     ? variantes(`case.${sujet}.${palier}.bulle`, VARIANTES_D_UN_SOIN)
-    : variantes(`case.${sujet}.bulle`, VARIANTES_D_UN_EVENEMENT);
+    : variantes(`case.${sujet}.${langageDuPalier(palier)}.bulle`, VARIANTES_D_UN_EVENEMENT);
+}
+
+/** Les Stades où peut arriver ce qui n'est pas un Soin. */
+function stadesDuSujet(sujet: Exclude<SujetDeCase, SoinId | 'rentree'>): readonly Stade[] {
+  if (sujet in IMPREVUS) return IMPREVUS[sujet as ImprevuId].condition.stades;
+  if (sujet in PETITS_BONHEURS) return PETITS_BONHEURS[sujet as PetitBonheurId].stades;
+  return STADES;
 }
 
 /** Les voix off possibles d'une Case : celles du Stade pour un Soin. */
@@ -218,7 +227,9 @@ export function clesDeTexteDesCases(): string[] {
     ]),
   );
   const desEvenements = (['coucherForce', 'colisDeMamie', ...EVENEMENTS] as const).flatMap((sujet) => [
-    ...bullesDuSujet(sujet, '0-6'),
+    ...langagesDesStades(stadesDuSujet(sujet)).flatMap((langage) =>
+      variantes(`case.${sujet}.${langage}.bulle`, VARIANTES_D_UN_EVENEMENT),
+    ),
     ...voixOffDuSujet(sujet, '0-6'),
   ]);
   return [

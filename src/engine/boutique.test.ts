@@ -218,7 +218,15 @@ describe('Colis de Mamie', () => {
     expect(apres.journee.journal).toHaveLength(1);
     expect(apres.journee.journal[0]).toMatchObject({ minute: 8 * 60, speciale: 'colisDeMamie' });
     expect(apres.journee.journal[0]?.soin).toBeUndefined();
-    expect(apres.journee.journal[0]?.bulle).toMatch(/^case\.colisDeMamie\.bulle\./);
+    // À 6 mois, le Bébé babille encore.
+    expect(apres.journee.journal[0]?.bulle).toMatch(/^case\.colisDeMamie\.babillage\.bulle\./);
+  });
+
+  it('la bulle du colis suit le langage du Bébé : des mots à 30 mois, avant « Première phrase »', () => {
+    const apres = ouvrir(veille(130, { lait: 0 }), le(21));
+
+    expect(apres.journee.journal[0]).toMatchObject({ speciale: 'colisDeMamie' });
+    expect(apres.journee.journal[0]?.bulle).toMatch(/^case\.colisDeMamie\.mots\.bulle\./);
   });
 
   it('pas de colis si l\'Allocation permet de racheter ce qui manque', () => {

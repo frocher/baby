@@ -3,7 +3,8 @@
  * du texte. Convention des clés :
  * - Soin : `case.<soin>.<palier>.bulle.<1..6>` et `case.<soin>.<stade>.voixOff.<1..6>` ;
  *   indice de Personnalité `case.<soin>.<palier>.<enthousiaste|boudeuse>.<domaine>` ;
- * - Événement et Case spéciale : `case.<sujet>.<bulle|voixOff>.<1..3>`.
+ * - Événement et Case spéciale : `case.<sujet>.<langage>.bulle.<1..3>` (Langage : babillage, mots ou
+ *   phrases, seulement ceux des Stades où le sujet arrive) et `case.<sujet>.voixOff.<1..3>`.
  * Le palier d'une bulle suit le langage du Bébé : babillage avant 12 mois (Stades 0-6 et 6-12),
  * mots ensuite, phrases après « Première phrase ».
  *
@@ -18,6 +19,22 @@ import { tirerEntier, type Hasard } from './hasard';
 export type Palier = Stade | 'phrases';
 
 export const PALIERS: readonly Palier[] = [...STADES, 'phrases'];
+
+/**
+ * Le langage d'une bulle d'Événement ou de Case spéciale : 3 variantes par langage suffisent là
+ * où un Soin en a 6 par palier.
+ */
+export type Langage = 'babillage' | 'mots' | 'phrases';
+
+export function langageDuPalier(palier: Palier): Langage {
+  if (palier === 'phrases') return 'phrases';
+  return palier === '0-6' || palier === '6-12' ? 'babillage' : 'mots';
+}
+
+/** Les langages qu'un Bébé peut parler à ces Stades. */
+export function langagesDesStades(stades: readonly Stade[]): Langage[] {
+  return [...new Set(stades.flatMap(paliersDuStade).map(langageDuPalier))];
+}
 
 /** Variantes de bulle par palier et de voix off par Stade, pour chaque Soin. */
 export const VARIANTES_D_UN_SOIN = 6;
