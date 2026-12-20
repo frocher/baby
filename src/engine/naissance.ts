@@ -10,6 +10,7 @@ export function naitre(choix: ChoixDeNaissance, graine: number): EtatPartie {
     jauges: { ...JAUGES_DE_NAISSANCE },
     hasard: semer(graine),
     deblocages: [],
+    lassitude: {},
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
   };
 }

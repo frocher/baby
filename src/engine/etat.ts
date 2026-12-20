@@ -57,4 +57,9 @@ export interface EtatPartie {
   /** Soins et options débloqués par les Premières fois (#33). */
   deblocages: Deblocage[];
   epanouissement: Epanouissement;
+  /**
+   * Lassitude : nombre d'utilisations récentes de chaque jouet ou livre (par identifiant d'objet).
+   * La Journée suivante (#27) doit l'effacer en 2 Journées environ.
+   */
+  lassitude: Record<string, number>;
 }

@@ -1,7 +1,13 @@
 import type { Case, EtatPartie, Jauges } from './etat';
 import { facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier } from './hasard';
-import { BAISSE_PAR_MINUTE, CALIBRAGE_DES_SOINS, FIN_JOURNEE, RENDEMENT_DE_LA_DUREE } from './regles';
+import {
+  BAISSE_PAR_MINUTE,
+  CALIBRAGE_DES_SOINS,
+  FACTEURS_DE_LASSITUDE,
+  FIN_JOURNEE,
+  RENDEMENT_DE_LA_DUREE,
+} from './regles';
 
 export type SoinId =
   | 'calin'
@@ -31,6 +37,11 @@ export interface OptionsDeSoin {
   /** Durée choisie, parmi celles proposées (Jouer, Sieste). */
   duree?: number;
   histoireLongue?: boolean;
+  /**
+   * Le jouet (Jouer) ou le livre (Histoire) utilisé, soumis à la Lassitude. Sans objet,
+   * le Soin compte comme un jeu ou une histoire « sans rien », lassant lui aussi.
+   */
+  objet?: string;
 }
 
 interface DefinitionSoin {
@@ -40,6 +51,8 @@ interface DefinitionSoin {
   verrou?: Deblocage;
   /** Ce déblocage raccourcit le Soin à sa durée courte. */
   raccourci?: Deblocage;
+  /** Le Soin utilise un jouet ou un livre, soumis à la Lassitude. */
+  lassant?: true;
 }
 
 /** L'ordre des clés est celui de la grille des Soins. */
@@ -48,8 +61,8 @@ const SOINS: Record<SoinId, DefinitionSoin> = {
   changer: {},
   pot: { verrou: 'pot' },
   nourrir: { raccourci: 'nourrirSeul' },
-  histoire: {},
-  jouer: {},
+  histoire: { lassant: true },
+  jouer: { lassant: true },
   bain: { raccourci: 'seLaveLesMains' },
   balade: {},
   sieste: {},
@@ -162,13 +175,19 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const cases = [nouvelleCase];
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
-  const epanouissement = faireEpanouir(etat.epanouissement, calibrage.gains, echelle * facteurDeBienEtre(jauges));
+  const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
+  const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
+  const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
+  const epanouissement = faireEpanouir(etat.epanouissement, calibrage.gains, facteur);
+  const lassitude =
+    objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
   return {
     etat: {
       ...etat,
       hasard,
       jauges,
       epanouissement,
+      lassitude,
       journee: {
         ...etat.journee,
         minute: etat.journee.minute + duree,
@@ -189,6 +208,10 @@ function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, ech
     proprete: suivante('proprete'),
     amusement: suivante('amusement'),
   };
+}
+
+function facteurDeLassitude(utilisations: number): number {
+  return FACTEURS_DE_LASSITUDE[Math.min(utilisations, FACTEURS_DE_LASSITUDE.length - 1)] ?? 1;
 }
 
 function borner(valeur: number): number {

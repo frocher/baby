@@ -73,3 +73,10 @@ export const FREIN_JAUGE_VIDE = 0.25;
  * À ce seuil, le Domaine ne progresse plus qu'à moitié.
  */
 export const SEUIL_DE_RALENTISSEMENT = 1000;
+
+/**
+ * Lassitude : facteur de gain selon le nombre d'utilisations récentes du même jouet ou livre.
+ * Index = utilisations précédentes ; au-delà du tableau, le dernier facteur s'applique.
+ * La 3ᵉ utilisation dans la Journée rapporte au plus la moitié.
+ */
+export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];

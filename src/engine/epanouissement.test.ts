@@ -89,3 +89,47 @@ describe('Épanouissement', () => {
     expect(longue).toBeLessThan(courte * 4);
   });
 });
+
+describe('Lassitude', () => {
+  /** Tolérance des calculs en virgule flottante. */
+  const ARRONDI = 1e-9;
+  /** Gain d'un Soin après une suite de Soins, comparé au même Soin avec un objet tout neuf. */
+  const apres = (soins: [SoinId, OptionsDeSoin][]) =>
+    soins.reduce((etat, [soin, options]) => appliquerSoin(etat, soin, options).etat, avecJauges(partout(80)));
+
+  it('la 3ᵉ utilisation du même jouet dans la Journée rapporte au plus la moitié du gain', () => {
+    const etat = apres([
+      ['jouer', { objet: 'cubes' }],
+      ['jouer', { objet: 'cubes' }],
+    ]);
+
+    expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeLessThanOrEqual(gain(etat, 'jouer', { objet: 'hochet' }) / 2 + ARRONDI);
+  });
+
+  it('la 2ᵉ utilisation rapporte encore le plein gain', () => {
+    const etat = apres([['jouer', { objet: 'cubes' }]]);
+
+    expect(gain(etat, 'jouer', { objet: 'cubes' })).toBeCloseTo(gain(etat, 'jouer', { objet: 'hochet' }));
+  });
+
+  it('vaut aussi pour les livres', () => {
+    const etat = apres([
+      ['histoire', { objet: 'imagier' }],
+      ['histoire', { objet: 'imagier' }],
+    ]);
+
+    expect(gain(etat, 'histoire', { objet: 'imagier' })).toBeLessThanOrEqual(
+      gain(etat, 'histoire', { objet: 'comptines' }) / 2 + ARRONDI,
+    );
+  });
+
+  it('ne touche pas les Soins sans jouet ni livre', () => {
+    const etat = apres([
+      ['calin', {}],
+      ['calin', {}],
+    ]);
+    const temoin = avecJauges(etat.jauges, { ...nouveauNe(), epanouissement: etat.epanouissement });
+
+    expect(gain(etat, 'calin')).toBeCloseTo(gain(temoin, 'calin'));
+  });
+});
