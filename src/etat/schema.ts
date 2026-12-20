@@ -135,6 +135,7 @@ export const schemaPartie = z.object({
     terminee: z.boolean(),
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
+    apresLe: z.string().optional(),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
     meteo: z.enum(METEOS).nullable().default(null),
     ouverture: z

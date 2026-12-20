@@ -283,6 +283,21 @@ describe('Naissance suivante', () => {
     expect(cadet.journee.ouverture?.scene).toBeDefined();
   });
 
+  it('commence sa première Journée le lendemain réel de la Rentrée, une seule Journée à la fois (spec §5)', () => {
+    const aine = apresLaRentree();
+    const cadet = naitreDansLaFamille(aine, { prenom: 'Sacha', sexe: 'garcon' }, 99);
+
+    const leJourMeme = ouvrir(cadet, le(20));
+    expect(leJourMeme.journee.jour).toBeNull();
+    expect(soinPossible(leJourMeme, 'calin')).toBe(false);
+
+    const lendemain = ouvrir(leJourMeme, le(21));
+    expect(lendemain.journee.jour).toBe('2026-12-21');
+    expect(lendemain.bebe.ageSemaines).toBe(0);
+    expect(lendemain.jauges).toEqual(cadet.jauges);
+    expect(soinPossible(lendemain, 'calin')).toBe(true);
+  });
+
   it("n'a lieu qu'après le Bulletin", () => {
     const partie = aLaRentree(0);
     expect(() => naitreDansLaFamille(partie, { prenom: 'Sacha', sexe: 'garcon' }, 99)).toThrow();

@@ -160,6 +160,10 @@ export function naitreDansLaFamille(precedent: EtatPartie, choix: ChoixDeNaissan
     sous: precedent.sous + (neuf === undefined ? PRIX_D_UN_DOUDOU : 0),
     famille: precedent.famille,
     mamie: { premiereJournee: false, soinsDonnes: precedent.mamie.soinsDonnes, lieuxVisites: [...precedent.mamie.lieuxVisites] },
-    journee: { ...ne.journee, ouverture: caseDAccueil(varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_L_ACCUEIL)) },
+    journee: {
+      ...ne.journee,
+      ouverture: caseDAccueil(varianteSansTirage(hasard, VARIANTES_D_UN_EVENEMENT, SEL_DE_L_ACCUEIL)),
+      ...(precedent.journee.jour && { apresLe: precedent.journee.jour }),
+    },
   };
 }

@@ -49,6 +49,11 @@ export interface Journee {
    * `null` tant que le Parent ne l'a pas encore ouverte.
    */
   jour: string | null;
+  /**
+   * Bébé suivant : le jour de jeu de la Rentrée de l'aîné. Sa première Journée ne s'ouvre qu'après,
+   * le lendemain réel à 4 h (une seule Journée disponible à la fois) ; absent ensuite.
+   */
+  apresLe?: string;
   /** Comment le Bébé a été couché, une fois la Journée terminée. */
   coucher: Coucher | null;
   /** Le temps qu'il fait, tiré à l'ouverture de la Journée ; `null` avant. */

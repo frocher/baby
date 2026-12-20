@@ -82,6 +82,9 @@ test('la Rentrée : annonce la veille, scène de Rentrée, devinette, Bulletin, 
   await page.getByRole('button', { name: "Oui, c'est lui !" }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sacha' })).toBeVisible();
   await expect(page.getByTestId('case-mamie')).toContainText('Lou fait les présentations');
+  // Une seule Journée à la fois : celle de Sacha commence le lendemain réel de la Rentrée.
+  await expect(page.getByTestId('premiere-journee-demain')).toContainText('Sa première Journée commence demain');
+  await expect(page.getByRole('button', { name: /Câlin/ })).toHaveCount(0);
   await auditer(page, "accueil par l'aînée");
 
   // La Famille garde Lou, son Bulletin, son Album, et le Trésor.
@@ -93,4 +96,13 @@ test('la Rentrée : annonce la veille, scène de Rentrée, devinette, Bulletin, 
   await page.getByText('Le Bulletin de Lou').click();
   await expect(page.getByTestId('mention')).toContainText('À son rythme');
   await auditer(page, 'Famille');
+
+  // Le lendemain de la Rentrée, la première Journée de Sacha s'ouvre, à 8 h, sans avoir vieilli.
+  await page.clock.setFixedTime(new Date('2026-12-22T09:00:00'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Journée' }).click();
+  await expect(page.getByTestId('premiere-journee-demain')).toHaveCount(0);
+  await expect(page.getByTestId('heure-bebe')).toHaveText('8 h');
+  await expect(page.getByText('nouveau-né')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Câlin/ })).toBeEnabled();
 });

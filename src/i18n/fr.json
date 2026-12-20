@@ -123,6 +123,7 @@
   "planche.vide": "La Planche attend sa première Case.",
   "journee.repere": "{age} · {heure}",
   "journee.finie": "{prenom} dort à poings fermés. À demain !",
+  "journee.demain": "{prenom} découvre sa nouvelle maison. Sa première Journée commence demain, à partir de 4 h.",
 
   "son.couper": "Couper le son",
   "credits.titre": "Crédits",

@@ -34,7 +34,7 @@ export function EcranJournee({
       <EnTete partie={partie} />
       {navigation}
       <Planche partie={partie} allerALaRentree={allerALaRentree} />
-      {!partie.rentree && <Soins partie={partie} />}
+      {!partie.rentree && partie.journee.apresLe === undefined && <Soins partie={partie} />}
     </div>
   );
 }
@@ -83,6 +83,11 @@ function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRent
           <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
       </ol>
+      {journee.apresLe !== undefined && (
+        <p className="fin-journee" role="status" data-testid="premiere-journee-demain">
+          <FormattedMessage id="journee.demain" values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+        </p>
+      )}
       {journee.terminee && !partie.rentree && (
         <p className="fin-journee" role="status">
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />

@@ -54,7 +54,11 @@ export function ouvrir(etat: EtatPartie, maintenant: MomentLocal): EtatPartie {
   const jour = jourDeJeu(maintenant);
   // Après la Rentrée, le Bébé a rejoint la Famille : plus aucune Journée ne s'ouvre pour lui.
   if (etat.rentree) return etat;
-  if (!etat.journee.jour) return avecLaMeteo({ ...etat, sous: etat.sous + ALLOCATION, journee: { ...etat.journee, jour } });
+  if (!etat.journee.jour) {
+    const { apresLe, ...journee } = etat.journee;
+    if (apresLe !== undefined && jour <= apresLe) return etat;
+    return avecLaMeteo({ ...etat, sous: etat.sous + ALLOCATION, journee: { ...journee, jour } });
+  }
   // Dates ISO : l'ordre alphabétique est l'ordre chronologique.
   if (jour <= etat.journee.jour) return etat;
   // La dernière Journée laissée en plan : la Rentrée a lieu quand même, au lendemain réel.

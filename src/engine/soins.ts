@@ -455,7 +455,7 @@ export class SoinImpossible extends Error {
  * finirait après 20 h ; le Coucher reste toujours possible.
  */
 export function soinPossible(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin = {}): boolean {
-  if (etat.journee.terminee) return false;
+  if (etat.journee.terminee || etat.journee.apresLe !== undefined) return false;
   if (!soinDebloque(etat, soin) || !optionsValides(etat, soin, options)) return false;
   const consommable = consommableDuSoin(etat, soin, options);
   if (consommable !== undefined && etat.stock[consommable] < 1) return false;

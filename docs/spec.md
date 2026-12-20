@@ -326,7 +326,7 @@ Détail : [« Accueil du Parent »](https://github.com/frocher/baby/issues/18).
 
 ### 10.5 Naissances suivantes
 
-Même écran de Naissance, sans guidage ni Trousseau. Un doudou neuf, et une Case où l'aîné le plus récent de la Famille accueille le Bébé.
+Même écran de Naissance, sans guidage ni Trousseau. Un doudou neuf, et une Case où l'aîné le plus récent de la Famille accueille le Bébé. Une seule Journée à la fois : la première Journée du Bébé suivant s'ouvre le lendemain réel de la Rentrée de son aîné, à 4 h (sans Coucher forcé ni Semaines de plus).
 
 ---
 
