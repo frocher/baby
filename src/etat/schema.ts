@@ -6,7 +6,8 @@ import { SOINS_DISPONIBLES, type EtatPartie, type SoinId } from '../engine';
  *
  * Ajouter un champ à `EtatPartie` : l'ajouter ici aussi, avec `.default(valeur)` pour que les
  * sauvegardes existantes se chargent sans migration (pas de changement de `version`).
- * L'annotation `z.ZodType<EtatPartie>` fait échouer `npm run typecheck` si on l'oublie.
+ * La vérification `SchemaEgalAuType` en bas du fichier fait échouer `npm run typecheck` si on l'oublie
+ * (champ facultatif compris : zod effacerait sinon le champ à chaque chargement).
  * Une migration (`migrations.ts`) n'est nécessaire que pour un changement non additif
  * (renommage, changement de sens), et seulement une fois le jeu publié.
  */
@@ -20,7 +21,7 @@ const schemaCase = z.object({
   voixOff: z.string(),
 });
 
-export const schemaPartie: z.ZodType<EtatPartie> = z.object({
+export const schemaPartie = z.object({
   version: z.literal(1),
   bebe: z.object({
     prenom: z.string().min(1),
@@ -42,3 +43,8 @@ export const schemaPartie: z.ZodType<EtatPartie> = z.object({
   }),
   hasard: z.number().int(),
 });
+
+/** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */
+type Egaux<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+const SchemaEgalAuType: Egaux<z.output<typeof schemaPartie>, EtatPartie> = true;
+void SchemaEgalAuType;

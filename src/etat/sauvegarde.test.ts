@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { clear, set } from 'idb-keyval';
+import { clear, get, set } from 'idb-keyval';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appliquerSoin, naitre } from '../engine';
 import {
@@ -61,6 +61,17 @@ describe('Sauvegarde dans IndexedDB', () => {
     await enregistrerPartie(appliquerSoin(lou(), 'calin').etat);
 
     expect(await chargerCopieDeSecours()).toEqual(lou());
+  });
+});
+
+describe("Sauvegarde venue d'une version plus récente du jeu (vieil onglet)", () => {
+  it("ne la charge pas et ne l'efface pas : elle est gardée en copie", async () => {
+    const futur = { ...lou(), version: 2, nouveauChamp: true };
+    await set('partie', futur);
+
+    expect(await chargerPartie()).toBeUndefined();
+    await enregistrerPartie(max());
+    expect(await get('partie-secours')).toEqual(futur);
   });
 });
 

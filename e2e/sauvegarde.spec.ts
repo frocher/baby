@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 async function faireNaitre(page: Page, prenom: string) {
@@ -51,6 +52,26 @@ test('exporter la partie, puis la réimporter ici et sur un autre appareil', asy
   await expect(ailleurs.getByTestId('case')).toHaveCount(1);
   await expect(ailleurs.getByTestId('case').first()).toContainText('8 h — Câlin');
   await autreAppareil.close();
+});
+
+test("une sauvegarde d'un jour passé reprend sur la Journée suivante", async ({ page }) => {
+  await faireNaitre(page, 'Lou');
+  await page.getByRole('button', { name: /Câlin/ }).click();
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const telechargement = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter la partie' }).click();
+  const fichier = await telechargement;
+  const contenu = JSON.parse(readFileSync(await fichier.path(), 'utf8'));
+  contenu.partie.journee.jour = '2020-01-01';
+
+  await page.getByLabel('Importer une sauvegarde').setInputFiles({
+    name: 'hier.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(contenu)),
+  });
+  await page.getByRole('button', { name: 'Remplacer' }).click();
+  await expect(page.getByText('2 semaines')).toBeVisible();
+  await expect(page.getByTestId('case')).toHaveCount(0);
 });
 
 test('un fichier invalide est refusé avec un message clair, sans toucher à la partie', async ({ page }) => {

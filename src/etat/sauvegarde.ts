@@ -28,8 +28,10 @@ export async function chargerCopieDeSecours(): Promise<EtatPartie | undefined> {
 /** Enregistre la partie (Soin, Naissance ou import) ; l'ancienne devient la copie de secours. */
 export async function enregistrerPartie(etat: EtatPartie): Promise<void> {
   const precedente = await get(CLE);
-  // Une sauvegarde abîmée ne doit pas écraser une copie de secours valide.
-  const garderPrecedente = precedente !== undefined && lireInstantane(precedente).ok;
+  // Une sauvegarde abîmée ne doit pas écraser une copie de secours valide ; une sauvegarde
+  // d'une version plus récente (écrite par un autre onglet à jour) est gardée en copie.
+  const lue = precedente === undefined ? undefined : lireInstantane(precedente);
+  const garderPrecedente = lue !== undefined && (lue.ok || lue.raison === 'tropRecente');
   await setMany(garderPrecedente ? [[CLE_SECOURS, precedente], [CLE, etat]] : [[CLE, etat]]);
 }
 

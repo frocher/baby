@@ -135,7 +135,8 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     },
 
     async importer(partie) {
-      await remplacer(() => partie);
+      // Une sauvegarde d'hier reprend comme au chargement : la Journée suivante s'ouvre.
+      await remplacer(() => ouvrir(partie, maintenant()));
     },
 
     async exporter() {
