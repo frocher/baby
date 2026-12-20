@@ -2,6 +2,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import {
   dureeDuSoin,
   SOINS_DISPONIBLES,
+  soinConseille,
   soinPossible,
   type Bebe,
   type Case,
@@ -76,6 +77,19 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      {journee.ouverture && (
+        <article className="case case-mamie" data-testid="case-mamie">
+          <p className="recitatif">
+            <FormattedMessage id={journee.ouverture.recitatif} />
+          </p>
+          <p className="bulle">
+            <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+          <p className="voix-off">
+            <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+          </p>
+        </article>
+      )}
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -122,15 +136,29 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
 
 function PanneauSoins({ partie }: { partie: EtatPartie }) {
   const soigner = useJeu((s) => s.soigner);
+  const conseil = soinConseille(partie);
   return (
     <nav className="soins" aria-labelledby="titre-soins">
       <h2 id="titre-soins">
         <FormattedMessage id="soins.titre" />
       </h2>
+      {/* Le guidage de Mamie, en voix off, pour les premiers Soins. */}
+      <p className="mamie-conseil" id="conseil-de-mamie" role="status" data-testid="conseil-de-mamie">
+        {conseil && (
+          <FormattedMessage id={`mamie.conseil.${conseil}`} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+        )}
+      </p>
       <ul>
         {SOINS_DISPONIBLES.map((soin) => (
           <li key={soin}>
-            <button type="button" disabled={!soinPossible(partie, soin)} onClick={() => void soigner(soin)}>
+            <button
+              type="button"
+              className={soin === conseil ? 'soin-conseille' : undefined}
+              data-conseille={soin === conseil || undefined}
+              aria-describedby={soin === conseil ? 'conseil-de-mamie' : undefined}
+              disabled={!soinPossible(partie, soin)}
+              onClick={() => void soigner(soin)}
+            >
               <span className="nom-soin">
                 <FormattedMessage id={`soin.${soin}`} />
               </span>

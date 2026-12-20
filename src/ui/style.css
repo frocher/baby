@@ -104,6 +104,8 @@ button:disabled {
   min-height: 44px;
 }
 
+.naissance button.principal,
+.accueil button.principal,
 .naissance button[type='submit'] {
   background: var(--accent);
   border-color: var(--accent);
@@ -305,4 +307,161 @@ button:disabled {
       opacity: 0;
     }
   }
+}
+
+/* Accueil (#35) */
+.accueil {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.accueil h1 {
+  font-size: 2.25rem;
+}
+
+button.lien {
+  min-height: 44px;
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+}
+
+.case-ouverture {
+  min-height: 14rem;
+  justify-content: center;
+}
+
+/* Le Bébé hors Case : 4 calques empilés */
+.apercu-bebe {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background: #fff;
+  border: 3px solid var(--encre);
+}
+
+.apercu-bebe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.champ-prenom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.de {
+  font-size: 1.25rem;
+}
+
+.nuancier {
+  flex-wrap: wrap;
+}
+
+.pastille {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pastille input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pastille span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #0003;
+}
+
+.pastille input:checked + span {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.pastille input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.confirmation {
+  display: grid;
+  gap: 1rem;
+}
+
+.confirmation .actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Mamie */
+.case-mamie {
+  min-height: 0;
+  margin-bottom: 0.75rem;
+  background: #e8f0e4;
+}
+
+.mamie-conseil:empty {
+  display: none;
+}
+
+.mamie-conseil,
+.mamie-replique {
+  margin: 0 0 0.5rem;
+  font-style: italic;
+}
+
+.soins button.soin-conseille {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* Navigation entre écrans */
+.navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--encre);
+}
+
+.navigation button[aria-current='page'] {
+  background: var(--fond-case);
+  font-weight: 600;
+}
+
+.album,
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.reglage {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
 }
