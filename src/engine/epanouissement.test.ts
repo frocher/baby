@@ -4,6 +4,7 @@ import {
   bienEtre,
   choixDuSoin,
   epanouissementTotal,
+  expressionDuBebe,
   naitre,
   SOINS_DISPONIBLES,
   soinPossible,
@@ -148,7 +149,7 @@ describe('Alimentation adaptée à l\'âge', () => {
     ...etat,
     journee: {
       ...etat.journee,
-      journal: aliments.map((aliment) => ({ minute: 480, soin: 'nourrir', bulle: '', voixOff: '', aliment })),
+      journal: aliments.map((aliment) => ({ minute: 480, soin: 'nourrir', bulle: '', voixOff: '', expression: 'content', aliment })),
     },
   });
   const gainEnAlimentation = (etat: EtatPartie, options?: OptionsDeSoin) =>
@@ -177,5 +178,30 @@ describe('Alimentation adaptée à l\'âge', () => {
     const etat = ayantMange(aAge(SIX_MOIS), 'legumes');
 
     expect(gainEnAlimentation(etat, { aliment: 'fruits' })).toBeGreaterThan(gainEnAlimentation(etat, { aliment: 'legumes' }));
+  });
+});
+
+describe('Négligence', () => {
+  it('un Bébé aux Jauges remplies est content', () => {
+    expect(expressionDuBebe(partout(60))).toBe('content');
+    expect(appliquerSoin(avecJauges(partout(60)), 'calin').cases[0]?.expression).toBe('content');
+  });
+
+  it('faim ou fatigue à 0 % : le Bébé pleure', () => {
+    expect(expressionDuBebe({ ...partout(60), satiete: 0 })).toBe('pleurs');
+    expect(expressionDuBebe({ ...partout(60), energie: 0 })).toBe('pleurs');
+  });
+
+  it('couche sale ou ennui à 0 % : le Bébé est en colère', () => {
+    expect(expressionDuBebe({ ...partout(60), proprete: 0 })).toBe('colere');
+    expect(appliquerSoin(avecJauges({ ...partout(60), amusement: 0 }), 'changer').cases[0]?.expression).toBe('colere');
+  });
+
+  it('aucune autre sanction : les Soins restent possibles et l\'Épanouissement ne baisse jamais', () => {
+    const delaisse = avecJauges(partout(0));
+    const { etat } = appliquerSoin(delaisse, 'balade');
+
+    expect(soinPossible(delaisse, 'calin')).toBe(true);
+    expect(epanouissementTotal(etat.epanouissement)).toBeGreaterThan(0);
   });
 });

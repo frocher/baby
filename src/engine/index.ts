@@ -1,5 +1,5 @@
 export * from './etat';
-export { bienEtre, DOMAINES, epanouissementTotal } from './epanouissement';
+export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
 export { naitre } from './naissance';
 export {
   appliquerSoin,

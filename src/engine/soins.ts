@@ -1,5 +1,5 @@
 import type { Case, EtatPartie, Jauges } from './etat';
-import { facteurDeBienEtre, faireEpanouir } from './epanouissement';
+import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier } from './hasard';
 import {
   AGE_DES_ALIMENTS,
@@ -183,16 +183,17 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const [bulle, apresBulle] = tirerEntier(etat.hasard, VARIANTES_DE_TEXTE);
   const [voixOff, hasard] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
   const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
+  // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
+  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
   const nouvelleCase: Case = {
     minute: etat.journee.minute,
     soin,
     bulle: cleDeTexte(soin, 'bulle', bulle),
     voixOff: cleDeTexte(soin, 'voixOff', voixOff),
+    expression: expressionDuBebe(jauges),
     ...(aliment && { aliment }),
   };
   const cases = [nouvelleCase];
-  // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
-  const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);

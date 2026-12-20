@@ -36,6 +36,9 @@ export interface Journee {
   journal: Case[];
 }
 
+/** L'expression du Bébé : une Jauge à 0 % le fait pleurer (faim, fatigue) ou se mettre en colère (couche sale, ennui). */
+export type Expression = 'content' | 'pleurs' | 'colere';
+
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
 export interface Case {
   /** Heure du Bébé au début du Soin. */
@@ -45,6 +48,8 @@ export interface Case {
   bulle: string;
   /** Clé de la voix off du Parent. */
   voixOff: string;
+  /** L'expression du Bébé à la fin du Soin. */
+  expression: Expression;
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
 }

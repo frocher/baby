@@ -1,4 +1,4 @@
-import type { Domaine, Epanouissement, Jauges } from './etat';
+import type { Domaine, Epanouissement, Expression, Jauges } from './etat';
 import { FREIN_JAUGE_VIDE, MULTIPLICATEUR_DE_BIEN_ETRE, SEUIL_DE_RALENTISSEMENT } from './regles';
 
 export const DOMAINES: readonly Domaine[] = ['alimentation', 'hygiene', 'curiosite', 'langage', 'motricite'];
@@ -10,6 +10,13 @@ export function bienEtre(jauges: Jauges): number {
 
 export function epanouissementTotal(epanouissement: Epanouissement): number {
   return DOMAINES.reduce((total, domaine) => total + epanouissement[domaine], 0);
+}
+
+/** Une Jauge à 0 % se voit sur le visage du Bébé ; c'est la seule sanction, avec le frein à l'Épanouissement. */
+export function expressionDuBebe(jauges: Jauges): Expression {
+  if (jauges.satiete <= 0 || jauges.energie <= 0) return 'pleurs';
+  if (jauges.proprete <= 0 || jauges.amusement <= 0) return 'colere';
+  return 'content';
 }
 
 /** Facteur appliqué à l'Épanouissement gagné, selon les Jauges du Bébé. */
