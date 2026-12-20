@@ -27,6 +27,12 @@ export function Credits() {
         <p>
           <FormattedMessage id="credits.berceuse" />
         </p>
+        <h2>
+          <FormattedMessage id="credits.images" />
+        </h2>
+        <p>
+          <FormattedMessage id="credits.ia" />
+        </p>
       </details>
     </footer>
   );

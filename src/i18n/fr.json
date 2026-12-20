@@ -130,6 +130,8 @@
   "credits.licence.cc0": "licence CC0 (domaine public)",
   "credits.licence.domaine-public": "domaine public",
   "credits.berceuse": "La berceuse est jouée en boîte à musique synthétisée dans ton navigateur : aucun enregistrement, aucune IA. Les bruitages Kenney sont convertis en MP3, sans autre retouche.",
+  "credits.images": "Images",
+  "credits.ia": "Le Bébé en calques et les scènes des Cases sont des images provisoires, générées par intelligence artificielle avec Nano Banana (Google Gemini), puis découpées en masques pour être recolorées.",
 
   "case.recitatif": "{heure} — {soin}",
 
