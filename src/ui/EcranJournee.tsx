@@ -16,6 +16,9 @@ import { expressionDuFilet } from './cases/filet';
 import { Illustration } from './cases/Illustration';
 import { formatDeLaScene } from './cases/manifeste';
 import { presentationDeLaCase } from './cases/presentation';
+import { recitatifDeLaCase, texteDeLaCase } from './cases/texte';
+import { useAnnoncerLesAjouts } from './accessibilite/Annonces';
+import { Feuille } from './accessibilite/Feuille';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { RappelDeMamie } from './Boutique';
@@ -92,42 +95,45 @@ export function EnTete({ partie }: { partie: EtatPartie }) {
 
 function Planche({ partie }: { partie: EtatPartie }) {
   const { journee, bebe } = partie;
+  const intl = useIntl();
+  useAnnoncerLesAjouts(journee.journal, (nouvelles) => nouvelles.map((c) => texteDeLaCase(intl, c, bebe)).join(' '));
   return (
     <main className="planche" id="planche">
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
       <RappelDeMamie partie={partie} />
-      {journee.ouverture && (
-        <article className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
-          <Illustration
-            scene={journee.ouverture.scene}
-            apparence={partie.naissance.apparence}
-            bebe={bebe}
-            stade={stadeDuBebe(bebe.ageSemaines)}
-            expression="content"
-          />
-          <div className="texte-case">
-            <p className="recitatif">
-              <FormattedMessage id={journee.ouverture.recitatif} />
-            </p>
-            <p className="bulle">
-              <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-            </p>
-            <p className="voix-off">
-              <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
-            </p>
-          </div>
-        </article>
-      )}
       <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
         </p>
       )}
-      {/* Toujours montée, même vide : une région live insérée déjà remplie n'est pas annoncée. */}
-      <ol className="cases" aria-live="polite">
+      {/* Les nouvelles Cases sont annoncées par la région d'annonces, pas par la liste elle-même :
+          sinon la description de la scène, chargée après coup, serait relue. */}
+      <ol className="cases">
+        {journee.ouverture && (
+          <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
+            <div className="texte-case">
+              <p className="recitatif">
+                <FormattedMessage id={journee.ouverture.recitatif} />
+              </p>
+              <Illustration
+                scene={journee.ouverture.scene}
+                apparence={partie.naissance.apparence}
+                bebe={bebe}
+                stade={stadeDuBebe(bebe.ageSemaines)}
+                expression="content"
+              />
+              <p className="bulle">
+                <FormattedMessage id={journee.ouverture.bulle} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+              </p>
+              <p className="voix-off">
+                <FormattedMessage id={journee.ouverture.voixOff} values={{ prenom: bebe.prenom, sexe: bebe.sexe }} />
+              </p>
+            </div>
+          </li>
+        )}
         {journee.journal.map((vignette, i) => (
           <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
@@ -158,15 +164,16 @@ function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; par
   ];
   return (
     <li className={classes.filter(Boolean).join(' ')} data-testid="case" data-scene={vignette.scene} data-format={format}>
-      <Illustration
-        scene={vignette.scene}
-        apparence={partie.naissance.apparence}
-        bebe={bebe}
-        stade={stadeDuBebe(bebe.ageSemaines)}
-        expression={expressionDuFilet(vignette)}
-      />
+      {/* Ordre de lecture : le cartouche, puis la scène (placée en fond par le CSS), puis le texte. */}
       <div className="texte-case">
         <RecitatifDeCase vignette={vignette} bebe={bebe} />
+        <Illustration
+          scene={vignette.scene}
+          apparence={partie.naissance.apparence}
+          bebe={bebe}
+          stade={stadeDuBebe(bebe.ageSemaines)}
+          expression={expressionDuFilet(vignette)}
+        />
         {vignette.expression !== 'content' && (
           <p className={`expression expression-${vignette.expression}`}>
             <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
@@ -205,19 +212,7 @@ export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe
       </p>
     );
   }
-  return (
-    <p className="recitatif">
-      <FormattedMessage
-        id="case.recitatif"
-        values={{
-          heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-          soin: intl.formatMessage({
-            id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
-          }),
-        }}
-      />
-    </p>
-  );
+  return <p className="recitatif">{recitatifDeLaCase(intl, vignette, bebe)}</p>;
 }
 
 /** Sur ordinateur, le panneau de Soins est permanent ; sur mobile, une feuille montante l'ouvre. */
@@ -238,32 +233,19 @@ function Soins({ partie }: { partie: EtatPartie }) {
   }
   return (
     <>
-      {!ouverte && (
-        <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
-          <FormattedMessage id="soins.ajouter" />
-        </button>
-      )}
-      {ouverte && (
-        <div
-          className="feuille-soins"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titre}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setOuverte(false);
-          }}
-        >
-          <div className="feuille-en-tete">
-            <h2 id={titre}>
-              <FormattedMessage id="soins.titre" />
-            </h2>
-            <button type="button" autoFocus onClick={() => setOuverte(false)}>
-              <FormattedMessage id="soins.fermer" />
-            </button>
-          </div>
-          <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
-        </div>
-      )}
+      {/* Toujours monté : la feuille lui rend le focus en se fermant. */}
+      <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
+        <FormattedMessage id="soins.ajouter" />
+      </button>
+      <Feuille
+        ouverte={ouverte}
+        fermer={() => setOuverte(false)}
+        className="feuille-soins"
+        titre={<FormattedMessage id="soins.titre" />}
+        boutonFermer={<FormattedMessage id="soins.fermer" />}
+      >
+        <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
+      </Feuille>
     </>
   );
 }

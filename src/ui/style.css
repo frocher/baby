@@ -1,4 +1,7 @@
 :root {
+  /* Lettrage BD des Cases ; « police lisible » le remplace par une police sans empattement. */
+  --police-lisible: 'Atkinson Hyperlegible', Verdana, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lettrage: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Relief', system-ui, sans-serif;
   --papier: #fdf6ec;
   --encre: #1f1a17;
   --encre-douce: #4a403a;
@@ -13,6 +16,27 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Taille du texte (#39) : tout est en rem, la Planche passe donc à moins de Cases par rangée. */
+html[data-taille='grand'] {
+  font-size: 125%;
+}
+
+html[data-taille='tresGrand'] {
+  font-size: 150%;
+}
+
+html[data-police='lisible'] {
+  --lettrage: var(--police-lisible);
+}
+
+html[data-police='lisible'] body {
+  font-family: var(--police-lisible);
+}
+
+.case {
+  font-family: var(--lettrage);
 }
 
 body {
@@ -126,6 +150,7 @@ button:disabled {
 
 .en-tete {
   grid-area: en-tete;
+  min-width: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -148,7 +173,9 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(9rem, 1fr));
+  /* Deux colonnes si la place le permet ; une seule en très grand texte sur mobile. */
+  flex: 0 1 24rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.25rem 1rem;
 }
 
@@ -167,6 +194,7 @@ button:disabled {
 
 .pourcentage {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .planche {
@@ -248,6 +276,9 @@ button:disabled {
 
 .expression {
   align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
   font-weight: 600;
 }
 
@@ -303,6 +334,19 @@ button:disabled {
   color: #fff;
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--encre);
+}
+
+/* Feuille modale (<dialog> natif) : collée en bas de l'écran. */
+.feuille {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  color: var(--encre);
+}
+
+.feuille::backdrop {
+  background: rgb(31 26 23 / 0.35);
 }
 
 .feuille-soins {
@@ -480,6 +524,29 @@ button:disabled {
   margin-top: auto;
 }
 
+/* Très grand texte sur mobile : les onglets passent sur deux rangées plutôt que de déborder. */
+@media (max-width: 899px) {
+  html[data-taille='tresGrand'] .navigation ul {
+    flex-wrap: wrap;
+  }
+
+  html[data-taille='tresGrand'] .navigation li {
+    flex: 1 1 40%;
+  }
+
+  html[data-taille='tresGrand'] .navigation button {
+    width: 100%;
+  }
+
+  html[data-taille='tresGrand'] .journee {
+    padding-bottom: 7.5rem;
+  }
+
+  html[data-taille='tresGrand'] .ajouter-soin {
+    bottom: 7.75rem;
+  }
+}
+
 /* Ordinateur : rail à gauche, Planche au centre, panneau de Soins permanent à droite */
 @media (min-width: 900px) {
   .journee {
@@ -530,15 +597,34 @@ button:disabled {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .case-derniere {
-    animation: pose 200ms ease-out;
-  }
+/* Animations (#39) : le CSS ne lit jamais prefers-reduced-motion, seulement data-mouvement
+   posé sur <html> par useAffichage (l'appareil par défaut, ou le réglage manuel).
+   En mouvement réduit, les Cases arrivent en fondu ; rien ne secoue ni ne clignote. */
+html[data-mouvement='normal'] .case-derniere {
+  animation: pose 260ms ease-out;
+}
 
-  @keyframes pose {
-    from {
-      opacity: 0;
-    }
+html[data-mouvement='reduit'] .case-derniere {
+  animation: fondu 200ms ease-out;
+}
+
+html[data-mouvement='reduit'] *,
+html[data-mouvement='reduit'] ::before,
+html[data-mouvement='reduit'] ::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
+}
+
+@keyframes pose {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(-1.5deg) scale(0.96);
+  }
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
   }
 }
 
@@ -648,8 +734,8 @@ button.lien {
 
 /* Mamie */
 .case-mamie {
+  grid-column: 1 / -1;
   min-height: 0;
-  margin-bottom: 0.75rem;
   background: #e8f0e4;
 }
 
@@ -691,6 +777,11 @@ button.lien {
   gap: 1rem;
 }
 
+.titre-choix {
+  margin: 0;
+  font-weight: 600;
+}
+
 .reglage {
   display: flex;
   gap: 0.5rem;
@@ -703,9 +794,16 @@ button.lien {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.visuellement-cache * {
+  margin: 0;
 }
 
 .bouton-son {
@@ -734,6 +832,12 @@ button.lien {
 
 .credits h2 {
   font-size: 1rem;
+}
+
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* Réglages */
@@ -828,6 +932,9 @@ button.lien {
 }
 
 .import > label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
 }
 
@@ -984,6 +1091,10 @@ button.lien {
 }
 
 .age-premiere-fois {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
   font-style: italic;
 }
 

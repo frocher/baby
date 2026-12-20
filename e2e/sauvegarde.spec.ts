@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { auditer } from './accessibilite';
 import { faireNaitre as accueillir } from './naissance';
 
 async function faireNaitre(page: Page, prenom: string) {
@@ -34,6 +35,7 @@ test('exporter la partie, puis la réimporter ici et sur un autre appareil', asy
   await page.getByRole('button', { name: 'Réglages' }).click();
   await page.getByLabel('Importer une sauvegarde').setInputFiles(chemin);
   await expect(page.getByText(/Remplacer la partie de Lou par celle de Lou/)).toBeVisible();
+  await auditer(page, "confirmation d'import");
   await page.getByRole('button', { name: 'Remplacer' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeVisible();
   await expect(cases).toHaveCount(1);
@@ -84,6 +86,7 @@ test('un fichier invalide est refusé avec un message clair, sans toucher à la 
     buffer: Buffer.from('{"lait": 2, "couches": 40}'),
   });
   await expect(page.getByRole('alert')).toHaveText("Ce fichier n'est pas une sauvegarde de Bébé en Cases.");
+  await auditer(page, "refus d'import");
   await expect(page.getByRole('button', { name: 'Remplacer' })).toHaveCount(0);
 
   await page.getByLabel('Importer une sauvegarde').setInputFiles({
@@ -107,6 +110,7 @@ test('après le premier Coucher, le jeu demande le stockage persistant et invite
 
   const invitation = page.getByRole('region', { name: 'Pour ne jamais perdre Lou…' });
   await expect(invitation).toBeVisible();
+  await auditer(page, "invitation à installer");
   expect(await page.evaluate('window.persistanceDemandee')).toBe(true);
   await invitation.getByRole('button', { name: 'Compris' }).click();
   await expect(invitation).toHaveCount(0);

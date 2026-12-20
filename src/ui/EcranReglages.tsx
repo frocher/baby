@@ -3,16 +3,20 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { ageDuBebe, type EtatPartie } from '../engine';
 import { lireFichierExport, type RaisonDuRefus } from '../etat/instantane';
 import { useJeu } from '../etat/store';
+import { ANIMATIONS, TAILLES_DE_TEXTE } from '../etat/preferences';
+import { ChoixUnique } from './accessibilite/ChoixUnique';
 import { BoutonSon } from './BoutonSon';
+import { useReglage } from './reglage';
 import { exporterEtTelecharger } from './telechargement';
 
 /**
  * Sections de l'écran Réglages, dans l'ordre d'affichage. Pour ajouter un réglage
  * (son #38, guidage de Mamie #35, taille du texte / police / animations #39) :
- * écrire un composant `Section…` qui lit `useJeu((s) => s.preferences.reglages)` et
- * appelle `modifierReglages`, puis l'insérer dans cette liste.
+ * écrire un composant `Section…` qui lit et change chaque réglage avec `useReglage(cle)`
+ * (affichage immédiat, enregistrement en arrière-plan), puis l'insérer dans cette liste.
+ * Groupe d'options exclusives : `ChoixUnique` (radiogroup étiqueté, lignes de 44 px).
  */
-const SECTIONS: ComponentType<ProprietesSection>[] = [SectionSon, SectionGuidage, SectionSauvegarde];
+const SECTIONS: ComponentType<ProprietesSection>[] = [SectionAffichage, SectionSon, SectionGuidage, SectionSauvegarde];
 
 interface ProprietesSection {
   /** Revient à l'écran précédent (après un import, par exemple). */
@@ -38,6 +42,36 @@ export function EcranReglages({ fermer }: { fermer: () => void }) {
   );
 }
 
+/** Taille du texte, police lisible et animations (#39), appliquées tout de suite à tout le jeu. */
+function SectionAffichage() {
+  const [tailleTexte, changerTaille] = useReglage('tailleTexte');
+  const [policeLisible, changerPolice] = useReglage('policeLisible');
+  const [animations, changerAnimations] = useReglage('animations');
+  return (
+    <section className="section-reglages" aria-labelledby="titre-affichage">
+      <h2 id="titre-affichage">
+        <FormattedMessage id="reglages.affichage" />
+      </h2>
+      <ChoixUnique
+        titre={<FormattedMessage id="reglages.tailleTexte" />}
+        options={TAILLES_DE_TEXTE.map((t) => ({ valeur: t, libelle: <FormattedMessage id={`reglages.tailleTexte.${t}`} /> }))}
+        valeur={tailleTexte}
+        changer={changerTaille}
+      />
+      <label className="reglage">
+        <input type="checkbox" checked={policeLisible} onChange={(e) => changerPolice(e.target.checked)} />
+        <FormattedMessage id="reglages.policeLisible" />
+      </label>
+      <ChoixUnique
+        titre={<FormattedMessage id="reglages.animations" />}
+        options={ANIMATIONS.map((a) => ({ valeur: a, libelle: <FormattedMessage id={`reglages.animations.${a}`} /> }))}
+        valeur={animations}
+        changer={changerAnimations}
+      />
+    </section>
+  );
+}
+
 /** Le son (#38) : même bouton que dans l'en-tête de la Journée. */
 function SectionSon() {
   return (
@@ -52,8 +86,7 @@ function SectionSon() {
 
 /** Le guidage de Mamie (#35) : Soin conseillé et répliques de première visite. */
 function SectionGuidage() {
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const modifierReglages = useJeu((s) => s.modifierReglages);
+  const [guidageMamie, changerGuidage] = useReglage('guidageMamie');
   return (
     <section className="section-reglages" aria-labelledby="titre-guidage">
       <h2 id="titre-guidage">
@@ -63,7 +96,7 @@ function SectionGuidage() {
         <input
           type="checkbox"
           checked={guidageMamie}
-          onChange={(e) => void modifierReglages({ guidageMamie: e.target.checked })}
+          onChange={(e) => changerGuidage(e.target.checked)}
         />
         <FormattedMessage id="reglages.guidageMamie" />
       </label>

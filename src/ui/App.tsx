@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { RegionDAnnonces } from './accessibilite/Annonces';
+import { useFocusAuChangementDEcran } from './accessibilite/focus';
+import { useAffichage } from './accessibilite/useAffichage';
 import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranAccueil } from './EcranAccueil';
@@ -16,11 +19,13 @@ export function App() {
     <IntlProvider locale="fr" messages={fr}>
       <Jeu />
       <Credits />
+      <RegionDAnnonces />
     </IntlProvider>
   );
 }
 
 function Jeu() {
+  useAffichage();
   const statut = useJeu((s) => s.statut);
   const partie = useJeu((s) => s.partie);
   const demarrer = useJeu((s) => s.demarrer);
@@ -28,6 +33,9 @@ function Jeu() {
   const [ecran, setEcran] = useState<Ecran>('journee');
 
   const reprendre = useJeu((s) => s.reprendre);
+  // Accueil → Naissance → Journée, puis les onglets : le focus suit vers le titre du nouvel écran.
+  const vue = partie ? ecran : ecran === 'reglages' ? ecran : accueilTermine ? 'naissance' : 'accueil';
+  useFocusAuChangementDEcran(statut === 'chargement' ? undefined : vue);
 
   useEffect(() => {
     void demarrer();

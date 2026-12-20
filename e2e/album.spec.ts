@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { auditer } from './accessibilite';
 import { faireNaitre } from './naissance';
 
 /** Une Journée de soins ordinaires, puis le Coucher. */
@@ -25,6 +26,7 @@ test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avanc
   await page.getByRole('button', { name: /Câlin/ }).click();
   await expect(cases).toHaveCount(2);
   await expect(cases.nth(1)).toContainText('Première fois ! Premier sourire');
+  await auditer(page, 'Planche avec une Première fois');
 
   await page.getByRole('button', { name: 'Album' }).click();
   await expect(page.getByRole('heading', { level: 1, name: "L'Album de Lou" })).toBeVisible();
@@ -37,6 +39,7 @@ test('le premier sourire se pose sur la Planche et entre dans l\'Album, en avanc
   await expect(page.getByRole('heading', { name: 'Courbe de croissance' })).toBeVisible();
   await expect(page.getByText('50 cm à la naissance, 55 cm aujourd\'hui')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Doudou préféré' })).toHaveCount(0);
+  await auditer(page, 'Album');
 
   await page.getByRole('button', { name: 'Journée' }).click();
   await expect(cases).toHaveCount(2);
