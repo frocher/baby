@@ -53,10 +53,15 @@ export type Coucher = 'soigne' | 'bacle' | 'force';
 export type Expression = 'content' | 'pleurs' | 'colere';
 
 /** Une vignette de la Planche (une entrée du Journal). Les textes sont des clés de catalogue, traduites par l'interface. */
+/** Ce qui arrive sans être un Soin et se raconte dans une Case (#31 y ajoutera Imprévus et Petits bonheurs). */
+export type Evenement = 'colisDeMamie';
+
 export interface Case {
   /** Heure du Bébé au début du Soin. */
   minute: number;
-  soin: SoinId;
+  /** Le Soin raconté ; absent pour une Case d'Événement. */
+  soin?: SoinId;
+  evenement?: Evenement;
   /** Clé de la bulle du Bébé. */
   bulle: string;
   /** Clé de la voix off du Parent. */

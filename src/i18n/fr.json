@@ -147,5 +147,12 @@
   "case.coucherForce.bulle.3": "…",
   "case.coucherForce.voixOff.1": "Pas le temps d'une berceuse : {prenom} s'est {sexe, select, fille {endormie} other {endormi}} comme une masse.",
   "case.coucherForce.voixOff.2": "{prenom} n'a pas attendu le rituel du soir. Demain, on {sexe, select, fille {la} other {le}} couchera plus tôt.",
-  "case.coucherForce.voixOff.3": "Les yeux se sont fermés d'eux-mêmes. La Journée est finie."
+  "case.coucherForce.voixOff.3": "Les yeux se sont fermés d'eux-mêmes. La Journée est finie.",
+  "evenement.colisDeMamie": "Le colis de Mamie",
+  "case.colisDeMamie.bulle.1": "Mamie !",
+  "case.colisDeMamie.bulle.2": "Paquet ?",
+  "case.colisDeMamie.bulle.3": "Ooh !",
+  "case.colisDeMamie.voixOff.1": "Mamie a déposé un colis devant la porte : de quoi tenir aujourd'hui. « Pour {prenom}, en attendant. »",
+  "case.colisDeMamie.voixOff.2": "Un colis de Mamie ! Elle avait deviné que les placards de {prenom} étaient vides.",
+  "case.colisDeMamie.voixOff.3": "« Je passais par là », dit le mot de Mamie, glissé dans un colis de dépannage."
 }

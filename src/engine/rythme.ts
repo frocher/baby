@@ -1,3 +1,4 @@
+import { colisDeMamie } from './boutique';
 import type { EtatPartie } from './etat';
 import {
   ALLOCATION,
@@ -46,14 +47,14 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
   // Une Journée encore en cours se termine par un Coucher forcé.
   const coucher = etat.journee.terminee ? etat.journee.coucher : 'force';
   const energie = ENERGIE_AU_REVEIL - (coucher === 'soigne' ? 0 : MALUS_COUCHER_RATE);
-  return {
+  return colisDeMamie({
     ...etat,
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
     sous: etat.sous + ALLOCATION,
     bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
-  };
+  });
 }
 
 /** La Lassitude s'atténue chaque nuit. */

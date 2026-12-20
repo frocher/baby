@@ -1,6 +1,7 @@
 import { stadeDuBebe, type Stade } from './age';
+import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
-import type { Deblocage } from './soins';
+import { tirerCase, type Deblocage } from './soins';
 import {
   BAINS_PAR_JOURNEE,
   COUCHES_PAR_JOURNEE,
@@ -169,4 +170,27 @@ export function refaireLePlein(etat: EtatPartie): EtatPartie {
     }
     if (courant === avant) return courant;
   }
+}
+
+/** Les consommables essentiels : sans eux, le Bébé ne peut être ni changé ni nourri. */
+const ESSENTIELS: readonly Consommable[] = ['couches', 'lait', 'legumes', 'fruits', 'feculents', 'laitages'];
+
+/**
+ * Au début d'une Journée : si un consommable essentiel manque pour la Journée et que les Sous
+ * ne suffisent pas à le racheter, Mamie dépose un colis de dépannage (une Journée de chaque
+ * essentiel qui manque), mis en scène par une Case. On n'est jamais bloqué faute de Sous.
+ */
+export function colisDeMamie(etat: EtatPartie): EtatPartie {
+  const age = etat.bebe.ageSemaines;
+  const manquants = ESSENTIELS.filter((c) => etat.stock[c] < besoinParJournee(age, c));
+  const lotsNecessaires = (c: Consommable) =>
+    Math.ceil((besoinParJournee(age, c) - etat.stock[c]) / LOTS[c].unites);
+  const cout = manquants.reduce((total, c) => total + lotsNecessaires(c) * prix(etat, c), 0);
+  if (manquants.length === 0 || cout <= etat.sous) return etat;
+  const stock = { ...etat.stock };
+  for (const c of manquants) stock[c] = besoinParJournee(age, c);
+  const [vignette, hasard] = tirerCase(etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
+    evenement: 'colisDeMamie',
+  });
+  return { ...etat, stock, hasard, journee: { ...etat.journee, journal: [...etat.journee.journal, vignette] } };
 }

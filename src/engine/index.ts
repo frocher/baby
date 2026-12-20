@@ -9,6 +9,7 @@ export {
   achatPossible,
   acheter,
   besoinParJournee,
+  colisDeMamie,
   CONSOMMABLES,
   consommablesARacheter,
   enVente,

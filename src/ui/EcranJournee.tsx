@@ -116,7 +116,9 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
           id="case.recitatif"
           values={{
             heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-            soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
+            soin: intl.formatMessage({
+              id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}`,
+            }),
           }}
         />
       </p>

@@ -198,3 +198,47 @@ describe('Rappel de Mamie', () => {
     expect(consommablesARacheter(avec({ couches: 11, lait: 12, toilette: 1 }))).toEqual(['couches', 'toilette']);
   });
 });
+
+describe('Colis de Mamie', () => {
+  const VIDE = { couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 };
+  /** Couché le 20 décembre, à l'âge et avec le stock et les Sous donnés, juste avant la Journée suivante. */
+  const veille = (ageSemaines: number, stock: Partial<EtatPartie['stock']>, sous = 0): EtatPartie => {
+    const etat = appliquerSoin(ouvrir(nouveauNe(), le(20)), 'coucher').etat;
+    return { ...etat, sous, stock: { ...VIDE, ...stock }, bebe: { ...etat.bebe, ageSemaines } };
+  };
+
+  it('si un consommable essentiel manque et que les Sous ne suffisent pas, Mamie dépose un colis avec sa Case', () => {
+    // À 6 mois (le lendemain), il manque des couches et les 4 aliments : 100 Sous n'y suffisent pas.
+    const apres = ouvrir(veille(24, { lait: 30 }), le(21));
+
+    for (const aliment of ['couches', 'legumes', 'fruits', 'feculents', 'laitages'] as const) {
+      expect(journeesRestantes(apres, aliment)).toBeGreaterThanOrEqual(1);
+    }
+    expect(apres.sous).toBe(100);
+    expect(apres.journee.journal).toHaveLength(1);
+    expect(apres.journee.journal[0]).toMatchObject({ minute: 8 * 60, evenement: 'colisDeMamie' });
+    expect(apres.journee.journal[0]?.soin).toBeUndefined();
+    expect(apres.journee.journal[0]?.bulle).toMatch(/^case\.colisDeMamie\.bulle\./);
+  });
+
+  it('pas de colis si l\'Allocation permet de racheter ce qui manque', () => {
+    const apres = ouvrir(veille(0, { couches: 0, lait: 30 }), le(21));
+
+    expect(apres.journee.journal).toEqual([]);
+    expect(apres.stock.couches).toBe(0);
+  });
+
+  it('pas de colis pour un consommable qui n\'est pas essentiel', () => {
+    const apres = ouvrir(veille(0, { couches: 30, lait: 30, toilette: 0 }), le(21));
+
+    expect(apres.journee.journal).toEqual([]);
+  });
+
+  it('la Case du colis ne compte pas comme un soin du soir', () => {
+    const matin = ouvrir(veille(24, { lait: 30 }), le(21));
+    expect(matin.journee.journal).toHaveLength(1);
+    const soir = { ...matin, journee: { ...matin.journee, minute: 19 * 60 } };
+
+    expect(appliquerSoin(soir, 'coucher').etat.journee.coucher).toBe('bacle');
+  });
+});

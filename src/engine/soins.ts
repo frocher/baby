@@ -1,5 +1,5 @@
 import { qualiteDeLEmplacement, type Emplacement } from './boutique';
-import type { Case, Consommable, Coucher, EtatPartie, Expression, Jauges } from './etat';
+import type { Case, Consommable, Coucher, EtatPartie, Evenement, Expression, Jauges } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import {
@@ -93,8 +93,10 @@ const VARIANTES_DE_TEXTE = 3;
 
 type PartieDeCase = 'bulle' | 'voixOff';
 
-/** Ce que raconte une Case : un Soin, ou le Coucher forcé (le Bébé s'endort seul). */
-type SujetDeCase = SoinId | 'coucherForce';
+/** Ce que raconte une Case : un Soin, le Coucher forcé (le Bébé s'endort seul) ou un Événement. */
+type SujetDeCase = SoinId | 'coucherForce' | Evenement;
+
+const EVENEMENTS: readonly Evenement[] = ['colisDeMamie'];
 
 function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number): string {
   return `case.${sujet}.${partie}.${variante + 1}`;
@@ -102,7 +104,7 @@ function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number):
 
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
-  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce'];
+  const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce', ...EVENEMENTS];
   return sujets.flatMap((soin) =>
     (['bulle', 'voixOff'] as const).flatMap((partie) =>
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
@@ -232,7 +234,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
   const jauges = faireEvoluer(etat.jauges, duree, effetEquipe(etat, soin), echelle);
   const expression = expressionDuBebe(jauges);
-  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, soin, expression);
+  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
   const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }) };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
@@ -263,7 +265,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   };
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
-    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucher', 'coucherForce', expression);
+    const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucherForce', expression, { soin: 'coucher' });
     cases.push(caseDuCoucher);
     apres = {
       ...apres,
@@ -275,19 +277,19 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
 }
 
 /** Tire la bulle puis la voix off d'une Case : l'ordre des tirages fait partie du déterminisme. */
-function tirerCase(
+export function tirerCase(
   hasard: Hasard,
   minute: number,
-  soin: SoinId,
   sujet: SujetDeCase,
   expression: Expression,
+  raconte: Pick<Case, 'soin' | 'evenement'>,
 ): [Case, Hasard] {
   const [bulle, apresBulle] = tirerEntier(hasard, VARIANTES_DE_TEXTE);
   const [voixOff, apresVoixOff] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
   return [
     {
       minute,
-      soin,
+      ...raconte,
       bulle: cleDeTexte(sujet, 'bulle', bulle),
       voixOff: cleDeTexte(sujet, 'voixOff', voixOff),
       expression,
@@ -297,7 +299,9 @@ function tirerCase(
 }
 
 function qualiteDuCoucher(journal: readonly Case[]): Coucher {
-  const soinsDuSoir = journal.some((c) => c.minute >= DEBUT_SOINS_DU_SOIR && !SOINS[c.soin].termineLaJournee);
+  const soinsDuSoir = journal.some(
+    (c) => c.soin !== undefined && c.minute >= DEBUT_SOINS_DU_SOIR && !SOINS[c.soin].termineLaJournee,
+  );
   return soinsDuSoir ? 'soigne' : 'bacle';
 }
 
