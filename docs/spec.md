@@ -102,6 +102,8 @@ Un **Événement** est soit un **Imprévu** (demande un Soin), soit un **Petit b
 - Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie.
 - Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne.
 - Environ **un Petit bonheur toutes les 2 Journées**, hors de cette cible. Le tirage favorise le Petit bonheur du Domaine favorisé par la Personnalité.
+- **Aucun Événement pendant la première Journée**, que guide Mamie : le Parent découvre les Soins au calme.
+- Un Imprévu n'est tiré que si le Soin qui y répond est **possible à ce moment-là** (débloqué, consommable en stock, assez de temps avant 20 h) : jamais d'Imprévu sans réponse possible.
 
 ### 4.2 Imprévus
 
