@@ -1,6 +1,7 @@
 import { colisDeMamie } from './boutique';
 import type { CaseSpeciale, EtatPartie } from './etat';
 import { ageDuBebe } from './age';
+import { sceneSpeciale } from './scenes';
 import {
   ALLOCATION,
   ANNIVERSAIRES,
@@ -71,7 +72,9 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
 /** À 12 et 24 mois, une Case offerte (sans prendre de temps) ouvre la Journée qui franchit l'âge. */
 function ouvertureDAnniversaire(avant: number, apres: number): { ouverture?: CaseSpeciale } {
   const mois = ANNIVERSAIRES.find((m) => ageDuBebe(avant).mois < m && ageDuBebe(apres).mois >= m);
-  return mois === undefined ? {} : { ouverture: caseDAnniversaire(mois) };
+  return mois === undefined
+    ? {}
+    : { ouverture: { ...caseDAnniversaire(mois), scene: sceneSpeciale({ type: 'anniversaire', ans: mois / 12 }) } };
 }
 
 function caseDAnniversaire(mois: number): CaseSpeciale {

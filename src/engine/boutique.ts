@@ -2,6 +2,7 @@ import { stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
 import { estDebloque, type DeblocageParAge } from './premieresFois';
+import { sceneSpeciale } from './scenes';
 import { tirerCase, type Deblocage } from './soins';
 import {
   BAINS_PAR_JOURNEE,
@@ -188,5 +189,6 @@ export function colisDeMamie(etat: EtatPartie): EtatPartie {
   const [vignette, hasard] = tirerCase(etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
     evenement: 'colisDeMamie',
   });
-  return { ...etat, stock, hasard, journee: { ...etat.journee, journal: [...etat.journee.journal, vignette] } };
+  const scene = sceneSpeciale({ type: 'colisDeMamie', id: stadeDuBebe(age) });
+  return { ...etat, stock, hasard, journee: { ...etat.journee, journal: [...etat.journee.journal, { ...vignette, scene }] } };
 }

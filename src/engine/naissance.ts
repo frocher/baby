@@ -3,6 +3,7 @@ import type { ChoixDeNaissance, EtatPartie } from './etat';
 import { semer, tirerEntier } from './hasard';
 import { besoinParJournee } from './boutique';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
+import { sceneSpeciale } from './scenes';
 
 export interface OptionsDeNaissance {
   /** Le Trousseau de naissance n'est offert qu'au premier Bébé du Parent. */
@@ -14,6 +15,7 @@ const CASE_DU_TROUSSEAU = {
   recitatif: 'mamie.trousseau.recitatif',
   bulle: 'mamie.trousseau.bulle',
   voixOff: 'mamie.trousseau.voixOff',
+  scene: sceneSpeciale({ type: 'trousseau' }),
 };
 
 /** Nombre de variantes du premier cri de la Case de naissance. */

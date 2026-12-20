@@ -20,6 +20,7 @@ describe('Anniversaires', () => {
       recitatif: `case.anniversaire.${mois}.recitatif`,
       bulle: `case.anniversaire.${mois}.bulle`,
       voixOff: `case.anniversaire.${mois}.voixOff`,
+      scene: `anniversaire.${mois / 12}`,
     });
     // Offerte : elle ne prend pas de temps sur la Journée.
     expect(lendemain.journee.minute).toBe(8 * 60);
