@@ -1,0 +1,366 @@
+<!doctype html>
+<!--
+  PROTOTYPE JETABLE — ticket « Style graphique du bébé » (frocher/baby#6).
+  Question : quel rendu pour le bébé de « Petit Bout » (palette, traits, proportions,
+  découpage en couches, stades) ?
+  Trois styles radicalement différents, sur une seule page, via ?variant=A|B|C.
+  Ouvrir ce fichier dans un navigateur. ← / → ou la barre du bas pour changer de style.
+  Rien n'est sauvegardé. Ce code n'ira jamais en production.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE — Style graphique du bébé</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; transition: background .3s; padding-bottom: 90px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px; display: grid; grid-template-columns: 1fr 260px; gap: 24px; }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .desc { margin: 0 0 18px; opacity: .8; line-height: 1.4; }
+  .frise { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .frise figure { margin: 0; text-align: center; cursor: pointer; border-radius: 14px; padding: 6px; transition: transform .15s; }
+  .frise figure:hover { transform: translateY(-3px); }
+  .frise figure.sel { outline: 3px solid currentColor; outline-offset: -3px; }
+  .frise figcaption { font-size: 13px; opacity: .8; }
+  .grand { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 600px) { .grand { grid-template-columns: 1fr; } }
+  .grand .big { border-radius: 18px; overflow: hidden; }
+  .couches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .couches figure { margin: 0; text-align: center; border-radius: 12px; padding: 4px; }
+  .couches figcaption { font-size: 12px; opacity: .8; }
+  .palette { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+  .palette span { width: 26px; height: 26px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15); }
+  svg { width: 100%; height: auto; display: block; }
+  aside { font: 14px/1.3 system-ui, sans-serif; background: rgba(255,255,255,.7); border-radius: 14px; padding: 14px; align-self: start; color: #222; }
+  aside h2 { font-size: 15px; margin: 0 0 10px; }
+  aside label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  aside .opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  aside button { font: inherit; border: 1px solid #bbb; background: #fff; border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+  aside button.on { background: #222; color: #fff; border-color: #222; }
+  aside button.sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  aside button.sw.on { outline: 3px solid #222; outline-offset: 1px; }
+  /* barre de prototype : volontairement hors du design évalué */
+  #proto-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+    background: #111; color: #fff; font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 9; }
+  #proto-bar button { background: #333; color: #fff; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+  #proto-bar small { font-weight: 400; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="main"></main>
+  <aside id="ctrl"></aside>
+</div>
+<div id="proto-bar">
+  <button id="prev" aria-label="Style précédent">←</button>
+  <span id="label"></span>
+  <button id="next" aria-label="Style suivant">→</button>
+  <small>prototype</small>
+</div>
+<script>
+// ---------- Personnalisation (sémantique commune, teintes propres à chaque style) ----------
+const PEAUX = ['claire', 'dorée', 'mate', 'foncée'];
+const CHEVEUX = { blond: '#E9C46A', châtain: '#8D5B3A', brun: '#3E2A1E', roux: '#C8643B', noir: '#1F1A17' };
+const YEUX = { marron: '#5A3A22', bleus: '#4A7FB5', verts: '#5E8C61', gris: '#7A8088' };
+const COIFFURES = ['courts', 'boucles', 'couettes'];
+const HUMEURS = ['content', 'pleure', 'dort'];
+const STADES = ['0 – 6 mois', '6 – 12 mois', '12 – 18 mois', '18 – 36 mois'];
+
+const VARIANTS = {
+  A: {
+    nom: 'Aplats pastel',
+    desc: 'Formes pleines sans contour, grosse tête (proportions « kawaii » ≈ 1:2), yeux en points brillants, grosses joues roses. Très lisible en petit, facile à animer.',
+    headRatio: 0.33, font: '600 16px/1.3 ui-rounded, "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif',
+    bg: '#FFF6F0', ink: '#6B4E5E', card: '#FDE8E4',
+    peau: ['#FBE3D3', '#F1C6A5', '#C98F67', '#8A5A3C'],
+    tenues: ['#BFD8F2', '#F6C6D9', '#CDE8C9', '#FBE7A1'],
+  },
+  B: {
+    nom: "Livre d'images",
+    desc: "Contour brun chaud épais, proportions plus naturelles (≈ 1:3), yeux détaillés avec iris coloré, sourcils, ombre portée sous le menton. Ambiance album jeunesse sur papier.",
+    headRatio: 0.25, font: '17px/1.35 Georgia, "Iowan Old Style", serif',
+    bg: '#F4EBDD', ink: '#5B3A29', card: '#FBF5EA',
+    peau: ['#F6D5BE', '#E4B08A', '#B57A50', '#6E4430'],
+    tenues: ['#8FB7D9', '#E59AA8', '#9CC59A', '#F0C96A'],
+  },
+  C: {
+    nom: 'Géométrique minimal',
+    desc: 'Cercles et rectangles purs, palette réduite et franche (terracotta, sauge, moutarde, encre), traits du visage réduits au minimum. Moderne, graphique, peu de détails à produire.',
+    headRatio: 0.29, font: '500 15px/1.3 "Avenir Next", "Futura", "Century Gothic", system-ui, sans-serif',
+    bg: '#F2EFE9', ink: '#3D405B', card: '#E6E1D7',
+    peau: ['#F2D3BC', '#D9A27A', '#A86B45', '#5E3B27'],
+    tenues: ['#E07A5F', '#81B29A', '#F2CC8F', '#3D405B'],
+  },
+};
+const KEYS = Object.keys(VARIANTS);
+
+const state = { stade: 2, humeur: 'content', peau: 0, cheveux: 'châtain', coiffure: 'boucles', yeux: 'marron', tenue: 0, variant: 'A' };
+const qs = new URLSearchParams(location.search);
+if (KEYS.includes(qs.get('variant'))) state.variant = qs.get('variant');
+
+// ---------- Géométrie commune : où sont les parties du corps selon le stade ----------
+function geom(stade, headRatio) {
+  const H = [105, 125, 160, 185][stade], g = 228, cx = 100, r = H * headRatio;
+  const o = { H, r, cx, g, assis: stade < 2, stade };
+  if (o.assis) {
+    o.torse = { cx, cy: g - H * 0.27, rx: H * 0.27, ry: H * 0.25 };
+    o.jambes = [-1, 1].map(s => ({ cx: cx + s * H * 0.2, cy: g - H * 0.08, rx: H * 0.17, ry: H * 0.08 }));
+    o.pieds = [-1, 1].map(s => ({ cx: cx + s * H * 0.36, cy: g - H * 0.09, r: H * 0.065 }));
+    const t = o.torse;
+    o.bras = [-1, 1].map(s => ({ x1: cx + s * t.rx * 0.75, y1: t.cy - t.ry * 0.45, x2: cx + s * t.rx * 1.1, y2: t.cy + t.ry * 0.35 }));
+    o.tete = { cx, cy: t.cy - t.ry - r * 0.72 };
+  } else {
+    const legH = H * 0.27, hipY = g - legH, torsoH = H * 0.33, torsoW = H * 0.36;
+    o.jambes = [-1, 1].map(s => ({ x: cx + (s < 0 ? -H * 0.14 : H * 0.03), y: hipY - 6, w: H * 0.11, h: legH + 6 - H * 0.03 }));
+    o.pieds = o.jambes.map((j, i) => ({ cx: j.x + j.w / 2 + (i ? 4 : -4), cy: g - H * 0.03, r: H * 0.055 }));
+    o.torse = { cx, cy: hipY - torsoH / 2, rx: torsoW / 2, ry: torsoH / 2 };
+    const t = o.torse, sy = t.cy - t.ry * 0.55;
+    o.bras = [
+      { x1: cx - t.rx * 0.8, y1: sy, x2: cx - t.rx - H * 0.11, y2: t.cy + t.ry * 0.35 },
+      stade === 3
+        ? { x1: cx + t.rx * 0.8, y1: sy, x2: cx + t.rx + H * 0.13, y2: sy - H * 0.17 } // fait coucou
+        : { x1: cx + t.rx * 0.8, y1: sy, x2: cx + t.rx + H * 0.11, y2: t.cy + t.ry * 0.35 },
+    ];
+    o.tete = { cx, cy: t.cy - t.ry - r * 0.78 };
+  }
+  return o;
+}
+
+// ---------- Rendu : chaque style dessine la même géométrie à sa façon ----------
+let uid = 0;
+function renderBaby(vk, s, opts = {}) {
+  const V = VARIANTS[vk], G = geom(s.stade, V.headRatio), { r, H } = G, { cx, cy } = G.tete;
+  const skin = V.peau[s.peau], hair = CHEVEUX[s.cheveux], eye = YEUX[s.yeux], cloth = V.tenues[s.tenue];
+  const B = vk === 'B', C = vk === 'C';
+  const st = B ? ` stroke="${V.ink}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"` : '';
+  const L = { corps: [], tenue: [], cheveux: [], visage: [] };
+  const id = 'c' + (uid++);
+
+  // jambes et pieds
+  if (G.assis) {
+    G.jambes.forEach(j => L.tenue.push(C
+      ? `<rect x="${j.cx - j.rx}" y="${j.cy - j.ry}" width="${j.rx * 2}" height="${j.ry * 2}" rx="${j.ry}" fill="${cloth}"/>`
+      : `<ellipse cx="${j.cx}" cy="${j.cy}" rx="${j.rx}" ry="${j.ry}" fill="${cloth}"${st}/>`));
+  } else {
+    G.jambes.forEach(j => L.tenue.push(`<rect x="${j.x}" y="${j.y}" width="${j.w}" height="${j.h}" rx="${C ? 2 : j.w / 2}" fill="${shade(cloth, -0.12)}"${st}/>`));
+  }
+  G.pieds.forEach(p => L.corps.push(C
+    ? `<rect x="${p.cx - p.r}" y="${p.cy - p.r * 0.8}" width="${p.r * 2}" height="${p.r * 1.6}" fill="${skin}"/>`
+    : `<ellipse cx="${p.cx}" cy="${p.cy}" rx="${p.r * 1.1}" ry="${p.r * 0.85}" fill="${skin}"${st}/>`));
+
+  // torse
+  const t = G.torse;
+  L.tenue.push(C
+    ? `<rect x="${t.cx - t.rx}" y="${t.cy - t.ry}" width="${t.rx * 2}" height="${t.ry * 2}" rx="${t.rx * 0.35}" fill="${cloth}"/>`
+    : `<ellipse cx="${t.cx}" cy="${t.cy}" rx="${t.rx}" ry="${t.ry}" fill="${cloth}"${st}/>`);
+  if (!C) L.tenue.push(`<circle cx="${t.cx}" cy="${t.cy - t.ry * 0.2}" r="${H * 0.025}" fill="${shade(cloth, -0.25)}"/>`); // bouton
+  if (C) L.tenue.push(`<rect x="${t.cx - t.rx}" y="${t.cy + t.ry * 0.1}" width="${t.rx * 2}" height="${t.ry * 0.25}" fill="${shade(cloth, 0.3)}"/>`); // rayure
+
+  // bras (manche + main)
+  const bw = H * 0.075;
+  G.bras.forEach(b => {
+    L.tenue.push(B
+      ? `<line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${V.ink}" stroke-width="${bw + 5.2}" stroke-linecap="round"/><line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${cloth}" stroke-width="${bw}" stroke-linecap="round"/>`
+      : `<line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${cloth}" stroke-width="${bw}" stroke-linecap="${C ? 'butt' : 'round'}"/>`);
+    L.corps.push(C
+      ? `<circle cx="${b.x2}" cy="${b.y2}" r="${H * 0.042}" fill="${skin}"/>`
+      : `<circle cx="${b.x2}" cy="${b.y2}" r="${H * 0.048}" fill="${skin}"${st}/>`);
+  });
+
+  // tête, oreilles, ombre sous le menton
+  if (B) L.corps.push(`<ellipse cx="${cx}" cy="${cy + r * 0.95}" rx="${r * 0.55}" ry="${r * 0.14}" fill="${V.ink}" opacity=".18"/>`);
+  [-1, 1].forEach(sg => L.corps.push(`<circle cx="${cx + sg * r * 0.96}" cy="${cy + r * 0.08}" r="${r * (C ? 0.16 : 0.2)}" fill="${skin}"${st}/>`));
+  L.corps.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${skin}"${st}/>`);
+  if (vk === 'A') L.corps.push(`<ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.45}" rx="${r * 0.3}" ry="${r * 0.18}" fill="#fff" opacity=".3"/>`);
+
+  // cheveux
+  L.cheveux.push(...hairSvg(vk, G, s.coiffure, hair, st, id));
+
+  // visage
+  L.visage.push(...faceSvg(vk, G, s.humeur, eye, V));
+
+  const order = ['tenue', 'corps', 'cheveux', 'visage'];
+  // Les couettes passent derrière la tête : on les met en premier.
+  const back = L.cheveux.filter(x => x.includes('data-back'));
+  const front = L.cheveux.filter(x => !x.includes('data-back'));
+  const all = opts.layer
+    ? (opts.layer === 'cheveux' ? L.cheveux : L[opts.layer]).join('')
+    : back.join('') + order.map(k => (k === 'cheveux' ? front : L[k]).join('')).join('');
+  const bg = opts.noBg ? '' : background(vk, V);
+  const extra = s.humeur === 'dort' && !opts.layer ? `<text x="${cx + r * 0.9}" y="${cy - r * 0.9}" font-size="${r * 0.45}" fill="${V.ink}" font-family="Georgia, serif" font-style="italic">z<tspan dy="-${r * 0.25}" font-size="${r * 0.32}">z</tspan></text>` : '';
+  return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">${bg}${all}${extra}</svg>`;
+}
+
+function background(vk, V) {
+  if (vk === 'A') return `<rect width="200" height="240" fill="${V.card}"/><circle cx="100" cy="135" r="92" fill="#fff" opacity=".55"/><ellipse cx="100" cy="230" rx="70" ry="8" fill="${V.ink}" opacity=".08"/>`;
+  if (vk === 'B') return `<rect width="200" height="240" fill="${V.card}"/><rect x="6" y="6" width="188" height="228" rx="10" fill="none" stroke="${V.ink}" stroke-width="1.2" stroke-dasharray="4 5" opacity=".4"/><path d="M14 229 Q100 220 186 229" stroke="${V.ink}" stroke-width="2" fill="none" opacity=".5"/>`;
+  return `<rect width="200" height="240" fill="${V.card}"/><rect y="170" width="200" height="70" fill="${shade(V.card, -0.06)}"/><circle cx="160" cy="45" r="18" fill="#F2CC8F"/>`;
+}
+
+function hairSvg(vk, G, coiffure, hair, st, id) {
+  const { r, stade } = G, { cx, cy } = G.tete, C = vk === 'C', out = [];
+  if (stade === 0) { // petite mèche
+    out.push(C
+      ? `<rect x="${cx - r * 0.06}" y="${cy - r * 1.22}" width="${r * 0.12}" height="${r * 0.3}" fill="${hair}"/>`
+      : `<path d="M${cx} ${cy - r * 0.95} q ${r * 0.05} ${-r * 0.35} ${r * 0.3} ${-r * 0.25} q ${r * 0.12} ${r * 0.12} ${-r * 0.06} ${r * 0.2}" fill="none" stroke="${hair}" stroke-width="${r * 0.1}" stroke-linecap="round"/>`);
+    return out;
+  }
+  const bottom = stade === 1 ? cy - r * 0.45 : cy - r * 0.18;
+  // couettes, derrière la tête
+  if (coiffure === 'couettes' && stade >= 2) {
+    const pr = r * (stade === 3 ? 0.32 : 0.24);
+    [-1, 1].forEach(sg => out.push(C
+      ? `<rect data-back x="${cx + sg * r * 1.08 - pr}" y="${cy - r * 0.35 - pr}" width="${pr * 2}" height="${pr * 2}" rx="${pr * 0.3}" fill="${hair}"/>`
+      : `<circle data-back cx="${cx + sg * r * 1.08}" cy="${cy - r * 0.3}" r="${pr}" fill="${hair}"${st}/>`));
+  }
+  // calotte : la tête découpée au-dessus de la ligne des cheveux
+  const cap = `<clipPath id="${id}"><rect x="0" y="0" width="200" height="${bottom}"/></clipPath>`;
+  if (C) {
+    out.push(`${cap}<circle cx="${cx}" cy="${cy}" r="${r * 1.03}" fill="${hair}" clip-path="url(#${id})"/>`);
+  } else {
+    out.push(`${cap}<circle cx="${cx}" cy="${cy}" r="${r * 1.03}" fill="${hair}"${st} clip-path="url(#${id})"/>`);
+    // frange arrondie
+    const n = stade === 1 ? 3 : 4, w = (r * 1.5) / n;
+    for (let i = 0; i < n; i++) {
+      const x = cx - r * 0.75 + w * i + w / 2;
+      out.push(`<ellipse cx="${x}" cy="${bottom}" rx="${w * 0.55}" ry="${r * 0.12}" fill="${hair}"/>`);
+    }
+  }
+  if (coiffure === 'boucles' && stade >= 2) {
+    const k = C ? 5 : 7;
+    for (let i = 0; i < k; i++) {
+      const a = Math.PI * (1.05 + (0.9 * i) / (k - 1));
+      const x = cx + Math.cos(a) * r * 1.0, y = cy + Math.sin(a) * r * 1.0;
+      out.push(C
+        ? `<circle cx="${x}" cy="${y}" r="${r * 0.17}" fill="${hair}"/>`
+        : `<circle cx="${x}" cy="${y}" r="${r * 0.2}" fill="${hair}"${st}/>`);
+    }
+  }
+  if (coiffure === 'courts' && stade >= 2 && !C) {
+    out.push(`<path d="M${cx - r * 0.1} ${cy - r * 1.0} q ${r * 0.15} ${-r * 0.3} ${r * 0.35} ${-r * 0.1}" fill="none" stroke="${hair}" stroke-width="${r * 0.12}" stroke-linecap="round"/>`);
+  }
+  return out;
+}
+
+function faceSvg(vk, G, humeur, eye, V) {
+  const { r } = G, { cx, cy } = G.tete, out = [], ey = cy + r * 0.1, dx = r * 0.36, ink = V.ink;
+  const A = vk === 'A', B = vk === 'B', C = vk === 'C';
+  // joues
+  if (A) [-1, 1].forEach(s => out.push(`<circle cx="${cx + s * r * 0.58}" cy="${cy + r * 0.36}" r="${r * 0.17}" fill="#F7A1A8" opacity=".55"/>`));
+  if (B) [-1, 1].forEach(s => out.push(`<ellipse cx="${cx + s * r * 0.58}" cy="${cy + r * 0.38}" rx="${r * 0.15}" ry="${r * 0.09}" fill="#E07A7A" opacity=".35"/>`));
+  if (C) [-1, 1].forEach(s => out.push(`<circle cx="${cx + s * r * 0.55}" cy="${cy + r * 0.38}" r="${r * 0.08}" fill="#E07A5F"/>`));
+
+  if (humeur === 'content') {
+    [-1, 1].forEach(s => {
+      const x = cx + s * dx;
+      if (A) out.push(`<ellipse cx="${x}" cy="${ey}" rx="${r * 0.085}" ry="${r * 0.11}" fill="${shade(eye, -0.35)}"/><circle cx="${x + r * 0.03}" cy="${ey - r * 0.04}" r="${r * 0.03}" fill="#fff"/>`);
+      if (B) out.push(`<ellipse cx="${x}" cy="${ey}" rx="${r * 0.13}" ry="${r * 0.15}" fill="#fff" stroke="${ink}" stroke-width="1.6"/><circle cx="${x}" cy="${ey + r * 0.02}" r="${r * 0.09}" fill="${eye}"/><circle cx="${x}" cy="${ey + r * 0.02}" r="${r * 0.045}" fill="#1b1310"/><circle cx="${x + r * 0.035}" cy="${ey - r * 0.02}" r="${r * 0.025}" fill="#fff"/><path d="M${x - r * 0.12} ${ey - r * 0.25} q ${r * 0.12} ${-r * 0.08} ${r * 0.24} 0" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`);
+      if (C) out.push(`<circle cx="${x}" cy="${ey}" r="${r * 0.07}" fill="${eye}"/>`);
+    });
+    out.push(C
+      ? `<path d="M${cx - r * 0.16} ${cy + r * 0.42} q ${r * 0.16} ${r * 0.14} ${r * 0.32} 0" fill="none" stroke="${ink}" stroke-width="${r * 0.07}"/>`
+      : `<path d="M${cx - r * 0.18} ${cy + r * 0.4} q ${r * 0.18} ${r * 0.2} ${r * 0.36} 0" fill="${A ? '#E06C7A' : 'none'}" stroke="${A ? 'none' : ink}" stroke-width="2" stroke-linecap="round"/>`);
+  } else if (humeur === 'pleure') {
+    [-1, 1].forEach(s => {
+      const x = cx + s * dx;
+      out.push(`<path d="M${x - s * r * 0.12} ${ey - r * 0.08} L${x + s * r * 0.08} ${ey} L${x - s * r * 0.12} ${ey + r * 0.08}" fill="none" stroke="${C ? eye : ink}" stroke-width="${C ? r * 0.06 : 2.2}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      out.push(C
+        ? `<rect x="${x - r * 0.03}" y="${ey + r * 0.14}" width="${r * 0.06}" height="${r * 0.22}" fill="#6FA8DC"/>`
+        : `<path d="M${x} ${ey + r * 0.12} q ${-r * 0.07} ${r * 0.14} 0 ${r * 0.2} q ${r * 0.07} ${-r * 0.06} 0 ${-r * 0.2}" fill="#8EC5F0"${B ? ` stroke="${ink}" stroke-width="1"` : ''}/>`);
+    });
+    out.push(C
+      ? `<rect x="${cx - r * 0.13}" y="${cy + r * 0.36}" width="${r * 0.26}" height="${r * 0.16}" fill="${ink}"/>`
+      : `<ellipse cx="${cx}" cy="${cy + r * 0.45}" rx="${r * 0.15}" ry="${r * 0.12}" fill="#B5485A"${B ? ` stroke="${ink}" stroke-width="1.6"` : ''}/>`);
+  } else { // dort
+    [-1, 1].forEach(s => {
+      const x = cx + s * dx;
+      out.push(`<path d="M${x - r * 0.11} ${ey} q ${r * 0.11} ${r * 0.1} ${r * 0.22} 0" fill="none" stroke="${C ? eye : ink}" stroke-width="${C ? r * 0.05 : 2}" stroke-linecap="round"/>`);
+    });
+    out.push(`<circle cx="${cx}" cy="${cy + r * 0.45}" r="${r * 0.06}" fill="${C ? ink : '#B5485A'}"/>`);
+  }
+  return out;
+}
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let rr = n >> 16, gg = (n >> 8) & 255, bb = n & 255;
+  const f = c => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+  return '#' + [f(rr), f(gg), f(bb)].map(c => c.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- Page ----------
+function render() {
+  const vk = state.variant, V = VARIANTS[vk];
+  document.body.style.background = V.bg;
+  document.body.style.color = V.ink;
+  document.body.style.font = V.font;
+  const pal = [...V.peau, ...V.tenues, ...Object.values(CHEVEUX)].map(c => `<span style="background:${c}"></span>`).join('');
+  document.getElementById('main').innerHTML = `
+    <h1>${vk} — ${V.nom}</h1>
+    <p class="desc">${V.desc}</p>
+    <h3>Les quatre stades</h3>
+    <div class="frise">${STADES.map((lbl, i) => `
+      <figure data-stade="${i}" class="${i === state.stade ? 'sel' : ''}" style="background:${V.card}">
+        ${renderBaby(vk, { ...state, stade: i, humeur: 'content' }, { noBg: true })}
+        <figcaption>${lbl}</figcaption>
+      </figure>`).join('')}
+    </div>
+    <div class="grand">
+      <div class="big">${renderBaby(vk, state)}</div>
+      <div>
+        <h3 style="margin-top:0">Les couches (pour la personnalisation)</h3>
+        <div class="couches">${['corps', 'tenue', 'cheveux', 'visage'].map(l => `
+          <figure style="background:${V.card}">${renderBaby(vk, state, { layer: l, noBg: true })}<figcaption>${l}</figcaption></figure>`).join('')}
+        </div>
+        <div class="palette">${pal}</div>
+      </div>
+    </div>`;
+  document.querySelectorAll('.frise figure').forEach(f => f.onclick = () => { state.stade = +f.dataset.stade; render(); });
+  renderCtrl();
+  document.getElementById('label').textContent = `${vk} (${V.nom})`;
+}
+
+function renderCtrl() {
+  const V = VARIANTS[state.variant];
+  const btns = (key, vals, lbl = v => v) => vals.map((v, i) => {
+    const val = typeof v === 'number' ? v : v;
+    return `<button data-k="${key}" data-v="${val}" class="${state[key] == val ? 'on' : ''}">${lbl(v, i)}</button>`;
+  }).join('');
+  const sw = (key, entries) => entries.map(([v, c]) => `<button class="sw ${state[key] == v ? 'on' : ''}" data-k="${key}" data-v="${v}" title="${v}" style="background:${c}"></button>`).join('');
+  document.getElementById('ctrl').innerHTML = `
+    <h2>Personnaliser le bébé</h2>
+    <label>Stade</label><div class="opts">${btns('stade', [0, 1, 2, 3], v => STADES[v])}</div>
+    <label>Humeur</label><div class="opts">${btns('humeur', HUMEURS)}</div>
+    <label>Peau</label><div class="opts">${sw('peau', V.peau.map((c, i) => [i, c]))}</div>
+    <label>Cheveux</label><div class="opts">${sw('cheveux', Object.entries(CHEVEUX))}</div>
+    <label>Coiffure <small>(dès 12 mois)</small></label><div class="opts">${btns('coiffure', COIFFURES)}</div>
+    <label>Yeux</label><div class="opts">${sw('yeux', Object.entries(YEUX))}</div>
+    <label>Tenue</label><div class="opts">${sw('tenue', V.tenues.map((c, i) => [i, c]))}</div>`;
+  document.querySelectorAll('#ctrl button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, v = b.dataset.v;
+    state[k] = ['stade', 'peau', 'tenue'].includes(k) ? +v : v;
+    render();
+  });
+}
+
+// ---------- Barre de prototype ----------
+function go(d) {
+  const i = (KEYS.indexOf(state.variant) + d + KEYS.length) % KEYS.length;
+  state.variant = KEYS[i];
+  const u = new URL(location.href); u.searchParams.set('variant', state.variant);
+  history.replaceState(null, '', u);
+  render();
+}
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, [contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+render();
+</script>
+</body>
+</html>
