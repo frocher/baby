@@ -455,7 +455,7 @@ Détail : [« Architecture technique »](https://github.com/frocher/baby/issues/
 
 **Distribution** : **PWA** installable et hors ligne (service worker qui met en cache le code et les images) ; **GitHub Pages** déployé par une GitHub Action ; domaine `bebeencases.com`.
 
-**i18n** : tous les textes dans des **catalogues ICU** via FormatJS (`react-intl`), avec extraction automatique ; accord au genre du Bébé et pluriels. Aucun texte en dur.
+**i18n** : tous les textes dans des **catalogues ICU** via FormatJS (`react-intl`), avec extraction automatique (un test relève les identifiants écrits dans l'interface et ceux que le moteur émet, et les confronte au catalogue) ; accord au genre du Bébé et pluriels. Aucun texte en dur.
 
 ---
 
