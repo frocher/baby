@@ -322,3 +322,15 @@ export const POIDS_DU_PETIT_BONHEUR_FAVORISE: Readonly<Record<'0-6' | '6-12' | '
   '12-18': 5,
   '18-36': 6,
 };
+
+/**
+ * Chance qu'une Case de Soin lié au Domaine favorisé (ou freiné) montre une bulle enthousiaste
+ * (ou boudeuse), par Stade : l'indice se précise avec l'âge. Au plus 0,5, pour qu'un Soin lié aux
+ * deux Domaines ne puisse pas trahir les deux à la fois.
+ */
+export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-18' | '18-36', number>> = {
+  '0-6': 0.15,
+  '6-12': 0.25,
+  '12-18': 0.35,
+  '18-36': 0.45,
+};

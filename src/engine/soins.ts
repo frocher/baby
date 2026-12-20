@@ -10,7 +10,7 @@ import {
   type DoudouId,
   type JouetOuLivreId,
 } from './objets';
-import type { Case, Consommable, Coucher, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
+import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
 import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
@@ -37,7 +37,7 @@ import {
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
-import { gainsSelonLaPersonnalite } from './personnalite';
+import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './personnalite';
 import { IDS_DES_PETITS_BONHEURS, tirerUnPetitBonheur } from './petitsBonheurs';
 import { sceneDuSoin } from './scenes';
 
@@ -148,6 +148,18 @@ function cleDeTexte(sujet: SujetDeCase, partie: PartieDeCase, variante: number):
   return `case.${sujet}.${partie}.${variante + 1}`;
 }
 
+const TONS: readonly TonDeLIndice[] = ['enthousiaste', 'boudeuse'];
+
+/** La bulle qui trahit la Personnalité : une enthousiaste et une boudeuse par Soin et par Domaine lié. */
+function cleDIndice(soin: SoinId, ton: TonDeLIndice, domaine: Domaine): string {
+  return `case.${soin}.${ton}.${domaine}`;
+}
+
+/** Les Domaines que fait monter un Soin. */
+function domainesDuSoin(soin: SoinId): Domaine[] {
+  return Object.keys(CALIBRAGE_DES_SOINS[soin].gains) as Domaine[];
+}
+
 /** Toutes les clés de texte de Case que le moteur peut émettre. */
 export function clesDeTexteDesCases(): string[] {
   const sujets: SujetDeCase[] = [...SOINS_DISPONIBLES, 'coucherForce', ...EVENEMENTS];
@@ -156,11 +168,14 @@ export function clesDeTexteDesCases(): string[] {
       Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => cleDeTexte(soin, partie, i)),
     ),
   );
+  const desIndices = SOINS_DISPONIBLES.flatMap((soin) =>
+    domainesDuSoin(soin).flatMap((domaine) => TONS.map((ton) => cleDIndice(soin, ton, domaine))),
+  );
   const duDoudouPerdu = Array.from({ length: VARIANTES_DE_TEXTE }, (_, i) => [
     `case.doudouPerdu.boude.${i + 1}`,
     `case.doudouRetrouve.voixOff.${i + 1}`,
   ]).flat();
-  return [...desSoins, ...duDoudouPerdu, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
+  return [...desSoins, ...desIndices, ...duDoudouPerdu, ...clesDeTexteDesPremieresFois(), ...clesDeTexteDesAnniversaires()];
 }
 
 export interface ResultatSoin {
@@ -367,9 +382,15 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   // Le Coucher efface l'Imprévu dès qu'il commence.
   const jauges = faireEvoluer(etat.jauges, duree, effet, echelle, fatigue, termineLaJournee ? undefined : reponse.acceleree);
   const expression = expressionDuBebe(jauges);
-  const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
+  const [tiree, apresCase] = tirerCase(etat.hasard, etat.journee.minute, soin, expression, { soin });
+  // Doudou perdu a déjà sa bulle : la Personnalité ne s'y glisse pas.
+  const [indice, hasard] =
+    reponse.doudouRetrouve || reponse.doudouEcarte
+      ? [undefined, apresCase]
+      : tirerUnIndice(apresCase, etat.personnalite, domainesDuSoin(soin), stadeDuBebe(etat.bebe.ageSemaines));
   const caseDuSoin: Case = {
     ...avecLeDoudouPerdu(tiree, reponse),
+    ...(indice && { bulle: cleDIndice(soin, indice.ton, indice.domaine) }),
     ...(aliment && { aliment }),
     ...(objetDuSoin && { objet: objetDuSoin }),
     scene: sceneDuSoin(etat, soin, jauges),

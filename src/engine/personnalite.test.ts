@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, DOMAINES, naitre, type EtatPartie, type Personnalite } from './index';
+import { appliquerSoin, clesDeTexteDesCases, DOMAINES, naitre, type EtatPartie, type Personnalite, type SoinId } from './index';
 
 function bebe(graine = 42): EtatPartie {
   return naitre({ prenom: 'Lou', sexe: 'fille' }, graine);
@@ -44,5 +44,76 @@ describe('Personnalité', () => {
 
     expect(avec.alimentation).toBeLessThan(sans.alimentation);
     expect(avec.hygiene).toBe(sans.hygiene);
+  });
+});
+
+describe('Indices de Personnalité dans les bulles', () => {
+  /** Les bulles de la Case d'un Soin, sur de nombreux états du hasard. */
+  function bulles(etat: EtatPartie, soin: SoinId, fois = 400): string[] {
+    return Array.from({ length: fois }, (_, hasard) => appliquerSoin({ ...etat, hasard }, soin).cases[0]!.bulle);
+  }
+  const part = (liste: string[], cle: string) => liste.filter((bulle) => bulle === cle).length / liste.length;
+  const aLAge = (etat: EtatPartie, ageSemaines: number): EtatPartie => ({ ...etat, bebe: { ...etat.bebe, ageSemaines } });
+
+  it('un Soin du Domaine favorisé fait parfois une bulle enthousiaste, jamais boudeuse', () => {
+    const gourmand = avecPersonnalite(bebe(), { favorise: 'alimentation', freine: 'langage' });
+    const liste = bulles(gourmand, 'nourrir');
+
+    expect(part(liste, 'case.nourrir.enthousiaste.alimentation')).toBeGreaterThan(0.1);
+    expect(liste.filter((bulle) => bulle.includes('boudeuse'))).toEqual([]);
+  });
+
+  it('un Soin du Domaine freiné fait parfois une bulle boudeuse, jamais enthousiaste', () => {
+    const difficile = avecPersonnalite(bebe(), { favorise: 'motricite', freine: 'alimentation' });
+    const liste = bulles(difficile, 'nourrir');
+
+    expect(part(liste, 'case.nourrir.boudeuse.alimentation')).toBeGreaterThan(0.1);
+    expect(liste.filter((bulle) => bulle.includes('enthousiaste'))).toEqual([]);
+  });
+
+  it('un Soin sans lien avec la Personnalité garde ses bulles ordinaires', () => {
+    const etat = avecPersonnalite(bebe(), { favorise: 'motricite', freine: 'langage' });
+
+    expect(bulles(etat, 'nourrir').every((bulle) => /^case\.nourrir\.bulle\.\d$/.test(bulle))).toBe(true);
+  });
+
+  it('les indices deviennent plus nets avec l\'âge', () => {
+    const gourmand = avecPersonnalite(bebe(), { favorise: 'alimentation', freine: 'langage' });
+    const cle = 'case.nourrir.enthousiaste.alimentation';
+
+    const nouveauNe = part(bulles(aLAge(gourmand, 0), 'nourrir'), cle);
+    const grand = part(bulles(aLAge(gourmand, 120), 'nourrir'), cle);
+
+    expect(grand).toBeGreaterThan(nouveauNe + 0.1);
+  });
+
+  it('un Soin lié aux deux Domaines peut trahir l\'un ou l\'autre', () => {
+    const etat = avecPersonnalite(aLAge(bebe(), 120), { favorise: 'motricite', freine: 'curiosite' });
+    const liste = bulles(etat, 'jouer');
+
+    expect(part(liste, 'case.jouer.enthousiaste.motricite')).toBeGreaterThan(0.1);
+    expect(part(liste, 'case.jouer.boudeuse.curiosite')).toBeGreaterThan(0.1);
+  });
+
+  it('le catalogue connaît une bulle enthousiaste et une boudeuse par Soin et par Domaine lié', () => {
+    const cles = clesDeTexteDesCases();
+
+    expect(cles).toContain('case.nourrir.enthousiaste.alimentation');
+    expect(cles).toContain('case.jouer.boudeuse.curiosite');
+    expect(cles).toContain('case.bain.enthousiaste.motricite');
+    expect(cles).not.toContain('case.nourrir.boudeuse.langage');
+  });
+
+  it('« doudou perdu » garde sa bulle : un mauvais doudou fait toujours bouder, quelle que soit la Personnalité', () => {
+    const etat = avecPersonnalite(aLAge(bebe(), 120), { favorise: 'langage', freine: 'motricite' });
+    const doudouPerdu: EtatPartie = {
+      ...etat,
+      objets: [...etat.objets, 'doudouOurs'],
+      doudouSecret: 'doudouOurs',
+      journee: { ...etat.journee, imprevu: { id: 'doudouPerdu', immediat: true } },
+    };
+    const liste = Array.from({ length: 100 }, (_, hasard) => appliquerSoin({ ...doudouPerdu, hasard }, 'calin', { doudou: 'doudouLapin' }).cases[0]!.bulle);
+
+    expect(liste.every((bulle) => bulle.startsWith('case.doudouPerdu.boude.'))).toBe(true);
   });
 });
