@@ -112,3 +112,12 @@ describe('Fin de Journée à 20 h', () => {
     expect(soinPossible(journeeA(VINGT_HEURES - 5), 'coucher')).toBe(true);
   });
 });
+
+describe('Fatigue selon le Stade', () => {
+  it("un nouveau-né se fatigue plus vite qu'un enfant de 2 ans, pour le même Soin", () => {
+    const deuxAns: EtatPartie = { ...nouveauNe(), bebe: { ...nouveauNe().bebe, ageSemaines: 104 } };
+    const energieApresHistoire = (etat: EtatPartie) => appliquerSoin(etat, 'histoire').etat.jauges.energie;
+
+    expect(energieApresHistoire(nouveauNe())).toBeLessThan(energieApresHistoire(deuxAns));
+  });
+});
