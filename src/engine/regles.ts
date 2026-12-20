@@ -21,3 +21,6 @@ export const BAISSE_PAR_MINUTE: Jauges = {
   proprete: 0.06,
   amusement: 0.07,
 };
+
+/** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
+export const SOINS_GUIDES_PAR_MAMIE = 4;
