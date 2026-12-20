@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
  * Une feuille modale accessible, sur le `<dialog>` natif ouvert par `showModal()` : le reste
  * de la page devient inerte (le focus ne s'en échappe pas), Échap la ferme, et à la fermeture
  * le focus revient à l'élément qui l'avait ouverte. Elle doit toujours offrir un bouton
- * « Fermer » (aucun geste obligatoire) : `entete` le reçoit à côté du titre.
+ * « Fermer » (aucun geste obligatoire) : son libellé est `boutonFermer`.
  */
 export function Feuille({
   ouverte,

@@ -23,6 +23,11 @@ test.describe('sur ordinateur', () => {
     for (const soin of [/Câlin/, /Nourrir/]) await page.getByRole('button', { name: soin }).click();
     await expect(page.getByTestId('case')).toHaveCount(2);
     await auditer(page, 'Journée avec des Cases');
+    await page.getByRole('button', { name: /Jouer/ }).click();
+    await auditer(page, "options d'un Soin");
+    await page.getByRole('button', { name: 'Retour' }).click();
+    await page.getByText('Crédits').click();
+    await auditer(page, 'Crédits ouverts');
     const onglets = page.getByRole('navigation', { name: 'Navigation' });
     for (const ecran of ['Boutique', 'Album', 'Réglages']) {
       await onglets.getByRole('button', { name: ecran }).click();
@@ -250,5 +255,26 @@ test.describe('au clavier seul, sur ordinateur', () => {
     await tabulerJusqua(page, page.getByRole('button', { name: 'Retour à la Journée' }));
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeFocused();
+  });
+});
+
+test.describe('très grand texte sur mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('les Cases grandissent avec le texte au lieu de le couper', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Réglages' }).click();
+    await page.getByRole('radiogroup', { name: 'Taille du texte' }).getByLabel('Très grande').check();
+    await page.getByRole('button', { name: 'Retour à la Journée' }).click();
+    for (const soin of [/Câlin/, /Nourrir/, /Changer/, /Nourrir/]) {
+      await page.getByRole('button', { name: '＋ Soin' }).click();
+      await page.getByRole('dialog', { name: 'Soins' }).getByRole('button', { name: soin }).click();
+    }
+    await expect(page.getByTestId('case')).toHaveCount(4);
+    const debordent = `[...document.querySelectorAll('.case')].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).length`;
+    expect(await page.evaluate(debordent)).toBe(0);
+    expect(await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')).toBe(true);
+    await auditer(page, 'Journée en très grand texte sur mobile');
   });
 });

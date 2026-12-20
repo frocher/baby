@@ -128,15 +128,15 @@ function PremiereFoisDeLAlbum({ vecue, bebe, apparence }: { vecue: PremiereFoisV
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
   return (
     <li className="case case-grande case-premiere-fois format-paysage" data-testid="album-premiere-fois" data-format="paysage">
-      <Illustration
-        scene={vecue.case.scene}
-        apparence={apparence}
-        bebe={bebe}
-        stade={stadeDuBebe(vecue.ageSemaines)}
-        expression="content"
-      />
       <div className="texte-case">
-      <RecitatifDeCase vignette={vecue.case} bebe={bebe} />
+        <RecitatifDeCase vignette={vecue.case} bebe={bebe} />
+        <Illustration
+          scene={vecue.case.scene}
+          apparence={apparence}
+          bebe={bebe}
+          stade={stadeDuBebe(vecue.ageSemaines)}
+          expression="content"
+        />
       <p className="age-premiere-fois">
         <FormattedMessage
           id="album.age"

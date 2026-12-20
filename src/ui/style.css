@@ -150,6 +150,7 @@ button:disabled {
 
 .en-tete {
   grid-area: en-tete;
+  min-width: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -172,7 +173,9 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(9rem, 1fr));
+  /* Deux colonnes si la place le permet ; une seule en très grand texte sur mobile. */
+  flex: 0 1 24rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.25rem 1rem;
 }
 
@@ -191,6 +194,7 @@ button:disabled {
 
 .pourcentage {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .planche {
@@ -520,6 +524,29 @@ button:disabled {
   margin-top: auto;
 }
 
+/* Très grand texte sur mobile : les onglets passent sur deux rangées plutôt que de déborder. */
+@media (max-width: 899px) {
+  html[data-taille='tresGrand'] .navigation ul {
+    flex-wrap: wrap;
+  }
+
+  html[data-taille='tresGrand'] .navigation li {
+    flex: 1 1 40%;
+  }
+
+  html[data-taille='tresGrand'] .navigation button {
+    width: 100%;
+  }
+
+  html[data-taille='tresGrand'] .journee {
+    padding-bottom: 7.5rem;
+  }
+
+  html[data-taille='tresGrand'] .ajouter-soin {
+    bottom: 7.75rem;
+  }
+}
+
 /* Ordinateur : rail à gauche, Planche au centre, panneau de Soins permanent à droite */
 @media (min-width: 900px) {
   .journee {
@@ -750,6 +777,11 @@ button.lien {
   gap: 1rem;
 }
 
+.titre-choix {
+  margin: 0;
+  font-weight: 600;
+}
+
 .reglage {
   display: flex;
   gap: 0.5rem;
@@ -762,9 +794,16 @@ button.lien {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.visuellement-cache * {
+  margin: 0;
 }
 
 .bouton-son {
@@ -793,6 +832,12 @@ button.lien {
 
 .credits h2 {
   font-size: 1rem;
+}
+
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* Réglages */
@@ -1046,6 +1091,10 @@ button.lien {
 }
 
 .age-premiere-fois {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
   font-style: italic;
 }
 
