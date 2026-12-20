@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Règles WCAG visées : niveau AA jusqu'à WCAG 2.2. */
 const NORMES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -67,5 +67,29 @@ export async function ciblesTropPetites(page: Page): Promise<string[]> {
       if (zone.width < min - 0.5 || zone.height < min - 0.5) petites.push(decrire(etiquette || e) + ' : ' + Math.round(zone.width) + ' × ' + Math.round(zone.height));
     }
     return petites;
+  })()`);
+}
+
+/**
+ * Avance au clavier (Tab) jusqu'à `cible`, en vérifiant à chaque arrêt que le focus est
+ * visible (contour, ou contour de l'élément peint à la place d'une case invisible).
+ */
+export async function tabulerJusqua(page: Page, cible: Locator, { arriere = false, max = 60 } = {}) {
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press(arriere ? 'Shift+Tab' : 'Tab');
+    expect(await focusInvisible(page), 'focus sans contour visible').toBeNull();
+    if (await cible.evaluate((e) => e === (e.ownerDocument as unknown as { activeElement: unknown }).activeElement)) return;
+  }
+  throw new Error(`Cible jamais atteinte au clavier en ${max} tabulations`);
+}
+
+/** Décrit l'élément qui a le focus s'il n'a aucun contour visible, sinon `null`. */
+export async function focusInvisible(page: Page): Promise<string | null> {
+  return page.evaluate(`(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return null;
+    const contour = (x) => { const s = getComputedStyle(x); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0; };
+    const peint = getComputedStyle(e).opacity === '0' && e.nextElementSibling ? e.nextElementSibling : e;
+    return contour(peint) ? null : e.outerHTML.slice(0, 80);
   })()`);
 }

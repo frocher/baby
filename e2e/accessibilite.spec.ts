@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { auditer } from './accessibilite';
+import { auditer, tabulerJusqua } from './accessibilite';
 import { faireNaitre } from './naissance';
 
 async function tourDesEcrans(page: Page) {
@@ -165,5 +165,90 @@ test.describe('lecteur d’écran', () => {
         - paragraph
         - paragraph
     `);
+  });
+});
+
+test.describe('au clavier seul, sur mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('la feuille de Soins s’ouvre, garde le focus, se ferme par un bouton ou Échap et rend le focus', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    const plus = page.getByRole('button', { name: '＋ Soin' });
+    const feuille = page.getByRole('dialog', { name: 'Soins' });
+
+    await tabulerJusqua(page, plus);
+    await page.keyboard.press('Enter');
+    await expect(feuille.getByRole('button', { name: 'Fermer' })).toBeFocused();
+    // Le focus ne passe jamais derrière la feuille (au bout, il peut sortir vers le navigateur)
+    for (let i = 0; i < 15; i++) {
+      await page.keyboard.press('Tab');
+      const { dedans, surLaPage } = await feuille.evaluate((f) => {
+        const doc = f.ownerDocument as unknown as { activeElement: never; body: unknown };
+        return { dedans: f.contains(doc.activeElement), surLaPage: doc.activeElement !== doc.body };
+      });
+      expect(dedans || !surLaPage).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(feuille).toBeHidden();
+    await expect(plus).toBeFocused();
+
+    // Un Soin sans option : la feuille se referme, le focus revient au bouton
+    await page.keyboard.press('Enter');
+    await tabulerJusqua(page, feuille.getByRole('button', { name: /Câlin/ }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('case')).toHaveCount(1);
+    await expect(plus).toBeFocused();
+
+    // Un Soin à options : le focus suit l'étape, jusqu'à la validation
+    await page.keyboard.press('Enter');
+    await tabulerJusqua(page, feuille.getByRole('button', { name: /Jouer/ }));
+    await page.keyboard.press('Enter');
+    await expect(feuille.getByRole('heading', { name: 'Jouer' })).toBeFocused();
+    await tabulerJusqua(page, feuille.getByRole('button', { name: /^Jouer — / }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('case')).toHaveCount(2);
+    await expect(plus).toBeFocused();
+
+    // Fermeture par le bouton
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(feuille).toBeHidden();
+    await expect(plus).toBeFocused();
+  });
+});
+
+test.describe('au clavier seul, sur ordinateur', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('le focus suit les étapes d’un Soin et les changements d’écran', async ({ page }) => {
+    await page.goto('./');
+    await faireNaitre(page, 'Lou', 'fille');
+    const panneau = page.getByRole('complementary', { name: 'Soins' });
+    const jouer = panneau.getByRole('button', { name: /Jouer/ });
+
+    await tabulerJusqua(page, jouer);
+    await page.keyboard.press('Enter');
+    await expect(panneau.getByRole('heading', { name: 'Jouer' })).toBeFocused();
+    await tabulerJusqua(page, panneau.getByRole('button', { name: 'Retour' }));
+    await page.keyboard.press('Enter');
+    await expect(jouer).toBeFocused();
+    await page.keyboard.press('Enter');
+    await tabulerJusqua(page, panneau.getByRole('button', { name: /^Jouer — / }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('case')).toHaveCount(1);
+    await expect(jouer).toBeFocused();
+
+    // Changer d'écran amène le focus sur le titre du nouvel écran
+    const onglets = page.getByRole('navigation', { name: 'Navigation' });
+    await tabulerJusqua(page, onglets.getByRole('button', { name: 'Album' }), { arriere: true });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeFocused();
+    await tabulerJusqua(page, page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Réglages' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeFocused();
+    await tabulerJusqua(page, page.getByRole('button', { name: 'Retour à la Journée' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeFocused();
   });
 });

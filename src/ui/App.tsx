@@ -3,6 +3,7 @@ import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
 import { RegionDAnnonces } from './accessibilite/Annonces';
+import { useFocusAuChangementDEcran } from './accessibilite/focus';
 import { useAffichage } from './accessibilite/useAffichage';
 import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
@@ -30,6 +31,7 @@ function Jeu() {
   const demarrer = useJeu((s) => s.demarrer);
   const [accueilTermine, setAccueilTermine] = useState(false);
   const [ecran, setEcran] = useState<Ecran>('journee');
+  useFocusAuChangementDEcran(ecran);
 
   const reprendre = useJeu((s) => s.reprendre);
 

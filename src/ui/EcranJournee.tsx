@@ -18,6 +18,7 @@ import { formatDeLaScene } from './cases/manifeste';
 import { presentationDeLaCase } from './cases/presentation';
 import { recitatifDeLaCase, texteDeLaCase } from './cases/texte';
 import { useAnnoncerLesAjouts } from './accessibilite/Annonces';
+import { Feuille } from './accessibilite/Feuille';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
 import { RappelDeMamie } from './Boutique';
@@ -232,32 +233,19 @@ function Soins({ partie }: { partie: EtatPartie }) {
   }
   return (
     <>
-      {!ouverte && (
-        <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
-          <FormattedMessage id="soins.ajouter" />
-        </button>
-      )}
-      {ouverte && (
-        <div
-          className="feuille-soins"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titre}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setOuverte(false);
-          }}
-        >
-          <div className="feuille-en-tete">
-            <h2 id={titre}>
-              <FormattedMessage id="soins.titre" />
-            </h2>
-            <button type="button" autoFocus onClick={() => setOuverte(false)}>
-              <FormattedMessage id="soins.fermer" />
-            </button>
-          </div>
-          <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
-        </div>
-      )}
+      {/* Toujours monté : la feuille lui rend le focus en se fermant. */}
+      <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
+        <FormattedMessage id="soins.ajouter" />
+      </button>
+      <Feuille
+        ouverte={ouverte}
+        fermer={() => setOuverte(false)}
+        className="feuille-soins"
+        titre={<FormattedMessage id="soins.titre" />}
+        boutonFermer={<FormattedMessage id="soins.fermer" />}
+      >
+        <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
+      </Feuille>
     </>
   );
 }

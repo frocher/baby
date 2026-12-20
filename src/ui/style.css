@@ -332,6 +332,19 @@ button:disabled {
   box-shadow: 3px 3px 0 var(--encre);
 }
 
+/* Feuille modale (<dialog> natif) : collée en bas de l'écran. */
+.feuille {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  color: var(--encre);
+}
+
+.feuille::backdrop {
+  background: rgb(31 26 23 / 0.35);
+}
+
 .feuille-soins {
   position: fixed;
   inset: auto 0 0 0;
