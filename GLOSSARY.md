@@ -1,6 +1,6 @@
-# Petit Bout
+# Bébé en Cases
 
-Vocabulaire de « Petit Bout » (nom de travail) : un jeu de navigateur solo où le **Parent** élève un bébé humain de la naissance à la **Rentrée**, à 3 ans.
+Vocabulaire de « Bébé en Cases — trois ans à la planche à langer » : un jeu de navigateur solo où le **Parent** élève un bébé humain de la naissance à la **Rentrée**, à 3 ans.
 
 ## Le bébé et son état
 
