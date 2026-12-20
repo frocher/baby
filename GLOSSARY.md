@@ -75,6 +75,39 @@ L'affichage du **Journal** d'une **Journée** sous forme de page de BD, qui se r
 Une vignette de la **Planche** : l'heure et le nom du **Soin** ou de l'**Événement** (dans un récitatif), le **Bébé** avec son expression, sa bulle, la voix off du **Parent** et parfois une onomatopée.
 _À éviter_ : carte, tuile, entrée
 
+## L'économie et les objets
+
+**Sous** :
+La seule monnaie du jeu, jamais achetée avec de l'argent réel. Le **Parent** la dépense à la **Boutique**.
+_À éviter_ : perles, pièces, crédits, argent
+
+**Allocation** :
+Les **Sous** reçus à chaque nouvelle **Journée**, toujours le même montant, quels que soient les soins de la veille.
+_À éviter_ : salaire, récompense quotidienne, bonus de connexion
+
+**Boutique** :
+Le magasin où le **Parent** achète les objets. Elle est ouverte à tout moment, ne consomme pas de temps de la **Journée**, et son catalogue s'élargit avec le **Stade** et les **Premières fois**.
+_À éviter_ : magasin, shop, marché
+
+**Qualité** :
+Le niveau d'un équipement, d'un jouet ou d'un livre : simple, bon ou super. Un objet de meilleure qualité fait davantage remonter les **Jauges**, et un objet super raccourcit le **Soin**.
+_À éviter_ : étoiles, rareté, niveau
+
+**Trousseau de naissance** :
+Les objets offerts au premier **Bébé** du **Parent** pour démarrer. Les **Bébés** suivants héritent des affaires de la **Famille** et ne reçoivent qu'un doudou neuf.
+_À éviter_ : kit de départ, starter pack
+
+**Colis de Mamie** :
+Le colis de dépannage déposé au début d'une **Journée** quand un consommable essentiel manque et que le **Parent** n'a pas de quoi le racheter. On n'est jamais bloqué faute de **Sous**.
+_À éviter_ : aide, assistance, faillite
+
+**Trésor de famille** :
+Un objet rare et singulier (le doudou tricoté par Mamie, la boîte à musique ancienne), obtenu seulement à la **Rentrée**, jamais à la **Boutique**. Rien n'y est magique.
+_À éviter_ : objet magique, objet légendaire, relique
+
+**Météo** :
+Le temps qu'il fait pendant une **Journée**, selon la saison du **Bébé**. Une tenue adaptée rend la balade plus profitable ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade.
+
 ## Les souvenirs et la fin
 
 **Album** :
