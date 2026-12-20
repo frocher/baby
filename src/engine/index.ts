@@ -12,11 +12,15 @@ export {
   CONSOMMABLES,
   consommablesARacheter,
   enVente,
+  EQUIPEMENTS,
   journeesRestantes,
+  possede,
   prix,
+  qualiteDeLEmplacement,
   refaireLePlein,
 } from './boutique';
-export type { Article } from './boutique';
+export type { Article, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export { CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
 export {

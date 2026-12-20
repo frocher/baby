@@ -1,5 +1,6 @@
 import { stadeDuBebe, type Stade } from './age';
 import type { Consommable, EtatPartie } from './etat';
+import type { Deblocage } from './soins';
 import {
   BAINS_PAR_JOURNEE,
   COUCHES_PAR_JOURNEE,
@@ -7,13 +8,75 @@ import {
   JOURNEES_DU_PLEIN,
   LOTS,
   PORTIONS_PAR_AGE,
+  PRIX_DE_L_EQUIPEMENT,
   SEUIL_DU_RAPPEL,
 } from './regles';
 
-/** Ce qui se vend à la Boutique : un lot de consommable. */
-export type Article = Consommable;
+/** Un emplacement d'équipement par Soin (le couchage sert à la Sieste et au Coucher). */
+export type Emplacement = 'couchage' | 'tableALanger' | 'baignoire' | 'repas' | 'poussette' | 'pot';
+
+export type Qualite = 'simple' | 'bon' | 'super';
+
+export interface Equipement {
+  emplacement: Emplacement;
+  qualite: Qualite;
+  /** En vente à partir de ce Stade. */
+  desStade?: Stade;
+  /** En vente après la Première fois qui donne ce déblocage. */
+  deblocage?: Deblocage;
+}
+
+/** Le catalogue de l'équipement (spec, section 7.1). L'ordre est celui de la Boutique. */
+export const EQUIPEMENTS = {
+  berceau: { emplacement: 'couchage', qualite: 'simple' },
+  berceauABarreaux: { emplacement: 'couchage', qualite: 'bon' },
+  berceauCododo: { emplacement: 'couchage', qualite: 'super' },
+  litSimple: { emplacement: 'couchage', qualite: 'simple', desStade: '18-36' },
+  litABarrieres: { emplacement: 'couchage', qualite: 'bon', desStade: '18-36' },
+  litCabane: { emplacement: 'couchage', qualite: 'super', desStade: '18-36' },
+  matelasALanger: { emplacement: 'tableALanger', qualite: 'simple' },
+  tableDeChange: { emplacement: 'tableALanger', qualite: 'bon' },
+  tableALangerEquipee: { emplacement: 'tableALanger', qualite: 'super' },
+  bassine: { emplacement: 'baignoire', qualite: 'simple' },
+  baignoire: { emplacement: 'baignoire', qualite: 'bon' },
+  baignoireTransat: { emplacement: 'baignoire', qualite: 'super' },
+  biberon: { emplacement: 'repas', qualite: 'simple' },
+  kitBiberons: { emplacement: 'repas', qualite: 'bon' },
+  chauffeBiberon: { emplacement: 'repas', qualite: 'super' },
+  chaiseHaute: { emplacement: 'repas', qualite: 'bon', deblocage: 'seTientAssis' },
+  chaiseHauteAPlateau: { emplacement: 'repas', qualite: 'super', deblocage: 'seTientAssis' },
+  echarpe: { emplacement: 'poussette', qualite: 'simple' },
+  poussette: { emplacement: 'poussette', qualite: 'bon' },
+  porteBebe: { emplacement: 'poussette', qualite: 'super' },
+  petitPot: { emplacement: 'pot', qualite: 'simple', deblocage: 'pot' },
+  potMusical: { emplacement: 'pot', qualite: 'bon', deblocage: 'pot' },
+  reducteurMarchepied: { emplacement: 'pot', qualite: 'super', deblocage: 'pot' },
+} as const satisfies Record<string, Equipement>;
+
+export type EquipementId = keyof typeof EQUIPEMENTS;
+
+/** Ce qui se vend à la Boutique : un lot de consommable ou un équipement. */
+export type Article = Consommable | EquipementId;
+
+const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
+
+function estEquipement(article: Article): article is EquipementId {
+  return article in EQUIPEMENTS;
+}
+
+/** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
+export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement): Qualite | undefined {
+  const possedees = etat.objets
+    .filter((objet): objet is EquipementId => objet in EQUIPEMENTS)
+    .map((objet): Equipement => EQUIPEMENTS[objet])
+    .filter((equipement) => equipement.emplacement === emplacement)
+    .map((equipement) => QUALITES.indexOf(equipement.qualite));
+  return possedees.length > 0 ? QUALITES[Math.max(...possedees)] : undefined;
+}
 
 const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
+const rangDuStade = (stade: Stade) => STADES.indexOf(stade);
+
 
 export const CONSOMMABLES: readonly Consommable[] = [
   'couches',
@@ -41,17 +104,31 @@ export function journeesRestantes(etat: EtatPartie, consommable: Consommable): n
 
 /** Le prix d'un article au Stade du Bébé : +25 % par Stade. */
 export function prix(etat: EtatPartie, article: Article): number {
-  const rang = STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
-  return Math.round(LOTS[article].prix * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
+  const base = estEquipement(article) ? PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite] : LOTS[article].prix;
+  const rang = rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+  return Math.round(base * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
 }
 
-/** L'article est en vente à ce Stade (les aliments dès 6 mois). */
+/**
+ * L'article est en vente : les consommables utiles au Stade (les aliments dès 6 mois),
+ * l'équipement arrivé avec son Stade ou sa Première fois.
+ */
 export function enVente(etat: EtatPartie, article: Article): boolean {
-  return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
+  if (!estEquipement(article)) return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
+  const equipement: Equipement = EQUIPEMENTS[article];
+  const stadeAtteint =
+    equipement.desStade === undefined ||
+    rangDuStade(stadeDuBebe(etat.bebe.ageSemaines)) >= rangDuStade(equipement.desStade);
+  return stadeAtteint && (equipement.deblocage === undefined || etat.deblocages.includes(equipement.deblocage));
+}
+
+/** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
+export function possede(etat: EtatPartie, article: Article): boolean {
+  return etat.objets.includes(article);
 }
 
 export function achatPossible(etat: EtatPartie, article: Article): boolean {
-  return enVente(etat, article) && etat.sous >= prix(etat, article);
+  return enVente(etat, article) && !possede(etat, article) && etat.sous >= prix(etat, article);
 }
 
 export class AchatImpossible extends Error {
@@ -64,11 +141,9 @@ export class AchatImpossible extends Error {
 /** Achète un article : livré tout de suite, sans consommer de temps de la Journée. */
 export function acheter(etat: EtatPartie, article: Article): EtatPartie {
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
-  return {
-    ...etat,
-    sous: etat.sous - prix(etat, article),
-    stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites },
-  };
+  const sous = etat.sous - prix(etat, article);
+  if (estEquipement(article)) return { ...etat, sous, objets: [...etat.objets, article] };
+  return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
 
 /** Les consommables utiles au Stade dont il reste moins de 2 Journées : Mamie le rappelle dans une bulle. */

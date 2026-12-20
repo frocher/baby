@@ -23,6 +23,8 @@ export function naitre(choix: ChoixDeNaissance, graine: number, { trousseau = tr
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
     // L'Allocation de la première Journée est versée à son ouverture.
     sous: 0,
+    // Le berceau, la table à langer et la baignoire, en qualité simple.
+    objets: trousseau ? ['berceau', 'matelasALanger', 'bassine'] : [],
     stock: { couches: deQuoiTenir('couches'), lait: deQuoiTenir('lait'), legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 },
   };
 }

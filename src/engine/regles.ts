@@ -4,6 +4,7 @@
  * les cibles de calibrage passent (spec, section 16).
  */
 import type { Stade } from './age';
+import type { Qualite } from './boutique';
 import type { Consommable, Epanouissement, Jauges } from './etat';
 import type { Aliment, SoinId } from './soins';
 
@@ -44,6 +45,9 @@ export interface CalibrageSoin {
   dureeCourte?: number;
   /** Durée de l'histoire longue. */
   dureeLongue?: number;
+  /** Durée avec l'équipement super, puis après la Première fois qui raccourcit le Soin. */
+  dureeSuper?: number;
+  dureeCourteSuper?: number;
   /** Effet sur les Jauges pour la durée de base, après leur baisse pendant le Soin. */
   effet: Partial<Jauges>;
   /** Épanouissement gagné pour la durée de base, avant multiplicateurs (un ou deux Domaines). */
@@ -52,16 +56,16 @@ export interface CalibrageSoin {
 
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   calin: { duree: 10, effet: { amusement: 15, energie: 2 }, gains: { langage: 1 } },
-  changer: { duree: 15, effet: { proprete: 60 }, gains: { hygiene: 2 } },
-  pot: { duree: 10, effet: { proprete: 40 }, gains: { hygiene: 3 } },
-  nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 2 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 40 }, gains: { hygiene: 3 } },
+  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
   histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
   jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -8 }, gains: { motricite: 2, curiosite: 2 } },
-  bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
-  balade: { duree: 60, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
+  bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
   sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
-  coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
+  coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1 } },
 };
 
 /**
@@ -144,3 +148,12 @@ export const JOURNEES_DU_PLEIN = 5;
 
 /** Mamie rappelle de refaire le plein quand il reste moins de Journées que ce seuil. */
 export const SEUIL_DU_RAPPEL = 2;
+
+/** Prix de base d'un équipement selon sa Qualité : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super. */
+export const PRIX_DE_L_EQUIPEMENT: Record<Qualite, number> = { simple: 100, bon: 250, super: 500 };
+
+/**
+ * Ce que l'équipement fait aux Jauges que le Soin fait remonter (facteur sur ses effets positifs).
+ * Sans équipement, le Soin reste possible, un peu moins efficace ; le super raccourcit en plus le Soin.
+ */
+export const EFFET_DE_L_EQUIPEMENT: Record<Qualite | 'aucune', number> = { aucune: 0.8, simple: 1, bon: 1.25, super: 1.25 };
