@@ -33,13 +33,14 @@ Détail : [« Boucle de jeu principale et besoins du bébé »](https://github.c
 - **4 Jauges** : énergie, satiété, propreté, amusement, en pourcentage. Elles ne bougent **qu'avec l'heure du Bébé** (les minutes consommées par les Soins), jamais pendant l'absence du Parent.
 - **Bien-être** = moyenne simple des 4 Jauges. Il **multiplie** l'Épanouissement gagné par chaque Soin.
 - **Épanouissement** sur **5 Domaines** : alimentation, hygiène, curiosité, langage, motricité. Le total est la somme des Domaines. Chaque Soin fait monter un ou deux Domaines.
+- **Selon le besoin** : Changer, le Pot, le Bain et Nourrir ne font progresser l'hygiène ou l'alimentation qu'à la mesure de ce qui manque à leur Jauge (rien si elle est pleine, tout le gain quand elle est bien entamée) : on ne gagne rien à changer un Bébé propre.
 - **Rendements décroissants** :
   - **Lassitude** : la 3ᵉ utilisation du même jouet ou livre dans la Journée rapporte au plus la moitié du gain ; elle s'efface en 2 Journées environ ;
   - un Domaine très développé progresse plus lentement.
 - **Personnalité** cachée, tirée au hasard à la Naissance : favorise un Domaine, en freine un autre. Le Parent la devine grâce aux **Petits bonheurs** (Domaine favorisé) et aux **bulles boudeuses** dans les Cases de Soin (Domaine freiné) ; les indices deviennent plus nets avec l'âge. Révélée à la Rentrée.
-- **Doudou préféré** caché parmi les doudous possédés, découvert pendant l'Imprévu « doudou perdu » (voir [section 4](#4-événements)).
+- **Doudou préféré** caché parmi les doudous possédés, découvert pendant l'Imprévu « doudou perdu » (voir [section 4](#4-événements)). Tant qu'il est caché, chaque doudou acheté a autant de chances que les autres d'être le préféré : en acheter élargit la recherche. Une fois découvert, il ne change plus.
 - **Alimentation adaptée à l'âge** : des portions par catégorie d'aliments et par jour selon l'âge (chiffres réinventés) ; les respecter donne un bonus en alimentation.
-- **Négligence** : ni mort, ni Bébé retiré, ni maladie. Une Jauge à 0 % donne une expression (pleurs, colère) et freine fortement l'Épanouissement. Rien d'autre.
+- **Négligence** : ni mort, ni Bébé retiré, ni maladie. Une Jauge à 0 % donne une expression (pleurs, colère) et freine fortement l'Épanouissement ; le frein s'installe progressivement dès qu'une Jauge devient basse (un Bébé épuisé n'apprend presque plus), pour qu'aucune stratégie n'ait intérêt à laisser une Jauge se vider. Rien d'autre.
 
 ---
 
@@ -76,13 +77,14 @@ Détail : [« Rythme du temps et durée des soins »](https://github.com/frocher
 | Coucher | 30 (rituel du soir) | 20 | termine la Journée |
 
 - Un Soin ne descend **jamais sous la moitié** de sa durée de base.
+- Jouer, la Sieste ou l'histoire longue **plus longtemps** : l'Épanouissement gagné croît comme la durée (jouer une heure vaut quatre jeux d'un quart d'heure), l'effet sur les Jauges moins vite. Enchaîner des Soins courts n'est donc pas plus rentable que prendre son temps.
 - La plupart des Soins consomment des objets ou demandent un équipement : réapprovisionner fait partie de la boucle.
 - **Déblocages** de Soins et d'options par Première fois ou par âge (voir [section 5](#5-progression)).
 - **Seul accélérateur** : les Soins raccourcis (Premières fois, équipement super). Pas de Journée bonus ni de « rythme libre ».
 
 ### 3.4 Coucher et Journée suivante
 
-- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**).
+- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**). Couché avant 20 h, le Bébé vit endormi les heures qui restaient : ses Jauges (hors énergie) baissent pendant ce temps, **deux fois moins vite** qu'éveillé.
 - Un Coucher **bâclé** (sans soins du soir), forcé par 20 h, ou forcé par une Journée laissée inachevée jusqu'au lendemain réel, fait démarrer la Journée suivante avec moins d'énergie.
 - Une fois le Bébé couché, la Journée suivante est jouable **le lendemain réel à 4 h, heure locale**.
 - Une Journée laissée en plan se reprend telle quelle le même jour réel. Si le Parent revient le lendemain après 4 h, elle se termine par un Coucher forcé et une nouvelle Journée commence.
@@ -99,9 +101,11 @@ Un **Événement** est soit un **Imprévu** (demande un Soin), soit un **Petit b
 
 ### 4.1 Déclenchement
 
-- Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie.
-- Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne.
+- Après chaque Soin, un tirage (hasard à graine) parmi les Événements dont la **condition** est remplie. Un Imprévu qui suit un Soin précis (couche sale après Nourrir…) a sa chance à chaque fois ; les autres (pleurs du soir, poussée dentaire, doudou perdu, grosse colère) arrivent **avec le temps** : leur chance croît avec la durée du Soin, comme celle des Petits bonheurs, pour qu'enchaîner des Soins courts n'en attire pas davantage.
+- Au plus **2 Imprévus** par Journée ; cible **1 à 2 Imprévus** par Journée en moyenne pour un Parent qui y répond (voir [section 16](#16-calibrage)).
 - Environ **un Petit bonheur toutes les 2 Journées**, hors de cette cible. Le tirage favorise le Petit bonheur du Domaine favorisé par la Personnalité.
+- **Aucun Événement pendant la première Journée**, que guide Mamie : le Parent découvre les Soins au calme.
+- Un Imprévu n'est tiré que si le Soin qui y répond est **possible à ce moment-là** (débloqué, consommable en stock, assez de temps avant 20 h) : jamais d'Imprévu sans réponse possible.
 
 ### 4.2 Imprévus
 
@@ -149,7 +153,7 @@ Détail : [« Premières fois, Stades et Rentrée »](https://github.com/frocher
 
 ### 5.1 Premières fois
 
-Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un âge minimum. **Jamais ratée**, seulement retardée. L'Album note l'âge, avec « **en avance !** » si elle arrive dans les 2 semaines suivant l'âge minimum. Chacune donne une **prime de Sous** et sa propre **Case** en grand format.
+Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un âge minimum. **Jamais ratée**, seulement retardée : passé l'âge minimum, le seuil baisse peu à peu et s'efface **4 mois** plus tard. L'Album note l'âge, avec « **en avance !** » si elle arrive dans les 2 semaines suivant l'âge minimum. Chacune donne une **prime de Sous** et sa propre **Case** en grand format.
 
 | Première fois | Condition | Débloque |
 |---|---|---|
@@ -169,7 +173,9 @@ Chacune demande un seuil d'Épanouissement (dans un Domaine ou au total) et un �
 | Première phrase | langage, dès 24 mois | histoires longues |
 | Propre le jour | hygiène, dès 30 mois | culottes à la place des couches |
 
-Déblocages par âge : aliments dès 6 mois, lit à 18 mois.
+Déblocages par âge : aliments dès 6 mois, lit à 18 mois (le berceau devient alors trop petit : il faut un lit).
+
+Effets des déblocages : les **aliments en morceaux** (tout sauf le lait) font gagner davantage en alimentation ; la **marche en balade** fait gagner davantage en motricité pendant la Balade. Un équipement, des chaussures ou un objet hérités d'un aîné attendent leur déblocage pour servir.
 
 ### 5.2 Anniversaires
 
@@ -196,9 +202,9 @@ Détail : [« Monnaie, objets et boutique »](https://github.com/frocher/baby/is
   - **Allocation** : **100 Sous** à chaque nouvelle Journée ;
   - **prime de Première fois** ;
   - **prime de Rentrée**, plus forte selon la Mention.
-- **Repères** : une Journée de consommables coûte environ 70 Sous. Objets durables : environ 1 Allocation en simple, 2 à 3 en bon, 5 en super ; **+25 % par Stade**.
+- **Repères** : une Journée de consommables coûte environ 70 Sous. Objets durables : environ 1 Allocation en simple, 2 à 3 en bon, 4 à 6 en super (4 pour un jouet ou un livre, 6 pour l'équipement) ; **+25 % par Stade**.
 - **Colis de Mamie** : si un consommable essentiel (couches, lait, aliments) manque au début d'une Journée et que le Parent n'a pas de quoi le racheter, Mamie dépose un colis de dépannage, mis en scène par une Case. On n'est jamais bloqué.
-- **Météo** légère par Journée, qui suit les saisons du Bébé (une saison ≈ 6 Journées). Une tenue adaptée donne un bonus à la Balade ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade.
+- **Météo** légère par Journée, qui suit les saisons du Bébé (une saison ≈ 6 Journées). Une tenue adaptée donne un bonus à la Balade ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade. Une tenue est **adaptée** quand sa saison convient à la Météo du jour : neige → hiver ; pluie → automne ou hiver ; soleil → été ou printemps (hiver par un soleil d'hiver) ; nuages → la saison du Bébé. Le Bébé porte une tenue adaptée à sa taille s'il en possède une.
 - **Ni usure, ni péremption, ni revente, ni destruction.** On peut **ranger** un objet.
 - **Sous en fin de parcours** : aucune dépense ajoutée exprès pour les éponger. Avoir tout acheté est une petite victoire.
 
@@ -290,7 +296,7 @@ Détail : [« Catalogue des déblocages de Rentrée »](https://github.com/froch
 
 - À la Rentrée, le Bébé rejoint la **Famille** : son Album et son Bulletin de Rentrée restent consultables.
 - **On garde tout** : inventaire (équipement, jouets, livres, doudous, tenues, Trésors) et Sous ([ADR 0002](adr/0002-heritage-des-affaires-entre-bebes.md)).
-- Chaque nouveau Bébé reçoit seulement **un doudou neuf**, avec un Doudou préféré à découvrir.
+- Chaque nouveau Bébé reçoit seulement **un doudou neuf**, avec un Doudou préféré à découvrir. Si la Famille a déjà tous les doudous, il reçoit leur prix en Sous à la place.
 
 ---
 
@@ -326,7 +332,7 @@ Détail : [« Accueil du Parent »](https://github.com/frocher/baby/issues/18).
 
 ### 10.5 Naissances suivantes
 
-Même écran de Naissance, sans guidage ni Trousseau. Un doudou neuf, et une Case où l'aîné le plus récent de la Famille accueille le Bébé.
+Même écran de Naissance, sans guidage ni Trousseau. Un doudou neuf, et une Case où l'aîné le plus récent de la Famille accueille le Bébé. Une seule Journée à la fois : la première Journée du Bébé suivant s'ouvre le lendemain réel de la Rentrée de son aîné, à 4 h (sans Coucher forcé ni Semaines de plus).
 
 ---
 
@@ -343,7 +349,7 @@ Détail : [« Écrans et navigation »](https://github.com/frocher/baby/issues/1
 
   Un Soin sans option se fait en un seul toucher. La feuille se ferme aussi par un bouton.
 - **Ordinateur** (≥ 900 px) : rail de navigation à gauche, Planche au centre, panneau de Soins permanent à droite (mêmes deux étapes).
-- **Album** : Premières fois (avec leur Case), courbe de croissance, Doudou préféré découvert, souvenirs, Case de naissance. **Famille** : les anciens Bébés, leur Album, leur Bulletin, les Trésors de famille.
+- **Album** : Premières fois (avec leur Case), courbe de croissance, Doudou préféré découvert, souvenirs (le premier Petit bonheur de chaque sorte, avec sa Case et l'âge du Bébé), Case de naissance. **Famille** : les anciens Bébés, leur Album, leur Bulletin, les Trésors de famille.
 
 ---
 
@@ -380,7 +386,7 @@ Détail : [« Style graphique du bébé »](https://github.com/frocher/baby/issu
 - Une Case montre l'heure et le nom du Soin ou de l'Événement (récitatif), l'expression du Bébé, sa bulle, la voix off du Parent, parfois une onomatopée. Les cris s'affichent dans des **bulles hérissées**.
 - Les bulles suivent le langage du Stade : **babillage avant 12 mois**, mots ensuite, phrases après « Première phrase ».
 - Pour chaque Soin et chaque Stade : au moins **6 voix off et 6 bulles**, plus une bulle **enthousiaste** et une bulle **boudeuse** par Domaine lié (indices de Personnalité). Pas de voix off répétée dans la même Journée.
-- Événements et Cases spéciales : 3 variantes.
+- Événements et Cases spéciales : 3 variantes (de bulle, pour chaque langage — babillage, mots, phrases — que le Bébé peut parler aux Stades où ils arrivent ; de voix off).
 - Chaque scène a une **courte description** pour les lecteurs d'écran.
 
 ---
@@ -455,7 +461,7 @@ Détail : [« Architecture technique »](https://github.com/frocher/baby/issues/
 
 **Distribution** : **PWA** installable et hors ligne (service worker qui met en cache le code et les images) ; **GitHub Pages** déployé par une GitHub Action ; domaine `bebeencases.com`.
 
-**i18n** : tous les textes dans des **catalogues ICU** via FormatJS (`react-intl`), avec extraction automatique ; accord au genre du Bébé et pluriels. Aucun texte en dur.
+**i18n** : tous les textes dans des **catalogues ICU** via FormatJS (`react-intl`), avec extraction automatique (un test relève les identifiants écrits dans l'interface et ceux que le moteur émet, et les confronte au catalogue) ; accord au genre du Bébé et pluriels. Aucun texte en dur.
 
 ---
 
@@ -475,19 +481,19 @@ Détail : [« Cibles de calibrage et profils de Parent »](https://github.com/fr
 | Négligent | 4 à 6 Soins, toujours les mêmes ; une Jauge toujours oubliée ; n'achète que le nécessaire |
 
 **Cibles**
-- **Mérite** : l'Optimiseur dépasse l'Appliqué d'au plus **15 %** d'Épanouissement total, et obtient une Mention de plus dans moins de 20 % des parties.
-- **Pas de Soin miracle** : répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée. L'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents et 6 Soins distincts.
+- **Mérite** : l'Optimiseur dépasse l'Appliqué d'au plus **15 %** d'Épanouissement total, et obtient **deux** Mentions de plus que l'Appliqué dans moins de 20 % des parties (une Mention d'écart est attendue : l'Optimiseur est « Prêt à conquérir le monde » presque toujours, l'Appliqué une fois sur deux).
+- **Pas de Soin miracle** : répéter un seul Soin, ou un seul jouet ou livre super (son Domaine principal compris), rapporte moins de la moitié d'une Journée variée. L'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents dès qu'il en possède 3, ce qui arrive au plus tard à sa 12ᵉ Journée (le premier Bébé n'en reçoit aucun dans le Trousseau : ils s'achètent avec les premiers Sous) ; il donne chaque Journée au moins 6 Soins distincts.
 - **Personnalité lisible** : chez l'Appliqué, le Domaine favorisé termine en tête et le freiné en dernier dans ~70 % des enfances.
-- **Plafond de l'héritage** : un Appliqué tout équipé en super gagne au plus **10 %** de plus qu'avec le Trousseau, jamais plus d'une Mention au-dessus.
+- **Plafond de l'héritage** : un Appliqué tout équipé en super gagne au plus **10 %** de plus qu'avec le Trousseau, jamais plus d'une Mention au-dessus (sur les mêmes 500 graines).
 - **Premières fois** : l'Appliqué et le Distrait les atteignent toutes ; le Négligent au moins 13 sur 15. Âge par rapport au minimum : Appliqué dans le mois dans ≥ 80 % des cas ; Distrait 1 à 3 mois plus tard ; Négligent 3 à 6 mois plus tard. « En avance ! » : environ une fois sur deux pour l'Appliqué, presque toujours pour l'Optimiseur.
 - **Mentions** : Optimiseur « Prêt à conquérir le monde » ≥ 90 % ; Appliqué « Prêt à conquérir le monde » 40-60 %, sinon « Plein de curiosité » ; Distrait « Bien dans ses chaussons » ≥ 60 % ; Négligent « À son rythme » ≥ 70 %.
-- **Bien-être moyen** : 75-90 % (Optimiseur, Appliqué), 50-65 % (Distrait), 30-45 % (Négligent). Une Jauge à 0 % jamais chez l'Appliqué, dans moins de 10 % des Journées du Distrait.
-- **Rythme** : Appliqué 18 à 24 Soins et ≥ 90 % des 720 minutes ; siestes 2 à 3 par Journée au premier Stade, une au dernier.
+- **Bien-être moyen** : 75-90 % (Optimiseur, Appliqué), 50-65 % (Distrait), 30-45 % (Négligent). Une Jauge à 0 % jamais chez l'Appliqué, dans au plus 8 % des Journées de l'Optimiseur (laisser une Jauge se vider ne doit pas être une stratégie ; ce plancher et le plafond de 90 % de Bien-être tirent en sens contraires : moins de Jauges à 0 demande plus d'énergie, donc plus de Bien-être), dans moins de 10 % des Journées du Distrait.
+- **Rythme** : Appliqué 18 à 24 Soins et ≥ 90 % des 720 minutes ; siestes 2 à 3 par Journée au premier Stade, une au dernier. Optimiseur au plus 40 Soins par Journée : garde-fou contre l'enchaînement de Soins courts (il en donne environ 38 ; la durée des Soins est fixée par cette spec, et les règles essayées pour descendre vers 30 lui retiraient tout avantage sur l'Appliqué).
 - **Économie** : Appliqué, un objet durable super environ toutes les 5 Journées ; à la première Rentrée, équipement essentiel tout en bon et environ la moitié en super. Colis de Mamie : jamais pour l'Appliqué ni l'Optimiseur, ≤ 5 % des Journées du Distrait.
 - **Lassitude** : 3ᵉ utilisation dans la Journée ≤ moitié du gain ; effacée en ~2 Journées.
-- **Événements** : 1 à 2 Imprévus par Journée en moyenne ; réveil nocturne au plus une Journée sur 5 ; 2 à 4 « doudou perdu » par enfance.
+- **Événements** : 1 à 2 Imprévus par Journée en moyenne et 2 à 4 « doudou perdu » par enfance, chez l'Appliqué comme chez l'Optimiseur ; réveil nocturne au plus une Journée sur 5. Le Distrait et le Négligent en vivent moins : ils laissent les Imprévus en attente, et un seul attend à la fois.
 
-**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois ; seuils des Mentions ; probabilités des Événements ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; portions alimentaires par âge.
+**Valeurs réglées par le simulateur** (non fixées par cette spec) : vitesse de baisse des Jauges (et pendant le sommeil d'un Coucher avant 20 h) et effet de chaque Soin ; gains d'Épanouissement par Soin et Domaine, et écart de Jauge qui donne le gain entier aux Soins « selon le besoin » ; force du multiplicateur de Bien-être ; rendements décroissants ; effet de la Personnalité ; seuils des Premières fois et délai où ils s'effacent (4 mois) ; seuils des Mentions ; probabilités des Événements ; seuils de déclenchement des Imprévus (amusement des pleurs du soir, énergie de la grosse colère, fenêtre de la poussée dentaire) ; seuil de Bien-être des scènes « grognon » ; niveau d'une Jauge basse où le frein commence ; accélération de la baisse d'une Jauge pendant un Imprévu en attente et bonus de réponse immédiate ; malus d'énergie (Coucher bâclé, réveil nocturne) ; prix exacts ; montants des primes (Première fois, Rentrée, Cadeau de remplacement) ; bonus de Qualité ; baisse du gain des jouets d'un Stade passé ; bonus de tenue adaptée et de Doudou préféré ; bonus des aliments en morceaux et de la marche en balade ; portions alimentaires par âge.
 
 ---
 

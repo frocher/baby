@@ -1,146 +1,207 @@
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
-  dureeDuSoin,
-  SOINS_DISPONIBLES,
-  soinPossible,
+  PRIME_DE_PREMIERE_FOIS,
   type Bebe,
   type Case,
   type EtatPartie,
-  type Jauges,
 } from '../engine';
-import { useJeu } from '../etat/store';
-import { valeursHeure } from './heure';
+import { expressionDuFilet } from './cases/filet';
+import { Illustration, portraitDe } from './cases/Illustration';
+import { formatDeLaScene } from './cases/manifeste';
+import { presentationDeLaCase } from './cases/presentation';
+import { recitatifDeLaCase, texteDeLaCase } from './cases/texte';
+import { useAnnoncerLesAjouts } from './accessibilite/Annonces';
+import { Feuille } from './accessibilite/Feuille';
+import { ChoixDeSoin } from './ChoixDeSoin';
+import { useEcranOrdinateur } from './ecran';
+import { EnTete } from './EnTete';
+import { RappelDeMamie, RepliqueDuPremierEvenement } from './Mamie';
+import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
+import { valeursDuBebe, valeursDeLOuverture } from './valeurs';
 
-const JAUGES: { nom: keyof Jauges; icone: string }[] = [
-  { nom: 'energie', icone: '⚡' },
-  { nom: 'satiete', icone: '🍼' },
-  { nom: 'proprete', icone: '🫧' },
-  { nom: 'amusement', icone: '🧸' },
-];
-
-export function EcranJournee({ partie }: { partie: EtatPartie }) {
+export function EcranJournee({
+  partie,
+  navigation,
+  allerALaRentree,
+}: {
+  partie: EtatPartie;
+  navigation?: ReactNode;
+  /** Après la scène de Rentrée : vers la devinette et le Bulletin. */
+  allerALaRentree?: () => void;
+}) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Planche partie={partie} />
-      <PanneauSoins partie={partie} />
+      {navigation}
+      <Planche partie={partie} allerALaRentree={allerALaRentree} />
+      {!partie.rentree && partie.journee.apresLe === undefined && <Soins partie={partie} />}
     </div>
   );
 }
 
-function EnTete({ partie }: { partie: EtatPartie }) {
-  const intl = useIntl();
-  const { bebe, journee, jauges } = partie;
-  return (
-    <header className="en-tete">
-      <div className="identite">
-        <h1>{bebe.prenom}</h1>
-        <p>
-          <FormattedMessage
-            id="journee.repere"
-            values={{
-              age: <FormattedMessage id="bebe.age" values={{ semaines: bebe.ageSemaines, sexe: bebe.sexe }} />,
-              heure: (
-                <time data-testid="heure-bebe">
-                  <FormattedMessage id="heure" values={valeursHeure(journee.minute)} />
-                </time>
-              ),
-            }}
-          />
-        </p>
-      </div>
-      <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
-        {JAUGES.map(({ nom, icone }) => {
-          const pourcentage = Math.round(jauges[nom]);
-          const libelle = intl.formatMessage({ id: `jauge.${nom}` });
-          return (
-            <li key={nom} className="jauge">
-              <span aria-hidden="true">{icone}</span>
-              <span className="libelle">{libelle}</span>
-              <meter min={0} max={100} low={25} high={75} optimum={100} value={pourcentage} aria-hidden="true" />
-              <span className="pourcentage">
-                <FormattedMessage id="jauge.pourcentage" values={{ pourcentage }} />
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </header>
-  );
-}
-
-function Planche({ partie }: { partie: EtatPartie }) {
+function Planche({ partie, allerALaRentree }: { partie: EtatPartie; allerALaRentree?: () => void }) {
   const { journee, bebe } = partie;
+  const intl = useIntl();
+  useAnnoncerLesAjouts(journee.journal, (nouvelles) => nouvelles.map((c) => texteDeLaCase(intl, c, bebe)).join(' '));
   return (
-    <main className="planche">
+    <main className="planche" id="planche">
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelDeMamie partie={partie} />
+      <RepliqueDuPremierEvenement key={journee.jour} partie={partie} />
+      <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
         </p>
       )}
-      {/* Toujours montée, même vide : une région live insérée déjà remplie n'est pas annoncée. */}
-      <ol className="cases" aria-live="polite">
+      {/* Les nouvelles Cases sont annoncées par la région d'annonces, pas par la liste elle-même :
+          sinon la description de la scène, chargée après coup, serait relue. */}
+      <ol className="cases">
+        {journee.ouverture && (
+          <li className="case case-mamie format-paysage" data-testid="case-mamie" data-format="paysage">
+            <div className="texte-case">
+              <p className="recitatif">
+                <FormattedMessage id={journee.ouverture.recitatif} values={valeursDeLOuverture(partie)} />
+              </p>
+              <Illustration
+                scene={journee.ouverture.scene}
+                portrait={portraitDe(partie)}
+                expression="content"
+              />
+              <p className="bulle">
+                <FormattedMessage id={journee.ouverture.bulle} values={valeursDeLOuverture(partie)} />
+              </p>
+              <p className="voix-off">
+                <FormattedMessage id={journee.ouverture.voixOff} values={valeursDeLOuverture(partie)} />
+              </p>
+            </div>
+          </li>
+        )}
         {journee.journal.map((vignette, i) => (
-          <VueCase key={i} vignette={vignette} derniere={i === journee.journal.length - 1} bebe={bebe} />
+          <VueCase key={i} vignette={vignette} rang={i} partie={partie} />
         ))}
       </ol>
-      {journee.terminee && (
+      {journee.apresLe !== undefined && (
+        <p className="fin-journee" role="status" data-testid="premiere-journee-demain">
+          <FormattedMessage id="journee.demain" values={valeursDuBebe(bebe)} />
+        </p>
+      )}
+      {journee.terminee && !partie.rentree && (
         <p className="fin-journee" role="status">
           <FormattedMessage id="journee.finie" values={{ prenom: bebe.prenom }} />
         </p>
       )}
+      {partie.rentree && (
+        <p className="fin-journee">
+          <button type="button" className="principal" onClick={allerALaRentree}>
+            <FormattedMessage id={partie.rentree.etape === 'devinette' ? 'rentree.versLaDevinette' : 'rentree.versLeBulletin'} values={valeursDuBebe(bebe)} />
+          </button>
+        </p>
+      )}
+      <InvitationInstallation partie={partie} />
     </main>
   );
 }
 
-function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
-  const intl = useIntl();
-  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+function VueCase({ vignette, rang, partie }: { vignette: Case; rang: number; partie: EtatPartie }) {
+  const { bebe } = partie;
+  const valeurs = valeursDuBebe(bebe);
+  const premiereFois = vignette.premiereFois !== undefined;
+  const format = vignette.scene ? formatDeLaScene(vignette.scene) : premiereFois ? 'paysage' : 'carre';
+  const { large, derniere, bulle, onomatopee } = presentationDeLaCase(vignette, rang, partie.journee.journal.length);
+  const classes = [
+    'case',
+    'case-illustree',
+    `format-${format}`,
+    premiereFois && 'case-grande case-premiere-fois',
+    large && format === 'carre' && 'case-large',
+    derniere && 'case-derniere',
+  ];
   return (
-    <li className={derniere ? 'case case-derniere' : 'case'} data-testid="case">
-      <p className="recitatif">
-        <FormattedMessage
-          id="case.recitatif"
-          values={{
-            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-            soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
-          }}
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case" data-scene={vignette.scene} data-format={format}>
+      {/* Ordre de lecture : le cartouche, puis la scène (placée en fond par le CSS), puis le texte. */}
+      <div className="texte-case">
+        <RecitatifDeCase vignette={vignette} bebe={bebe} />
+        <Illustration
+          scene={vignette.scene}
+          portrait={portraitDe(partie)}
+          expression={expressionDuFilet(vignette)}
         />
-      </p>
-      <p className="bulle">
-        <FormattedMessage id={vignette.bulle} values={valeurs} />
-      </p>
-      <p className="voix-off">
-        <FormattedMessage id={vignette.voixOff} values={valeurs} />
-      </p>
+        {vignette.expression !== 'content' && (
+          <p className={`expression expression-${vignette.expression}`}>
+            <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
+          </p>
+        )}
+        <p className={bulle === 'cri' ? 'bulle bulle-cri' : 'bulle'}>
+          <FormattedMessage id={vignette.bulle} values={valeurs} />
+        </p>
+        {onomatopee && (
+          <p className="onomatopee" aria-hidden="true">
+            <FormattedMessage id={onomatopee} />
+          </p>
+        )}
+        <p className="voix-off">
+          <FormattedMessage id={vignette.voixOff} values={valeurs} />
+        </p>
+      </div>
     </li>
   );
 }
 
-function PanneauSoins({ partie }: { partie: EtatPartie }) {
-  const soigner = useJeu((s) => s.soigner);
+/** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
+export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
+  const intl = useIntl();
+  const valeurs = valeursDuBebe(bebe);
+  if (vignette.premiereFois) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage
+          id="premiereFois.annonce"
+          values={{ titre: intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs) }}
+        />{' '}
+        <span className="prime">
+          <FormattedMessage id="premiereFois.prime" values={{ sous: PRIME_DE_PREMIERE_FOIS }} />
+        </span>
+      </p>
+    );
+  }
+  return <p className="recitatif">{recitatifDeLaCase(intl, vignette, bebe)}</p>;
+}
+
+/** Sur ordinateur, le panneau de Soins est permanent ; sur mobile, une feuille montante l'ouvre. */
+function Soins({ partie }: { partie: EtatPartie }) {
+  const ordinateur = useEcranOrdinateur();
+  const [ouverte, setOuverte] = useState(false);
+  const titre = useId();
+
+  if (ordinateur) {
+    return (
+      <aside className="soins" aria-labelledby={titre}>
+        <h2 id={titre}>
+          <FormattedMessage id="soins.titre" />
+        </h2>
+        <ChoixDeSoin partie={partie} />
+      </aside>
+    );
+  }
   return (
-    <nav className="soins" aria-labelledby="titre-soins">
-      <h2 id="titre-soins">
-        <FormattedMessage id="soins.titre" />
-      </h2>
-      <ul>
-        {SOINS_DISPONIBLES.map((soin) => (
-          <li key={soin}>
-            <button type="button" disabled={!soinPossible(partie, soin)} onClick={() => void soigner(soin)}>
-              <span className="nom-soin">
-                <FormattedMessage id={`soin.${soin}`} />
-              </span>
-              <span className="duree-soin">
-                <FormattedMessage id="soin.duree" values={{ duree: dureeDuSoin(soin) }} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      {/* Toujours monté : la feuille lui rend le focus en se fermant. */}
+      <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
+        <FormattedMessage id="soins.ajouter" />
+      </button>
+      <Feuille
+        ouverte={ouverte}
+        fermer={() => setOuverte(false)}
+        className="feuille-soins"
+        titre={<FormattedMessage id="soins.titre" />}
+        boutonFermer={<FormattedMessage id="soins.fermer" />}
+      >
+        <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
+      </Feuille>
+    </>
   );
 }

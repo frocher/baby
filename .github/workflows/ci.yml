@@ -12,6 +12,8 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # Le calibrage (500 enfances par profil) prend à lui seul plus de 10 min.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -21,6 +23,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Simulateur : 500 enfances par profil ; échoue si une cible de calibrage casse.
+      - run: npm run calibrage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapport-de-calibrage
+          path: test-results/calibrage.txt
+          retention-days: 30
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7

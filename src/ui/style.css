@@ -1,4 +1,7 @@
 :root {
+  /* Lettrage BD des Cases ; « police lisible » le remplace par une police sans empattement. */
+  --police-lisible: 'Atkinson Hyperlegible', Verdana, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lettrage: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Relief', system-ui, sans-serif;
   --papier: #fdf6ec;
   --encre: #1f1a17;
   --encre-douce: #4a403a;
@@ -13,6 +16,27 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Taille du texte (#39) : tout est en rem, la Planche passe donc à moins de Cases par rangée. */
+html[data-taille='grand'] {
+  font-size: 125%;
+}
+
+html[data-taille='tresGrand'] {
+  font-size: 150%;
+}
+
+html[data-police='lisible'] {
+  --lettrage: var(--police-lisible);
+}
+
+html[data-police='lisible'] body {
+  font-family: var(--police-lisible);
+}
+
+.case {
+  font-family: var(--lettrage);
 }
 
 body {
@@ -104,6 +128,8 @@ button:disabled {
   min-height: 44px;
 }
 
+.naissance button.principal,
+.accueil button.principal,
 .naissance button[type='submit'] {
   background: var(--accent);
   border-color: var(--accent);
@@ -111,18 +137,20 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Journée */
+/* Journée : en-tête, Planche, barre d'onglets en bas et bouton « ＋ Soin » sur mobile */
 .journee {
   display: grid;
   grid-template-areas:
     'en-tete'
-    'planche'
-    'soins';
+    'planche';
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
+  padding-bottom: 4rem;
 }
 
 .en-tete {
   grid-area: en-tete;
+  min-width: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -145,7 +173,9 @@ button:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(9rem, 1fr));
+  /* Deux colonnes si la place le permet ; une seule en très grand texte sur mobile. */
+  flex: 0 1 24rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.25rem 1rem;
 }
 
@@ -164,6 +194,7 @@ button:disabled {
 
 .pourcentage {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .planche {
@@ -237,30 +268,120 @@ button:disabled {
   font-style: italic;
 }
 
-.soins {
-  grid-area: soins;
-  position: sticky;
-  bottom: 0;
-  padding: 0.75rem 1rem;
+.expression {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  font-weight: 600;
+}
+
+.navigation {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
   background: var(--papier);
   border-top: 2px solid var(--encre);
 }
 
-.soins h2 {
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
+.navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-around;
 }
 
-.soins ul {
+.navigation a,
+.navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  min-width: 44px;
+  padding: 0 1rem;
+  color: var(--encre);
+  font-weight: 600;
+}
+
+.navigation button {
+  border: none;
+  background: none;
+  font: inherit;
+}
+
+.navigation a[aria-current='page'] {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 4px;
+}
+
+.ajouter-soin {
+  position: fixed;
+  right: 1rem;
+  bottom: 4.5rem;
+  z-index: 3;
+  padding: 0 1.25rem;
+  min-height: 3.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--encre);
+}
+
+/* Feuille modale (<dialog> natif) : collée en bas de l'écran. */
+.feuille {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  color: var(--encre);
+}
+
+.feuille::backdrop {
+  background: rgb(31 26 23 / 0.35);
+}
+
+.feuille-soins {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 4;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--papier);
+  border-top: 3px solid var(--encre);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2);
+}
+
+.feuille-en-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.feuille-en-tete button {
+  padding: 0 0.75rem;
+}
+
+.soins h2,
+.feuille-soins h2 {
+  font-size: 1rem;
+}
+
+.grille-soins {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   gap: 0.5rem;
 }
 
-.soins button {
+.grille-soins button {
   width: 100%;
   display: grid;
   padding: 0.25rem 0.5rem;
@@ -275,34 +396,890 @@ button:disabled {
   color: var(--encre-douce);
 }
 
-@media (min-width: 900px) {
-  .journee {
-    grid-template-columns: 1fr 16rem;
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      'en-tete en-tete'
-      'planche soins';
+.options-soin {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.options-soin h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.options-soin fieldset {
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.options-soin .choix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+
+.valider-soin {
+  padding: 0.25rem 0.75rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.valider-soin:disabled {
+  color: var(--encre-douce);
+}
+
+/* Sous et Boutique */
+.sous {
+  font-weight: 700;
+}
+
+.bulle-mamie {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  border-radius: 1.25rem;
+  font-style: italic;
+}
+
+.boutique h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.rayon-en-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.refaire-le-plein {
+  padding: 0 1rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.emplacement h4 {
+  margin: 0.75rem 0 0;
+}
+
+.qualite-utilisee {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.rayon {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+.article {
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.article h4,
+.article h5,
+.article p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.article .lot,
+.article .qualite {
+  font-size: 0.8125rem;
+  color: var(--encre-douce);
+}
+
+.article .restantes,
+.article .possede {
+  font-weight: 600;
+}
+
+.article button {
+  margin-top: auto;
+}
+
+/* Mobile : les 5 onglets se partagent la largeur. Avec une police de repli plus large
+   (Linux, certains Android), un libellé passe à la ligne dans son onglet au lieu de
+   pousser « Réglages » hors de l'écran. */
+@media (max-width: 899px) {
+  .navigation li {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
-  .soins {
-    position: static;
-    border-top: none;
-    border-left: 2px solid var(--encre);
-  }
-
-  .soins ul {
-    grid-template-columns: 1fr;
+  .navigation button {
+    width: 100%;
+    padding: 0 0.25rem;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .case-derniere {
-    animation: pose 200ms ease-out;
+/* Très grand texte sur mobile : les onglets passent sur deux rangées plutôt que de déborder. */
+@media (max-width: 899px) {
+  html[data-taille='tresGrand'] .navigation ul {
+    flex-wrap: wrap;
   }
 
-  @keyframes pose {
-    from {
-      opacity: 0;
-    }
+  html[data-taille='tresGrand'] .navigation li {
+    flex: 1 1 40%;
   }
+
+  html[data-taille='tresGrand'] .navigation button {
+    width: 100%;
+  }
+
+  html[data-taille='tresGrand'] .journee {
+    padding-bottom: 7.5rem;
+  }
+
+  html[data-taille='tresGrand'] .ajouter-soin {
+    bottom: 7.75rem;
+  }
+}
+
+/* Ordinateur : rail à gauche, Planche au centre, panneau de Soins permanent à droite */
+@media (min-width: 900px) {
+  .journee {
+    grid-template-columns: 9rem 1fr 18rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'en-tete en-tete en-tete'
+      'navigation planche soins';
+    padding-bottom: 0;
+  }
+
+  .navigation {
+    grid-area: navigation;
+    position: static;
+    border-top: none;
+    border-right: 2px solid var(--encre);
+  }
+
+  .navigation ul {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0.75rem 0;
+  }
+
+  .navigation button {
+    justify-content: flex-start;
+  }
+
+  .ecran-boutique {
+    grid-template-columns: 9rem 1fr;
+    grid-template-areas:
+      'en-tete en-tete'
+      'navigation planche';
+  }
+
+  .soins {
+    grid-area: soins;
+    padding: 0.75rem 1rem;
+    border-left: 2px solid var(--encre);
+  }
+
+  .soins h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .grille-soins {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Animations (#39) : le CSS ne lit jamais prefers-reduced-motion, seulement data-mouvement
+   posé sur <html> par useAffichage (l'appareil par défaut, ou le réglage manuel).
+   En mouvement réduit, les Cases arrivent en fondu ; rien ne secoue ni ne clignote. */
+html[data-mouvement='normal'] .case-derniere {
+  animation: pose 260ms ease-out;
+}
+
+html[data-mouvement='reduit'] .case-derniere {
+  animation: fondu 200ms ease-out;
+}
+
+html[data-mouvement='reduit'] *,
+html[data-mouvement='reduit'] ::before,
+html[data-mouvement='reduit'] ::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
+}
+
+@keyframes pose {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) rotate(-1.5deg) scale(0.96);
+  }
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Accueil (#35) */
+.accueil {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.accueil h1 {
+  font-size: 2.25rem;
+}
+
+button.lien {
+  min-height: 44px;
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+}
+
+.case-ouverture {
+  min-height: 14rem;
+  justify-content: center;
+}
+
+/* Le Bébé hors Case : 4 calques empilés */
+.apercu-bebe {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background: #fff;
+  border: 3px solid var(--encre);
+}
+
+.apercu-bebe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.champ-prenom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.de {
+  font-size: 1.25rem;
+}
+
+.nuancier {
+  flex-wrap: wrap;
+}
+
+.pastille {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.pastille input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pastille span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #0003;
+}
+
+.pastille input:checked + span {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.pastille input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.confirmation {
+  display: grid;
+  gap: 1rem;
+}
+
+.confirmation .actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Mamie */
+.case-mamie {
+  grid-column: 1 / -1;
+  min-height: 0;
+  background: #e8f0e4;
+}
+
+.mamie-conseil:empty {
+  display: none;
+}
+
+.mamie-conseil,
+.mamie-replique {
+  margin: 0 0 0.5rem;
+  font-style: italic;
+}
+
+.grille-soins button.soin-conseille {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* Imprévu en attente (#31) : l'annonce au-dessus de la grille, le Soin qui y répond cerclé de pointillés. */
+.imprevu-en-attente:empty {
+  display: none;
+}
+
+.imprevu-en-attente {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.grille-soins button.soin-imprevu {
+  border: 3px dashed var(--accent);
+}
+
+/* Navigation entre écrans : des boutons, mêmes styles que les onglets */
+.navigation button {
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: none;
+  background: none;
+  font-weight: 600;
+}
+
+.navigation button[aria-current='page'] {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 4px;
+}
+
+.album,
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.titre-choix {
+  margin: 0;
+  font-weight: 600;
+}
+
+.reglage {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Son (#38) */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.visuellement-cache * {
+  margin: 0;
+}
+
+.bouton-son {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 1.25rem;
+  background: none;
+  border: 2px solid var(--encre);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.credits {
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.credits summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.credits h2 {
+  font-size: 1rem;
+}
+
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Réglages */
+.reglages {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.reglages > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-reglages {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.section-reglages p {
+  margin: 0;
+}
+
+.refus {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.confirmation p {
+  flex-basis: 100%;
+}
+
+button.lien {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  color: var(--encre-douce);
+  justify-self: center;
+}
+
+/* Sauvegarde côté Parent */
+.rappel-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 2px dashed var(--encre);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rappel-export p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.case-speciale {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 1rem;
+}
+
+.case-speciale h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Sur la scène de fin du premier Coucher, l'astuce garde un fond opaque, comme la voix off. */
+.case-speciale .astuce {
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+}
+
+.import {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 0.5rem;
+}
+
+.import > label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.section-reglages .bouton-son {
+  margin-left: 0;
+}
+
+/* Cases illustrées (#36) : la scène en fond, le texte HTML par-dessus. Le format est un
+   minimum (aspect-ratio) : un texte long agrandit la Case au lieu d'être coupé. */
+.case-illustree,
+.case-mamie.format-paysage,
+.case-naissance.format-paysage,
+.case-ouverture.format-paysage,
+.case-speciale {
+  padding: 0.5rem;
+  /* min-height auto, sans overflow: hidden : sinon aspect-ratio n'est plus un minimum et le texte est coupé */
+  min-height: auto;
+  isolation: isolate;
+}
+
+.format-carre {
+  aspect-ratio: 1;
+}
+
+.format-portrait {
+  aspect-ratio: 3 / 4;
+}
+
+.format-paysage {
+  aspect-ratio: 16 / 9;
+}
+
+.illustration {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--fond-case);
+}
+
+/* Une Case sur quatre s'élargit sur toute la rangée : la scène carrée est recadrée. */
+.case-large {
+  grid-column: 1 / -1;
+  aspect-ratio: 2 / 1;
+}
+
+/* Les Événements ont des Cases hautes. */
+.format-portrait {
+  grid-row: span 2;
+}
+
+.illustration .scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.filet .apercu-bebe {
+  width: auto;
+  height: 100%;
+  background: none;
+  border: 0;
+}
+
+.texte-case {
+  display: contents;
+}
+
+.case-illustree .recitatif,
+.case-illustree .voix-off {
+  font-size: 0.8125rem;
+}
+
+.onomatopee {
+  align-self: flex-start;
+  padding-left: 0.5rem;
+  margin: auto 0 !important;
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: #fff;
+  -webkit-text-stroke: 1.5px var(--encre);
+  transform: rotate(-8deg);
+}
+
+/* Les cris s'affichent dans des bulles hérissées. */
+.bulle-cri {
+  border-radius: 0;
+  border: 0;
+  padding: 0.875rem 1.25rem;
+  background: var(--encre);
+  clip-path: polygon(
+    0% 15%, 12% 20%, 10% 0%, 28% 14%, 40% 0%, 50% 14%, 64% 0%, 72% 16%, 90% 2%, 88% 22%, 100% 20%,
+    92% 40%, 100% 55%, 90% 66%, 100% 86%, 82% 80%, 76% 100%, 62% 84%, 50% 100%, 38% 84%, 24% 100%,
+    20% 82%, 2% 92%, 8% 70%, 0% 58%, 8% 42%
+  );
+  color: #fff;
+}
+
+/* Premières fois et anniversaires : grandes Cases, sur toute la largeur de la Planche */
+.case-grande {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  max-height: 22rem;
+  min-height: 10rem;
+  justify-content: center;
+  background: #fffaf0;
+}
+
+.case-grande .bulle {
+  font-size: 1.5rem;
+}
+
+.case-premiere-fois .recitatif {
+  background: var(--accent);
+  color: #fff;
+}
+
+.prime {
+  margin-left: 0.25rem;
+  font-weight: 400;
+}
+
+/* Album */
+.album {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.album > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.album h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.75rem;
+}
+
+.album-premieres-fois {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Les souvenirs : des Cases hautes, comme les Événements dans la Planche. */
+.album-souvenirs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.album-souvenirs .format-portrait {
+  grid-row: auto;
+}
+
+.album-vide {
+  color: var(--encre-douce);
+  font-style: italic;
+}
+
+.album-premieres-fois .case-grande {
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+.age-premiere-fois {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  background: #fff;
+  border: 2px solid var(--encre);
+  font-style: italic;
+}
+
+.en-avance {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.album-a-venir {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--encre-douce);
+}
+
+.bientot {
+  font-style: italic;
+}
+
+.courbe-croissance {
+  width: 100%;
+  height: 10rem;
+  display: block;
+}
+
+.fond-courbe {
+  fill: #fff;
+  stroke: var(--encre);
+  stroke-width: 0.5;
+}
+
+.repere-courbe {
+  stroke: var(--encre-douce);
+  stroke-width: 0.3;
+  stroke-dasharray: 2 2;
+}
+
+.trace-courbe {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.legende-courbe {
+  margin: 0.5rem 0 0;
+}
+
+/* Grandes Cases illustrées (Premières fois) : la scène 16:9 est recadrée en hauteur. */
+.case-grande.case-illustree {
+  aspect-ratio: auto;
+  max-height: none;
+  min-height: min(22rem, 56vw);
+}
+
+/* Objets du Bébé (#30) : Coloris de tenue, Météo. */
+.coloris select {
+  min-height: 44px;
+  min-width: 44px;
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--encre);
+}
+
+.meteo {
+  margin: 0;
+}
+
+/* Rentrée, Bulletin et Famille (#34) */
+.rentree,
+.famille {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.devinette {
+  display: grid;
+  gap: 1rem;
+}
+
+.bulletin {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bulletin h3 {
+  font-size: 1rem;
+  margin: 0.75rem 0 0;
+}
+
+.bulletin .mention {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bulletin ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.paquets ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.paquet-ouvert {
+  padding: 0.75rem 1rem;
+  border: 0.125rem dashed currentColor;
+  border-radius: 0.75rem;
+}
+
+.famille-bebes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.famille details > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.collection-complete {
+  font-weight: 700;
 }

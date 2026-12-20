@@ -17,7 +17,7 @@ Une tranche d'âge du **Bébé** (0-6, 6-12, 12-18 et 18-36 mois), avec sa propr
 _À éviter_ : niveau, phase, âge (pour la tranche)
 
 **Jauge** :
-Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**.
+Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**. Changer, le Pot, le Bain et Nourrir ne font progresser l'**Épanouissement** qu'à la mesure de ce qui manque à leur jauge. Une jauge basse freine l'**Épanouissement**, de plus en plus fort jusqu'à 0 %.
 _À éviter_ : stat, besoin, indicateur
 
 **Bien-être** :
@@ -33,7 +33,7 @@ Une des cinq parts de l'**Épanouissement** : alimentation, hygiène, curiosité
 _À éviter_ : axe d'éveil, compétence, aptitude, marche (remplacé par motricité)
 
 **Première fois** :
-Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Épanouissement** et d'âge. Une première fois peut débloquer de nouveaux **Soins** et reste dans l'**Album**.
+Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Épanouissement** et d'âge. Passé l'âge minimum, la condition d'**Épanouissement** s'efface peu à peu en 4 mois : une première fois n'est jamais ratée, seulement retardée. Une première fois peut débloquer de nouveaux **Soins** et reste dans l'**Album**.
 _À éviter_ : jalon, succès, achievement, étape
 
 **Personnalité** :
@@ -66,7 +66,7 @@ Une action du **Parent** sur le **Bébé** (nourrir, changer, bain, sieste, câl
 _À éviter_ : action, interaction, tâche
 
 **Coucher** :
-Le **Soin** qui termine la **Journée**. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
+Le **Soin** qui termine la **Journée**. Couché avant 20 h, le **Bébé** dort les heures restantes, pendant lesquelles ses **Jauges** (hors énergie) baissent deux fois moins vite. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
 
 **Événement** :
 Ce qui arrive au **Bébé** sans que le **Parent** l'ait choisi, et qui ajoute sa **Case** à la **Planche**. C'est soit un **Imprévu**, soit un **Petit bonheur**.
@@ -91,6 +91,18 @@ L'affichage du **Journal** d'une **Journée** sous forme de page de BD, qui se r
 Une vignette de la **Planche** : l'heure et le nom du **Soin** ou de l'**Événement** (dans un récitatif), le **Bébé** avec son expression, sa bulle, la voix off du **Parent** et parfois une onomatopée.
 _À éviter_ : carte, tuile, entrée
 
+**Case spéciale** :
+Une **Case** qui ne raconte ni un **Soin** ni un **Événement** : celle qui ouvre une **Journée** (**Trousseau de naissance**, accueil par l'aîné, anniversaire, veille de la **Rentrée**), le **Colis de Mamie**, la scène de **Rentrée**, la Case de naissance et celle d'une **Première fois**.
+_À éviter_ : événement (pour ces Cases), case bonus
+
+**Palier** :
+Le registre des bulles d'un **Soin** : le **Stade** du **Bébé**, ou « phrases » une fois la **Première fois** « Première phrase » vécue.
+_À éviter_ : niveau de langue, stade (quand on parle des phrases)
+
+**Parole** :
+La façon dont le **Bébé** parle dans les bulles des **Événements** et des **Cases spéciales** : babillage avant 12 mois, mots ensuite, phrases après « Première phrase ». Chaque **Palier** correspond à une parole.
+_À éviter_ : langage (c'est un **Domaine**)
+
 ## L'économie et les objets
 
 **Sous** :
@@ -110,7 +122,7 @@ Le niveau d'un équipement, d'un jouet ou d'un livre : simple, bon ou super. Un 
 _À éviter_ : étoiles, rareté, niveau
 
 **Trousseau de naissance** :
-Les objets offerts au premier **Bébé** du **Parent** pour démarrer. Les **Bébés** suivants héritent des affaires de la **Famille** et ne reçoivent qu'un doudou neuf.
+Les objets offerts au premier **Bébé** du **Parent** pour démarrer. Les **Bébés** suivants héritent des affaires de la **Famille** et ne reçoivent qu'un doudou neuf (ou son prix en **Sous** si la **Famille** a déjà tous les doudous).
 _À éviter_ : kit de départ, starter pack
 
 **Colis de Mamie** :
@@ -126,8 +138,12 @@ Une palette de couleurs pour les cheveux ou les tenues. Un coloris de cheveux se
 _À éviter_ : skin, teinte, thème
 
 **Cadeau de Rentrée** :
-Ce que le **Parent** ouvre à la **Rentrée**, tiré d'un catalogue réservé : un **Coloris**, un **Trésor de famille** ou un **Petit bonheur** de plus. Il ne s'achète jamais et ne rend aucun **Soin** plus efficace. Son nombre dépend de la **Mention** et de la **Personnalité** devinée.
+Ce que le **Parent** ouvre à la **Rentrée**, tiré d'un catalogue réservé : un **Coloris**, un **Trésor de famille** ou un **Petit bonheur** de plus. Il ne s'achète jamais et ne rend aucun **Soin** plus efficace. Son nombre dépend de la **Mention** et de la **Personnalité** devinée. Quand la **Famille** a reçu tout le catalogue, elle affiche « Collection complète ».
 _À éviter_ : récompense, loot, butin, déblocage
+
+**Cadeau de remplacement** :
+La prime de **Sous** qui remplace un **Cadeau de Rentrée** dû quand la **Famille** a déjà reçu tout le catalogue (« Collection complète »).
+_À éviter_ : lot de consolation
 
 **Météo** :
 Le temps qu'il fait pendant une **Journée**, selon la saison du **Bébé**. Une tenue adaptée rend la balade plus profitable ; une tenue inadaptée coûte un peu d'amusement, sans jamais rendre malade.
@@ -135,7 +151,7 @@ Le temps qu'il fait pendant une **Journée**, selon la saison du **Bébé**. Une
 ## Les souvenirs et la fin
 
 **Album** :
-L'historique permanent du **Bébé** : ses **Premières fois**, sa courbe de croissance et ses souvenirs.
+L'historique permanent du **Bébé** : sa Case de naissance, ses **Premières fois**, sa courbe de croissance, son **Doudou préféré** une fois découvert et ses souvenirs, le premier **Petit bonheur** de chaque sorte.
 _À éviter_ : historique, fiche, carnet
 
 **Rentrée** :
@@ -152,4 +168,4 @@ _À éviter_ : note, rang, uniforme, couleur
 
 **Famille** :
 L'ensemble des anciens **Bébés** du **Parent**, partis à la **Rentrée**, dont on peut encore consulter l'**Album** et le **Bulletin de Rentrée**.
-_À éviter_ : galerie, collection, historique
+_À éviter_ : galerie, collection (« Collection complète » ne parle que du catalogue des **Cadeaux de Rentrée**), historique
