@@ -241,3 +241,53 @@ Apports nouveaux ou divergents :
 - **École** : la couleur de l'uniforme reflète 4 niveaux d'éveil (très bon, bon, moyen, mauvais).
 - **Pass** : la monnaie payante permettait notamment de s'occuper du bébé **plusieurs fois par jour**, plus des vêtements, objets et options spéciaux.
 - **Fermeture** : le 30 juin 2014 (manque d'évolution et départ des joueurs).
+
+## Complément : vidéos YouTube (transcriptions lues via Chrome)
+
+Sources (transcriptions automatiques, parfois approximatives) :
+- [Let's play Babydow Part 1](https://www.youtube.com/watch?v=5Enu5NnkEi8) — visite commentée d'un compte (2013, EN).
+- [Sending Liliana and Lacie to school!](https://www.youtube.com/watch?v=iB1w2HA9Iog) — départ à l'école (EN).
+- [The Lost Media Story of Babydow (2009 to 2014)](https://www.youtube.com/watch?v=mwWlY6POQsQ) — rétrospective (EN).
+- [Comment bien éveiller un bébé ? Leçon n°2](https://www.youtube.com/watch?v=J0Hsw3TxGMk) — tutoriel joueur (2012, FR, transcription très bruitée).
+
+### Statistiques du bébé (confirmé par un écran réel)
+- **Bien-être (wellness)** en % = moyenne des 4 jauges : énergie 57, satiété 100, amusement 74, propreté 47 → 70 %. Confirme le lien jauges → bien-être.
+- **Éveil (overall growth)** = somme des 5 axes (hygiène, alimentation, marche, curiosité, langage), en points (milliers). Exemples : un bébé à 4 mois ≈ 1 400 points ; des bébés partis à l'école avec 11 435 et 12 337 points.
+- Le joueur peut **choisir d'investir un axe à la fois** (stratégie : langage d'abord, puis curiosité, puis marche).
+- **Courbes de croissance** taille et poids (ex. 61 cm / 5,5 kg), comparées à une courbe moyenne (au-dessus / dans / en dessous de la moyenne).
+- Date de naissance, ancienneté (jours de connexion) et points d'expérience du joueur affichés sur l'accueil.
+
+### Objets et inventaire
+- Chaque produit a une **qualité en étoiles** et un **état** (neuf → usé) ; les denrées ont une **fraîcheur**. Les joueurs privilégient les qualités moyennes à hautes (3 à 5 étoiles).
+- Catégories : lait / lait infantile, yaourts, fruits et légumes, viande et poisson (selon l'âge) ; couches, lingettes, lit, table à langer, livres (contes, fables), jouets (le tapis d'éveil aide la marche), accessoires de promenade (peu d'éveil), engrais, objets magiques (ex. sablier qui fait gagner du temps).
+- **Doudou** : chaque bébé a un doudou préféré (caché, à découvrir ; noté par les joueurs) ; **événement** occasionnel où le bébé perd son doudou et où il faut le chercher dans les menus.
+- **Animal de compagnie** (ex. chiot) associé au bébé.
+
+### Naissances et potager
+- Graines : **rose → fille**, **chou → garçon** (attente en temps réel avant la naissance) ; graine magique = naissance rapide. Engrais disponible.
+
+### Crèches et social
+- Accès à la crèche dès **8 semaines** : livres, jouets, aire de jeux extérieure, cantine ; petit bonus d'éveil grâce aux autres enfants.
+- Un joueur peut **ouvrir sa crèche après 30 jours d'ancienneté** : il fixe le prix d'inscription, achète salles et équipement, organise le plan.
+- **Boutiques privées** tenues par des joueurs (vêtements sur mesure, achetées surtout en Pass). Dressing : composer et nommer des tenues.
+- Album photo.
+
+### Monnaies
+- **Perles (beads)** : monnaie de base, dépensée à la boutique (ex. un doudou coûte 45 perles).
+- **Pass** (argent réel) : surtout dans la « forêt des fées » ; permettent de **sauter l'attente** pour s'occuper du bébé, et d'acheter vêtements ou objets spéciaux.
+
+### Journée et coucher
+- On enchaîne les soins, puis on **couche le bébé quand son énergie est épuisée**.
+
+### Départ à l'école (déroulé réel)
+- La veille, le bouton « coucher » devient « emmener à l'école ».
+- **Quiz de fin** sur le bébé : quel est son doudou préféré, quand a-t-il ri/souri pour la première fois, dans quel axe a-t-il le plus / le moins progressé. Les bonnes réponses augmentent les cadeaux.
+- Révélation de la **personnalité** (ex. « curieuse », « charmante »).
+- **Récompenses** observées : uniforme (rouge dans l'exemple), 1 Pass, 5 sabliers, 2 objets « oracle », 500 perles.
+
+### Tutoriel FR (bruité, à confirmer)
+- Suggère des **traits de caractère forts et faibles**, des **rituels** et des règles d'optimisation (éviter certaines actions, toujours de l'excellente qualité, commencer la journée à la crèche puis finir à la maison).
+
+### Contexte
+- Owlient (filiale d'Ubisoft) : une campagne de relance auprès d'Ubisoft en 2024 a échoué.
+- L'auteur de la rétrospective annonce depuis novembre 2026 un projet de fan **« Baby Dow Reborn »** (développé avec l'IA) : à noter pour se distinguer clairement.
