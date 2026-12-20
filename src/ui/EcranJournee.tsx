@@ -4,6 +4,7 @@ import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  PRIME_DE_PREMIERE_FOIS,
   type Bebe,
   type Case,
   type EtatPartie,
@@ -22,11 +23,19 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'amusement', icone: '🧸' },
 ];
 
-export function EcranJournee({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
+export function EcranJournee({
+  partie,
+  ouvrirReglages,
+  ouvrirAlbum,
+}: {
+  partie: EtatPartie;
+  ouvrirReglages: () => void;
+  ouvrirAlbum: () => void;
+}) {
   return (
     <div className="journee">
       <EnTete partie={partie} />
-      <Navigation ouvrirReglages={ouvrirReglages} />
+      <Navigation ouvrirReglages={ouvrirReglages} ouvrirAlbum={ouvrirAlbum} />
       <Planche partie={partie} />
       <Soins partie={partie} />
     </div>
@@ -110,19 +119,12 @@ function Planche({ partie }: { partie: EtatPartie }) {
 }
 
 function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boolean; bebe: Bebe }) {
-  const intl = useIntl();
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  const grande = vignette.premiereFois !== undefined || vignette.anniversaire !== undefined;
+  const classes = ['case', grande && 'case-grande', vignette.premiereFois && 'case-premiere-fois', derniere && 'case-derniere'];
   return (
-    <li className={derniere ? 'case case-derniere' : 'case'} data-testid="case">
-      <p className="recitatif">
-        <FormattedMessage
-          id="case.recitatif"
-          values={{
-            heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
-            soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
-          }}
-        />
-      </p>
+    <li className={classes.filter(Boolean).join(' ')} data-testid="case">
+      <RecitatifDeCase vignette={vignette} bebe={bebe} />
       {vignette.expression !== 'content' && (
         <p className={`expression expression-${vignette.expression}`}>
           <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
@@ -138,7 +140,44 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
   );
 }
 
-function Navigation({ ouvrirReglages }: { ouvrirReglages: () => void }) {
+/** Le cartouche d'une Case : l'heure et le Soin, ou le titre d'une Case spéciale. */
+export function RecitatifDeCase({ vignette, bebe }: { vignette: Case; bebe: Bebe }) {
+  const intl = useIntl();
+  const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
+  if (vignette.premiereFois) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage
+          id="premiereFois.annonce"
+          values={{ titre: intl.formatMessage({ id: `premiereFois.${vignette.premiereFois}` }, valeurs) }}
+        />{' '}
+        <span className="prime">
+          <FormattedMessage id="premiereFois.prime" values={{ sous: PRIME_DE_PREMIERE_FOIS }} />
+        </span>
+      </p>
+    );
+  }
+  if (vignette.anniversaire) {
+    return (
+      <p className="recitatif">
+        <FormattedMessage id="case.anniversaire.titre" values={{ mois: vignette.anniversaire }} />
+      </p>
+    );
+  }
+  return (
+    <p className="recitatif">
+      <FormattedMessage
+        id="case.recitatif"
+        values={{
+          heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
+          soin: intl.formatMessage({ id: `soin.${vignette.soin}` }),
+        }}
+      />
+    </p>
+  );
+}
+
+function Navigation({ ouvrirReglages, ouvrirAlbum }: { ouvrirReglages: () => void; ouvrirAlbum: () => void }) {
   const intl = useIntl();
   return (
     <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
@@ -147,6 +186,11 @@ function Navigation({ ouvrirReglages }: { ouvrirReglages: () => void }) {
           <a href="#planche" aria-current="page">
             <FormattedMessage id="ecran.journee" />
           </a>
+        </li>
+        <li>
+          <button type="button" onClick={ouvrirAlbum}>
+            <FormattedMessage id="navigation.album" />
+          </button>
         </li>
         <li>
           <button type="button" onClick={ouvrirReglages}>

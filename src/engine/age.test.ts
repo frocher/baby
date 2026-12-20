@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageDuBebe, stadeDuBebe } from './index';
+import { ageDuBebe, courbeDeCroissance, stadeDuBebe, tailleDuBebe } from './index';
 
 describe('Âge du Bébé', () => {
   it.each([
@@ -23,5 +23,26 @@ describe('Âge du Bébé', () => {
     [154, '18-36'],
   ])('à %i semaines, le Bébé est au Stade %s', (ageSemaines, stade) => {
     expect(stadeDuBebe(ageSemaines)).toBe(stade);
+  });
+});
+
+describe('Courbe de croissance', () => {
+  it.each([
+    [0, 50],
+    [39, 71],
+    [52, 75],
+    [156, 96],
+    [170, 96],
+  ])('à %i semaines, le Bébé mesure %i cm', (ageSemaines, taille) => {
+    expect(tailleDuBebe(ageSemaines)).toBe(taille);
+  });
+
+  it('a un point par Journée vécue, de la naissance à aujourd\'hui', () => {
+    expect(courbeDeCroissance(6)).toEqual([
+      { ageSemaines: 0, taille: tailleDuBebe(0) },
+      { ageSemaines: 2, taille: tailleDuBebe(2) },
+      { ageSemaines: 4, taille: tailleDuBebe(4) },
+      { ageSemaines: 6, taille: tailleDuBebe(6) },
+    ]);
   });
 });

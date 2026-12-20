@@ -85,6 +85,7 @@ export const schemaPartie = z.object({
       }),
     )
     .default([]),
+  doudouPrefere: z.string().nullable().default(null),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

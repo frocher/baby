@@ -92,4 +92,6 @@ export interface EtatPartie {
   sous: number;
   /** Les Premières fois vécues, dans l'ordre : l'Album les garde avec leur âge et leur Case. */
   premieresFois: PremiereFoisVecue[];
+  /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
+  doudouPrefere: string | null;
 }

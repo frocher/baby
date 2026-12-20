@@ -248,7 +248,6 @@
   "album.bientot": "bientôt !",
   "album.croissance": "Courbe de croissance",
   "album.croissance.resume": "{taille} cm à la naissance, {tailleActuelle} cm aujourd'hui",
-  "album.croissance.axe": "{mois} mois",
   "album.doudou": "Doudou préféré",
   "album.doudou.decouvert": "{doudou}, le doudou préféré de {prenom}."
 }

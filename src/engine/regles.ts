@@ -142,3 +142,14 @@ export const SEUILS_DES_PREMIERES_FOIS: Record<PremiereFoisId, number> = {
   premierePhrase: 250,
   propreLeJour: 400,
 };
+
+/** Repères de la courbe de croissance de l'Album (taille en cm selon l'âge en semaines). Chiffres réinventés, sans effet sur le jeu. */
+export const TAILLE_PAR_AGE: readonly { ageSemaines: number; taille: number }[] = [
+  { ageSemaines: 0, taille: 50 },
+  { ageSemaines: 13, taille: 61 },
+  { ageSemaines: 26, taille: 67 },
+  { ageSemaines: 52, taille: 75 },
+  { ageSemaines: 78, taille: 82 },
+  { ageSemaines: 104, taille: 87 },
+  { ageSemaines: 156, taille: 96 },
+];
