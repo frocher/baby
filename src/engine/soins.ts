@@ -12,7 +12,7 @@ import {
 } from './objets';
 import { clesDeTexteDeLaRentree, derniereJournee, faireLaRentree } from './rentree';
 import type { Case, Consommable, Coucher, Domaine, Epanouissement, EtatPartie, Evenement, Expression, Jauges, Journee } from './etat';
-import { expressionDuBebe, facteurDeBienEtre, faireEpanouir } from './epanouissement';
+import { expressionDuBebe, facteurDeBienEtre, faireEpanouir, passerLesHeuresRestantes } from './epanouissement';
 import { tirerEntier, type Hasard } from './hasard';
 import { clesDeTexteDesPremieresFois, estDebloque, franchirUnePremiereFois } from './premieresFois';
 import { clesDeTexteDesAnniversaires } from './rythme';
@@ -460,7 +460,8 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
     ...(reponse.doudouEcarte && { doudousEcartes: [...etat.doudousEcartes, reponse.doudouEcarte] }),
     hasard,
     mamie: { ...etat.mamie, soinsDonnes: etat.mamie.soinsDonnes + 1 },
-    jauges,
+    // Couché avant 20 h, le Bébé vit quand même les heures qui restaient à sa Journée.
+    jauges: termineLaJournee ? passerLesHeuresRestantes(jauges, minute) : jauges,
     epanouissement,
     lassitude,
     stock: consommable === undefined ? etat.stock : { ...etat.stock, [consommable]: etat.stock[consommable] - 1 },

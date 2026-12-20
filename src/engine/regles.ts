@@ -42,6 +42,12 @@ export const BAISSE_PAR_MINUTE: Jauges = {
 };
 
 /**
+ * Couché avant 20 h, le Bébé dort jusqu'au soir : ses Jauges (hors énergie) baissent pendant ces
+ * heures, multipliées par ce facteur (#40).
+ */
+export const BAISSE_PENDANT_LE_SOMMEIL = 0.5;
+
+/**
  * La baisse d'énergie est multipliée selon le Stade : un tout-petit se fatigue vite
  * (2 à 3 siestes par Journée au premier Stade), un grand n'en fait plus qu'une.
  */
