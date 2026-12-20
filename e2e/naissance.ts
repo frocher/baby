@@ -14,7 +14,7 @@ export async function faireNaitre(page: Page, prenom: string, sexe: 'fille' | 'g
  * Fixe la graine de la prochaine Naissance (à appeler avant `page.goto`) : le hasard de la partie
  * (Imprévus, Petits bonheurs, Personnalité…) devient le même à chaque exécution. La graine 2 donne
  * une couche sale au premier Nourrir de la deuxième Journée (sans Petit bonheur), aucun doudou perdu
- * les premiers jours, et le premier sourire au Câlin du quatrième jour (#32 : chaque nouveau tirage
+ * les premiers jours, et, une fois sa partie épanouie (#40), le premier sourire au Câlin du quatrième jour (#32 : chaque nouveau tirage
  * du moteur oblige à rechercher une graine qui vérifie tout cela).
  */
 export async function fixerLaGraine(page: Page, graine = 2) {
