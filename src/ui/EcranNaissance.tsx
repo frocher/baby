@@ -43,7 +43,7 @@ export function EcranNaissance({ partie }: { partie?: EtatPartie } = {}) {
   }
 
   function surprendsMoi() {
-    const tirage = surprendre(graineAleatoire());
+    const tirage = surprendre(graineAleatoire(), NUANCIERS[1].choix);
     setPrenom(tirage.prenom);
     setSexe(tirage.sexe);
     setApparence(tirage.apparence);

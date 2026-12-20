@@ -74,4 +74,11 @@ describe('Dé à prénoms et « Surprends-moi »', () => {
     expect(new Set(tirages.map((c) => c.prenom)).size).toBeGreaterThan(10);
     expect(surprendre(5)).toEqual(surprendre(5));
   });
+
+  it('« Surprends-moi » pioche aussi dans les Coloris de cheveux reçus en Cadeau', () => {
+    const offerts = [...CHEVEUX, 'cuivre'] as const;
+    const tirages = Array.from({ length: 300 }, (_, graine) => surprendre(graine, offerts));
+
+    expect(new Set(tirages.map((c) => c.apparence.cheveux))).toEqual(new Set(offerts));
+  });
 });
