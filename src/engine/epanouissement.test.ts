@@ -80,11 +80,19 @@ describe('Épanouissement', () => {
   });
 
   it('une Jauge à 0 % freine fortement l\'Épanouissement, sans rien retirer', () => {
-    const bas = gain(avecJauges({ ...partout(70), proprete: 10 }), 'calin');
+    const bas = gain(avecJauges({ ...partout(70), proprete: 40 }), 'calin');
     const vide = gain(avecJauges({ ...partout(70), proprete: 0 }), 'calin');
 
     expect(vide).toBeGreaterThan(0);
     expect(vide).toBeLessThanOrEqual(bas / 2);
+  });
+
+  it("une Jauge presque vide freine déjà l'Épanouissement, de plus en plus fort jusqu'à 0 %", () => {
+    const gainAvecLaPropreteA = (valeur: number) => gain(avecJauges({ ...partout(70), proprete: valeur }), 'calin');
+
+    expect(gainAvecLaPropreteA(20)).toBeLessThan(gainAvecLaPropreteA(40) * 0.85);
+    expect(gainAvecLaPropreteA(10)).toBeLessThan(gainAvecLaPropreteA(20) * 0.85);
+    expect(gainAvecLaPropreteA(0)).toBeLessThan(gainAvecLaPropreteA(10));
   });
 
   it('un Domaine très développé progresse plus lentement', () => {

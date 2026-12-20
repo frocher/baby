@@ -82,14 +82,14 @@ export interface CalibrageSoin {
  */
 export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
   calin: { duree: 10, effet: { amusement: 10 }, gains: { langage: 1.98 } },
-  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.08 } },
-  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.28 } },
-  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 15.32 } },
+  changer: { duree: 15, dureeSuper: 10, effet: { proprete: 60 }, gains: { hygiene: 19.3 } },
+  pot: { duree: 10, dureeSuper: 5, effet: { proprete: 25 }, gains: { hygiene: 15.45 } },
+  nourrir: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { satiete: 100, proprete: -10 }, gains: { alimentation: 14.46 } },
   histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 4.02, curiosite: 1.61 } },
-  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2.51, curiosite: 1.61 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -5 }, gains: { motricite: 2.05, curiosite: 1.61 } },
   bain: { duree: 30, dureeCourte: 20, dureeSuper: 20, dureeCourteSuper: 15, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 9.56, motricite: 1.5 } },
-  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 5.06, motricite: 3.74 } },
-  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1.5 } },
+  balade: { duree: 60, dureeSuper: 45, effet: { amusement: 25, energie: -6 }, gains: { curiosite: 5.06, motricite: 2.7 } },
+  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 4 } },
   // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
   coucher: { duree: 30, dureeSuper: 20, effet: {}, gains: { langage: 1.98 } },
 };
@@ -115,6 +115,13 @@ export const ECART_DE_LA_JAUGE = 40;
 
 /** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
 export const FREIN_JAUGE_VIDE = 0.25;
+
+/**
+ * Le frein s'installe dès qu'une Jauge passe sous ce niveau, de plus en plus fort jusqu'au frein
+ * d'une Jauge vide : un Bébé épuisé n'apprend presque plus. Sans lui, l'Optimiseur laissait
+ * l'énergie filer jusqu'à 0 % dans un tiers de ses Journées plutôt que de prendre une Sieste.
+ */
+export const SEUIL_DU_FREIN = 30;
 
 /**
  * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
@@ -360,11 +367,11 @@ export const MALUS_DU_REVEIL_NOCTURNE = 8;
 
 /**
  * Facteurs appliqués aux gains d'un Soin dans le Domaine favorisé et dans le Domaine freiné par la
- * Personnalité. L'effet reste discret (±4 %) : les Domaines de l'Appliqué étant équilibrés, il
+ * Personnalité. L'effet reste discret (±5 %) : les Domaines de l'Appliqué étant équilibrés, il
  * suffit à placer le favorisé en tête et le freiné en dernier dans ~70 % des enfances ; plus fort,
- * la Personnalité deviendrait lisible presque à coup sûr (≈ 85 % dès ±5 %).
+ * la Personnalité deviendrait lisible presque à coup sûr (≈ 80 % dès ±6 %).
  */
-export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.04, freine: 0.96 } as const;
+export const EFFET_DE_LA_PERSONNALITE = { favorise: 1.05, freine: 0.95 } as const;
 
 /**
  * Chance d'un Petit bonheur par minute de Soin : environ un toutes les 2 Journées de 720 minutes

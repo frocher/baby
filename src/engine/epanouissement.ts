@@ -1,5 +1,5 @@
 import type { Domaine, Epanouissement, Expression, Jauges } from './etat';
-import { BAISSE_PAR_MINUTE, BAISSE_PENDANT_LE_SOMMEIL, FIN_JOURNEE, FREIN_JAUGE_VIDE, MULTIPLICATEUR_DE_BIEN_ETRE, SEUIL_DE_RALENTISSEMENT } from './regles';
+import { BAISSE_PAR_MINUTE, BAISSE_PENDANT_LE_SOMMEIL, FIN_JOURNEE, FREIN_JAUGE_VIDE, MULTIPLICATEUR_DE_BIEN_ETRE, SEUIL_DE_RALENTISSEMENT, SEUIL_DU_FREIN } from './regles';
 
 export const DOMAINES: readonly Domaine[] = ['alimentation', 'hygiene', 'curiosite', 'langage', 'motricite'];
 
@@ -23,8 +23,10 @@ export function expressionDuBebe(jauges: Jauges): Expression {
 export function facteurDeBienEtre(jauges: Jauges): number {
   const { min, max } = MULTIPLICATEUR_DE_BIEN_ETRE;
   const facteur = min + ((max - min) * bienEtre(jauges)) / 100;
-  const uneJaugeVide = Object.values(jauges).some((valeur) => valeur <= 0);
-  return uneJaugeVide ? facteur * FREIN_JAUGE_VIDE : facteur;
+  const plusBasse = Math.min(...Object.values(jauges));
+  if (plusBasse <= 0) return facteur * FREIN_JAUGE_VIDE;
+  if (plusBasse < SEUIL_DU_FREIN) return facteur * (FREIN_JAUGE_VIDE + ((1 - FREIN_JAUGE_VIDE) * plusBasse) / SEUIL_DU_FREIN);
+  return facteur;
 }
 
 /**
