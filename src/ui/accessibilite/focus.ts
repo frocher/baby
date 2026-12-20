@@ -12,14 +12,16 @@ export function focaliserLeTitre() {
   titre.focus();
 }
 
-/** Focalise le titre de l'écran à chaque changement de `ecran` (pas au premier affichage). */
-export function useFocusAuChangementDEcran(ecran: unknown) {
-  const premier = useRef(true);
+/**
+ * Focalise le titre de l'écran à chaque changement de `ecran`. `undefined` (chargement)
+ * est ignoré, et la première valeur connue aussi : un simple rechargement ne déplace pas le focus.
+ */
+export function useFocusAuChangementDEcran(ecran: string | undefined) {
+  const precedent = useRef<string>(undefined);
   useEffect(() => {
-    if (premier.current) {
-      premier.current = false;
-      return;
-    }
-    focaliserLeTitre();
+    if (ecran === undefined) return;
+    const avant = precedent.current;
+    precedent.current = ecran;
+    if (avant !== undefined && avant !== ecran) focaliserLeTitre();
   }, [ecran]);
 }

@@ -234,6 +234,39 @@ test.describe('au clavier seul, sur mobile', () => {
   });
 });
 
+test.describe('au clavier seul, de la naissance au premier Soin', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('naître, choisir son apparence et soigner sans souris, le focus toujours visible et au bon endroit', async ({ page }) => {
+    await page.goto('./');
+    await tabulerJusqua(page, page.getByRole('button', { name: 'Commencer' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Le rencontrer' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await tabulerJusqua(page, page.getByLabel('Son prénom'));
+    await page.keyboard.type('Lou');
+    await tabulerJusqua(page, page.getByLabel('une fille'));
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByLabel('un garçon')).toBeChecked();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByLabel('une fille')).toBeChecked();
+    const pastilles = page.getByRole('group', { name: 'Peau' }).getByRole('radio');
+    await tabulerJusqua(page, pastilles.first());
+    await page.keyboard.press('ArrowRight');
+    await expect(pastilles.nth(1)).toBeChecked();
+    await tabulerJusqua(page, page.getByRole('button', { name: 'Accueillir ton petit bout' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: "Oui, c'est elle !" })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeFocused();
+    await tabulerJusqua(page, page.getByRole('button', { name: /Câlin/ }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('case')).toHaveCount(1);
+  });
+});
+
 test.describe('au clavier seul, sur ordinateur', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 

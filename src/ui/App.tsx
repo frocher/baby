@@ -31,9 +31,11 @@ function Jeu() {
   const demarrer = useJeu((s) => s.demarrer);
   const [accueilTermine, setAccueilTermine] = useState(false);
   const [ecran, setEcran] = useState<Ecran>('journee');
-  useFocusAuChangementDEcran(ecran);
 
   const reprendre = useJeu((s) => s.reprendre);
+  // Accueil → Naissance → Journée, puis les onglets : le focus suit vers le titre du nouvel écran.
+  const vue = partie ? ecran : ecran === 'reglages' ? ecran : accueilTermine ? 'naissance' : 'accueil';
+  useFocusAuChangementDEcran(statut === 'chargement' ? undefined : vue);
 
   useEffect(() => {
     void demarrer();
