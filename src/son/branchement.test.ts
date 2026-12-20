@@ -40,7 +40,7 @@ describe('le son suit la partie', () => {
     jeu.setState({ partie: apresCalin });
     jeu.setState({ partie: appliquerSoin(apresCalin, 'coucher').etat });
 
-    expect(joues).toEqual(['case-pose', 'case-pose', 'berceuse']);
+    expect(joues).toEqual(['case-pose', 'onomatopee-ding', 'case-pose', 'berceuse']);
   });
 
   it('la Naissance, après le chargement, tourne la première page', () => {

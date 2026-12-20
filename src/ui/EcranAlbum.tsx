@@ -1,4 +1,4 @@
-import { useId, } from 'react';
+import { useEffect, useId } from 'react';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -14,11 +14,17 @@ import {
   type EtatPartie,
   type PremiereFoisVecue,
 } from '../engine';
+import { lecteurSon } from '../son';
 import { RepliqueDeMamie } from './Mamie';
 import { Illustration } from './cases/Illustration';
 import { RecitatifDeCase } from './EcranJournee';
 
 export function EcranAlbum({ partie }: { partie: EtatPartie }) {
+  // L'Album s'ouvre et se ferme comme un livre.
+  useEffect(() => {
+    lecteurSon.jouer('album-ouvre');
+    return () => lecteurSon.jouer('album-ferme');
+  }, []);
   const { bebe } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
 

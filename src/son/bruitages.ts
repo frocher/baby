@@ -74,7 +74,6 @@ export const BRUITAGES = {
     source: 'kenney-interface-sounds',
     original: 'confirmation_001.ogg',
   },
-  bouton: { fichier: 'sons/bouton.mp3', source: 'kenney-interface-sounds', original: 'click_002.ogg' },
   'son-active': { fichier: 'sons/son-active.mp3', source: 'kenney-interface-sounds', original: 'toggle_001.ogg' },
   'onomatopee-plop': {
     fichier: 'sons/onomatopee-plop.mp3',
