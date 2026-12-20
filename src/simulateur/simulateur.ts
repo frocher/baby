@@ -98,8 +98,12 @@ function lireLesIndices(indices: Indices, journal: readonly Case[]): void {
   for (const vignette of journal) {
     const domaineDuBonheur = vignette.evenement && PETITS_BONHEURS[vignette.evenement as keyof typeof PETITS_BONHEURS]?.domaine;
     if (domaineDuBonheur) indices[domaineDuBonheur].enthousiastes += 1;
-    const [, , ton, domaine] = vignette.bulle.split('.');
-    if ((ton === 'enthousiaste' || ton === 'boudeuse') && DOMAINES.includes(domaine as Domaine)) {
+    // Bulle d'indice : `case.<soin>.<palier>.<enthousiaste|boudeuse>.<domaine>` (#41).
+    const morceaux = vignette.bulle.split('.');
+    const rang = morceaux.findIndex((m) => m === 'enthousiaste' || m === 'boudeuse');
+    const ton = morceaux[rang];
+    const domaine = morceaux[rang + 1];
+    if (rang >= 0 && DOMAINES.includes(domaine as Domaine)) {
       indices[domaine as Domaine][ton === 'enthousiaste' ? 'enthousiastes' : 'boudeuses'] += 1;
     }
   }
