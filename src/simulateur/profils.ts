@@ -32,7 +32,7 @@ import {
   type Jauges,
   type OptionsDeSoin,
   type SoinId,
-  stadeDe
+  stadeDe,
 } from '../engine';
 import type { Affaires } from './affaires';
 import { ABANDONNER, type Geste, type Parent, type ProfilDeParent } from './simulateur';
@@ -69,7 +69,7 @@ class MemoireDuJour {
   }
 
   /** L'objet le moins utilisé aujourd'hui (le premier à égalité). */
-  moinsUtilise(objets: readonly string[]): string | undefined {
+  moinsUtilise<T extends string>(objets: readonly T[]): T | undefined {
     return [...objets].sort((a, b) => (this.utilisations.get(a) ?? 0) - (this.utilisations.get(b) ?? 0))[0];
   }
 
@@ -105,7 +105,7 @@ function tourner<T>(liste: readonly T[], tour: number): T[] {
   return [...liste.slice(debut), ...liste.slice(0, debut)];
 }
 
-function avecObjet(soin: 'jouer' | 'histoire', objet: string | undefined, options: OptionsDeSoin = {}): Geste {
+function avecObjet(soin: 'jouer' | 'histoire', objet: JouetOuLivreId | undefined, options: OptionsDeSoin = {}): Geste {
   return { soin, options: objet ? { ...options, objet } : options };
 }
 
@@ -262,7 +262,7 @@ const SOIN_DE_LA_JAUGE: Record<keyof Jauges, SoinId> = {
 };
 
 /** Les gestes qui répondent au besoin du Bébé le plus pressant d'abord. */
-function gestesParBesoin(etat: EtatPartie, jouet: string | undefined): Geste[] {
+function gestesParBesoin(etat: EtatPartie, jouet: JouetOuLivreId | undefined): Geste[] {
   const jauges = Object.keys(SOIN_DE_LA_JAUGE) as (keyof Jauges)[];
   return [...jauges]
     .sort((a, b) => etat.jauges[a] - etat.jauges[b])
@@ -275,7 +275,7 @@ function gestesParBesoin(etat: EtatPartie, jouet: string | undefined): Geste[] {
 }
 
 /** Un geste quelconque parmi les Soins faisables (hors Coucher), sans option choisie. */
-function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jouet: string | undefined): Geste | undefined {
+function gesteAuHasard(etat: EtatPartie, tirage: Tirage, affaires: Affaires, jouet: JouetOuLivreId | undefined): Geste | undefined {
   const gestes = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher')
     .map((soin): Geste => {
       if (soin === 'jouer') return avecObjet('jouer', jouet);
@@ -357,7 +357,7 @@ export const negligent: ProfilDeParent = {
 };
 
 /** Tous les gestes que l'Optimiseur envisage : chaque Soin avec chacune de ses options. */
-function gestesEnvisageables(etat: EtatPartie, jouet: string | undefined, livre: string | undefined): Geste[] {
+function gestesEnvisageables(etat: EtatPartie, jouet: JouetOuLivreId | undefined, livre: JouetOuLivreId | undefined): Geste[] {
   return SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').flatMap((soin): Geste[] => {
     const choix = choixDuSoin(etat, soin);
     const objet = soin === 'jouer' ? jouet : soin === 'histoire' ? livre : undefined;

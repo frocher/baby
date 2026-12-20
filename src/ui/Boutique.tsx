@@ -29,7 +29,8 @@ import {
   type JouetOuLivreId,
   type TenueId,
   rangDuStade,
-  stadeDe
+  stadeDe,
+  type ArticleDurable,
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { EnTete } from './EcranJournee';
@@ -118,7 +119,7 @@ function Boutique({ partie }: { partie: EtatPartie }) {
       <RayonDeTenues partie={partie} />
       <Rayon
         titre="chaussures"
-        objets={[CHAUSSURES_DE_MARCHE as Article].filter((c) => enVente(partie, c) || possede(partie, c))}
+        objets={[CHAUSSURES_DE_MARCHE].filter((c) => enVente(partie, c) || possede(partie, c))}
         partie={partie}
       />
     </main>
@@ -175,7 +176,7 @@ function BoutonAcheter({ partie, article, coloris }: { partie: EtatPartie; artic
 }
 
 /** Un objet durable : « Acheter » s'il n'est pas possédé, sinon « Possédé » et « Ranger » ou « Ressortir ». */
-function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; article: Article; coloris?: ColorisDeTenue }) {
+function AcheterOuRanger({ partie, article, coloris }: { partie: EtatPartie; article: ArticleDurable; coloris?: ColorisDeTenue }) {
   const ranger = useJeu((s) => s.ranger);
   const sortir = useJeu((s) => s.sortir);
   if (!possede(partie, article)) return <BoutonAcheter partie={partie} article={article} coloris={coloris} />;
@@ -223,7 +224,7 @@ function RayonDeJouetsOuLivres({ partie, famille }: { partie: EtatPartie; famill
 }
 
 /** Un rayon d'objets durables uniques ; `details` ajoute ce qui est propre à la famille. */
-function Rayon<T extends Article>({
+function Rayon<T extends ArticleDurable>({
   titre,
   objets,
   partie,

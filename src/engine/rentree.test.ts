@@ -286,7 +286,7 @@ describe('Naissance suivante', () => {
 describe('Pas de puissance par les Cadeaux', () => {
   it("les Trésors de famille ne changent rien aux Soins", () => {
     const sans = bebeDe(60);
-    const avec = { ...sans, objets: [...sans.objets, 'boiteAMusique', 'timbaleEnArgent', 'couvertureEnPatchwork', 'chevalABascule', 'carillonEnBois', 'livreDeMamie', 'malleAuxSouvenirs'] };
+    const avec: EtatPartie = { ...sans, objets: [...sans.objets, 'boiteAMusique', 'timbaleEnArgent', 'couvertureEnPatchwork', 'chevalABascule', 'carillonEnBois', 'livreDeMamie', 'malleAuxSouvenirs'] };
     for (const soin of ['calin', 'jouer', 'histoire', 'balade'] as const) {
       const a = appliquerSoin(sans, soin).etat;
       const b = appliquerSoin(avec, soin).etat;

@@ -79,6 +79,9 @@ export type EquipementId = keyof typeof EQUIPEMENTS;
 /** Ce qui se vend à la Boutique : un lot de consommable, un équipement ou un objet du Bébé. */
 export type Article = Consommable | EquipementId | JouetOuLivreId | DoudouId | TenueId | ChaussuresId;
 
+/** Un article durable : on ne l'achète qu'une fois, puis on le possède (et on peut le ranger). */
+export type ArticleDurable = Exclude<Article, Consommable>;
+
 const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 
 function estEquipement(article: string): article is EquipementId {
@@ -86,7 +89,7 @@ function estEquipement(article: string): article is EquipementId {
 }
 
 /** Les objets durables (équipement et objets du Bébé) ; les autres articles sont des consommables. */
-function estObjetDurable(article: Article): article is Exclude<Article, Consommable> {
+export function estObjetDurable(article: Article): article is ArticleDurable {
   return estEquipement(article) || estJouetOuLivre(article) || estDoudou(article) || estTenue(article) || article === CHAUSSURES_DE_MARCHE;
 }
 
@@ -178,7 +181,7 @@ export function enVente(etat: EtatPartie, article: Article): boolean {
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
 export function possede(etat: EtatPartie, article: Article): boolean {
-  return etat.objets.includes(article);
+  return estObjetDurable(article) && etat.objets.includes(article);
 }
 
 export function achatPossible(etat: EtatPartie, article: Article): boolean {

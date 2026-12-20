@@ -16,12 +16,13 @@ import {
   type EtatPartie,
   type OptionsDeSoin,
   type SoinId,
+  type JouetOuLivreId,
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { valeursHeure } from './heure';
 
 /** Le jouet ou le livre proposé d'abord : le moins utilisé ces derniers temps (Lassitude). */
-function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly string[]): string | undefined {
+function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly JouetOuLivreId[]): JouetOuLivreId | undefined {
   const lassitude = (objet: string) => partie.lassitude[cleDeLassitude(soin, objet)] ?? 0;
   return [...objets].sort((a, b) => lassitude(a) - lassitude(b))[0];
 }

@@ -36,6 +36,9 @@ import {
   type JouetOuLivre,
   type JouetOuLivreId,
   type Stade,
+  SAISONS,
+  type DoudouId,
+  type ObjetId,
 } from './index';
 
 const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
@@ -122,7 +125,7 @@ describe('Jouets et livres', () => {
 
 describe('Jouer et Histoire avec un objet', () => {
   /** Lou, aux Jauges à 80 %, possède ces objets. */
-  const avec = (objets: string[], ageSemaines = 0): EtatPartie => {
+  const avec = (objets: ObjetId[], ageSemaines = 0): EtatPartie => {
     const etat = riche(ageSemaines);
     return {
       ...etat,
@@ -161,8 +164,8 @@ describe('Jouer et Histoire avec un objet', () => {
 
   it('la Qualité joue sur le gain, pas sur la durée', () => {
     const etat = avec(['mobileMusical', 'culbuto']);
-    const simple = { objet: 'mobileMusical', duree: 15 };
-    const bon = { objet: 'culbuto', duree: 15 };
+    const simple: OptionsDeSoin = { objet: 'mobileMusical', duree: 15 };
+    const bon: OptionsDeSoin = { objet: 'culbuto', duree: 15 };
 
     expect(gain(etat, 'jouer', bon)).toBeGreaterThan(gain(etat, 'jouer', simple));
     expect(appliquerSoin(etat, 'jouer', bon).etat.journee.minute).toBe(appliquerSoin(etat, 'jouer', simple).etat.journee.minute);
@@ -202,7 +205,7 @@ describe('Jouer et Histoire avec un objet', () => {
 });
 
 describe('Doudous', () => {
-  const avecDoudous = (...doudous: string[]): EtatPartie => {
+  const avecDoudous = (...doudous: DoudouId[]): EtatPartie => {
     const etat = riche();
     return { ...etat, objets: [...etat.objets.filter((o) => !(DOUDOUS as readonly string[]).includes(o)), ...doudous] };
   };
@@ -298,7 +301,7 @@ describe('Tenues et Coloris', () => {
   it('le Trousseau offre une tenue par saison pour le Stade 0-6, chacune avec son Coloris', () => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
 
-    for (const saison of ['printemps', 'ete', 'automne', 'hiver']) {
+    for (const saison of SAISONS) {
       expect(etat.objets).toContain(`tenue-${saison}-0-6`);
       expect(COLORIS_DE_TENUE).toContain(etat.coloris[`tenue-${saison}-0-6`]);
     }
@@ -365,7 +368,7 @@ describe('Météo', () => {
 
 describe('Balade et tenue', () => {
   /** Lou, née en juillet : c'est l'été. */
-  const enEte = (objets: string[]): EtatPartie => {
+  const enEte = (objets: ObjetId[]): EtatPartie => {
     const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42, '2026-07-01');
     return { ...etat, objets, jauges: { energie: 80, satiete: 80, proprete: 80, amusement: 60 } };
   };

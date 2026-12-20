@@ -1,4 +1,4 @@
-import { appliquerSoin, epanouissementTotal, naitre, ouvrir, type EtatPartie, type MomentLocal, type OptionsDeSoin, type SoinId } from '../engine';
+import { appliquerSoin, epanouissementTotal, naitre, ouvrir, type EtatPartie, type JouetOuLivreId, type MomentLocal, type OptionsDeSoin, type SoinId } from '../engine';
 
 const LE = (jour: number): MomentLocal => ({ annee: 2026, mois: 3, jour, heure: 9, minute: 0 });
 
@@ -13,8 +13,8 @@ function repeter(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin, fois: n
 }
 
 /** Deux jouets simples de curiosité du Stade 0-6 : l'un sert jusqu'à la Lassitude, l'autre reste neuf. */
-const LASSE = { objet: 'mobileMusical' };
-const NEUF = { objet: 'miroirDEveil' };
+const LASSE: { objet: JouetOuLivreId } = { objet: 'mobileMusical' };
+const NEUF: { objet: JouetOuLivreId } = { objet: 'miroirDEveil' };
 
 /** Gain d'un jouet déjà utilisé, rapporté au gain d'un jouet neuf dans le même état du Bébé. */
 function gainRelatif(etat: EtatPartie): number {

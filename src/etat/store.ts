@@ -23,7 +23,8 @@ import {
   type EtatPartie,
   type LieuDeMamie,
   type OptionsDeSoin,
-  type SoinId
+  type SoinId,
+  type ObjetId,
 } from '../engine';
 import { graineAleatoire } from './hasard';
 import { dateLocale, maintenant } from './horloge';
@@ -51,8 +52,8 @@ interface EtatDuJeu {
   /** Change le Coloris d'une tenue possédée, gratuitement. */
   changerDeColoris: (tenue: TenueId, coloris: ColorisDeTenue) => Promise<void>;
   /** Range un objet possédé, ou le ressort. */
-  ranger: (objet: string) => Promise<void>;
-  sortir: (objet: string) => Promise<void>;
+  ranger: (objet: ObjetId) => Promise<void>;
+  sortir: (objet: ObjetId) => Promise<void>;
   /** « Refaire le plein » : environ 5 Journées de chaque consommable utile au Stade. */
   refaireLePlein: () => Promise<void>;
   /** Première visite d'un lieu : renvoie la réplique de Mamie, une seule fois. */

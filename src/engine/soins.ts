@@ -107,9 +107,9 @@ export interface OptionsDeSoin {
    * Le jouet (Jouer) ou le livre (Histoire) utilisé, soumis à la Lassitude. Sans objet,
    * le Soin compte comme un jeu ou une histoire « sans rien », lassant lui aussi.
    */
-  objet?: string;
+  objet?: JouetOuLivreId;
   /** Le doudou qui accompagne le Câlin ou la Sieste ; le premier possédé par défaut. */
-  doudou?: string;
+  doudou?: DoudouId;
   /** Ce que le Bébé mange (Nourrir) ; du lait par défaut. */
   aliment?: Aliment;
 }
@@ -326,7 +326,7 @@ function effetEquipe(etat: EtatPartie, soin: SoinId): Partial<Jauges> {
 }
 
 /** Le Doudou préféré donne un petit bonus d'amusement ; un autre doudou ne change rien. */
-function effetAvecLeDoudou(etat: EtatPartie, effet: Partial<Jauges>, doudou: string | undefined): Partial<Jauges> {
+function effetAvecLeDoudou(etat: EtatPartie, effet: Partial<Jauges>, doudou: DoudouId | undefined): Partial<Jauges> {
   if (doudou === undefined || doudou !== etat.doudouPrefere) return effet;
   return { ...effet, amusement: (effet.amusement ?? 0) + BONUS_DU_DOUDOU_PREFERE };
 }
@@ -481,7 +481,7 @@ function echelleDeLaDuree(soin: SoinId, duree: number, options: OptionsDeSoin): 
  * Les Jauges à la fin du Soin : leur baisse pendant sa durée (plus vite pour celle d'un Imprévu en
  * attente, et l'énergie selon le Stade), puis l'effet du Soin, de l'équipement, du doudou et de la tenue.
  */
-function jaugesApresLeSoin(etat: EtatPartie, soin: SoinId, duree: number, echelle: number, doudou: string | undefined, reponse: EffetSurLImprevu): Jauges {
+function jaugesApresLeSoin(etat: EtatPartie, soin: SoinId, duree: number, echelle: number, doudou: DoudouId | undefined, reponse: EffetSurLImprevu): Jauges {
   const effet = effetHabille(etat, soin, effetAvecLeDoudou(etat, effetEquipe(etat, soin), doudou));
   const fatigue = FATIGUE_PAR_STADE[stadeDe(etat)];
   // Le Coucher efface l'Imprévu dès qu'il commence.
@@ -493,7 +493,7 @@ function tirerLaCaseDuSoin(
   etat: EtatPartie,
   soin: SoinId,
   options: OptionsDeSoin,
-  doudou: string | undefined,
+  doudou: DoudouId | undefined,
   jauges: Jauges,
   reponse: EffetSurLImprevu,
 ): [Case, Hasard] {

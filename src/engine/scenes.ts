@@ -5,7 +5,7 @@
  */
 import { stadeDe, type Stade } from './age';
 import { bienEtre } from './epanouissement';
-import type { EtatPartie, Jauges } from './etat';
+import type { EtatPartie, Evenement, Jauges } from './etat';
 import { SEUIL_GROGNON } from './regles';
 import { SAISONS, saisonDuBebe, type Saison } from './saisons';
 import { soinDehors, type SoinId } from './soins';
@@ -39,7 +39,7 @@ export function sceneDuSoin(etat: EtatPartie, soin: SoinId, jauges: Jauges, grog
 }
 
 /** La scène d'une Case d'Événement, en portrait 3:4 (Case haute). */
-export function sceneDEvenement(evenement: string, stade: Stade): string {
+export function sceneDEvenement(evenement: Evenement, stade: Stade): string {
   return `evenement.${evenement}.${stade}`;
 }
 

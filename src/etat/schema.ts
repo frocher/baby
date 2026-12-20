@@ -5,8 +5,23 @@ import {
   IDS_DES_CADEAUX,
   MENTIONS,
   type CadeauId,
+  CHAUSSURES_DE_MARCHE,
+  COLORIS_DE_TENUE,
+  COLORIS_DE_TENUE_DE_CADEAU,
   DOMAINES,
+  DOUDOU_TRICOTE,
+  DOUDOUS,
+  EQUIPEMENTS,
   EVENEMENTS,
+  JOUETS_ET_LIVRES,
+  TENUES,
+  TRESORS,
+  type ColorisDeTenue,
+  type DoudouId,
+  type EquipementId,
+  type JouetOuLivreId,
+  type ObjetId,
+  type TenueId,
   IDS_DES_IMPREVUS,
   IDS_DES_PETITS_BONHEURS,
   METEOS,
@@ -34,6 +49,23 @@ import {
  */
 const pourcentage = z.number().min(0).max(100);
 
+const enumDe = <T extends string>(valeurs: readonly T[]) => z.enum(valeurs as [T, ...T[]]);
+const schemaDoudou = enumDe<DoudouId>([...DOUDOUS, DOUDOU_TRICOTE]);
+const schemaJouetOuLivre = enumDe(Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]);
+/** Tous les objets durables que la Famille peut posséder. */
+const schemaObjet = enumDe<ObjetId>([
+  ...new Set<ObjetId>([
+    ...(Object.keys(EQUIPEMENTS) as EquipementId[]),
+    ...(Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]),
+    ...DOUDOUS,
+    ...TENUES,
+    CHAUSSURES_DE_MARCHE,
+    ...TRESORS,
+  ]),
+]);
+const schemaTenue = enumDe<TenueId>(TENUES);
+const schemaColoris = enumDe<ColorisDeTenue>([...COLORIS_DE_TENUE, ...COLORIS_DE_TENUE_DE_CADEAU]);
+
 const schemaCase = z.object({
   minute: z.number(),
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
@@ -46,7 +78,7 @@ const schemaCase = z.object({
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
   aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
   scene: z.string().optional(),
-  objet: z.string().optional(),
+  objet: z.union([schemaJouetOuLivre, schemaDoudou]).optional(),
 });
 
 const schemaDomaines = z.enum(DOMAINES);
@@ -77,7 +109,7 @@ const schemaAncienBebe = z.object({
   bebe: z.object({ prenom: z.string().min(1), sexe: z.enum(['fille', 'garcon']), ageSemaines: z.number().int().min(0) }),
   naissance: schemaNaissance,
   premieresFois: schemaPremieresFois,
-  doudouPrefereDecouvert: z.string().nullable(),
+  doudouPrefereDecouvert: schemaDoudou.nullable(),
   bulletin: z.object({
     epanouissement: schemaEpanouissement,
     personnalite: schemaPersonnalite,
@@ -154,9 +186,9 @@ export const schemaPartie = z.object({
       }),
     )
     .default([]),
-  doudouPrefereDecouvert: z.string().nullable().default(null),
-  doudouPrefere: z.string().nullable().default(null),
-  doudousEcartes: z.array(z.string()).default([]),
+  doudouPrefereDecouvert: schemaDoudou.nullable().default(null),
+  doudouPrefere: schemaDoudou.nullable().default(null),
+  doudousEcartes: z.array(schemaDoudou).default([]),
   nuitsCalmes: z.number().int().min(0).default(0),
   naissance: z
     .object({
@@ -187,9 +219,9 @@ export const schemaPartie = z.object({
       culottes: z.number().int().min(0).default(0),
     })
     .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 }),
-  objets: z.array(z.string()).default([]),
-  ranges: z.array(z.string()).default([]),
-  coloris: z.record(z.string(), z.string()).default({}),
+  objets: z.array(schemaObjet).default([]),
+  ranges: z.array(schemaObjet).default([]),
+  coloris: z.partialRecord(schemaTenue, schemaColoris).default({}),
   // Une partie d'avant #32 reçoit une Personnalité fixe (pas de migration avant publication).
   personnalite: z
     .object({ favorise: z.enum(DOMAINES), freine: z.enum(DOMAINES) })

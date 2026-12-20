@@ -46,8 +46,8 @@ export {
   tirerLeDoudouPrefere,
   tropPetite,
 } from './objets';
-export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, TenueId } from './objets';
-export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, ObjetId, TenueId } from './objets';
+export type { Article, ArticleDurable, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { formaterJour, jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';

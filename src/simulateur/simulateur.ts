@@ -20,7 +20,7 @@ import {
   type OptionsDeSoin,
   type SoinId,
   type Stade,
-  stadeDe
+  stadeDe,
 } from '../engine';
 import { affairesDeLaPartie, type Affaires } from './affaires';
 import { Tirage } from './tirage';

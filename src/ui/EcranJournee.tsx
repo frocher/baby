@@ -11,7 +11,7 @@ import {
   type Case,
   type EtatPartie,
   type Jauges,
-  stadeDe
+  stadeDe,
 } from '../engine';
 import { colorisPorte } from './apparence/palettes';
 import { BoutonSon } from './BoutonSon';

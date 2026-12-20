@@ -2,7 +2,7 @@ import { APPARENCE_PAR_DEFAUT } from './apparence';
 import type { ChoixDeNaissance, EtatPartie, Naissance } from './etat';
 import { semer, tirerEntier, type Hasard } from './hasard';
 import { besoinParJournee } from './boutique';
-import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, DOUDOUS, TENUES, tirerLeDoudouPrefere, type TenueId } from './objets';
+import { COLORIS_DE_TENUE, DOUDOU_DU_TROUSSEAU, DOUDOUS, TENUES, tirerLeDoudouPrefere, type DoudouId, type ObjetId, type TenueId } from './objets';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE, JOURNEES_DU_TROUSSEAU } from './regles';
 import { tirerLaPersonnalite } from './personnalite';
 import type { PetitBonheurId } from './petitsBonheurs';
@@ -57,7 +57,7 @@ export function naitre(
   const [cri, apresCri] = tirerEntier(semer(graine), VARIANTES_DE_CRI);
   // Le berceau, la table à langer et la baignoire en qualité simple, un doudou et une tenue par saison pour le Stade 0-6.
   const tenues: TenueId[] = trousseau ? TENUES.filter((t) => t.endsWith('-0-6')) : [];
-  const objets: string[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU, ...tenues] : [];
+  const objets: ObjetId[] = trousseau ? ['berceau', 'matelasALanger', 'bassine', DOUDOU_DU_TROUSSEAU, ...tenues] : [];
   const [doudouPrefere, apresDoudou] = tirerLeDoudouPrefere(objets, apresCri);
   const [personnalite, hasard] = tirerLaPersonnalite(apresDoudou);
   // Quelques jours de couches et de lait, de quoi tenir jusqu'à la première visite à la Boutique.
@@ -122,7 +122,7 @@ export function cheveuxDisponibles(etat: Pick<EtatPartie, 'famille'>): Cheveux[]
 }
 
 /** Un doudou que la Famille n'a pas encore ; aucun si elle les a tous. */
-function doudouNeuf(objets: readonly string[], hasard: Hasard): [string | undefined, Hasard] {
+function doudouNeuf(objets: readonly ObjetId[], hasard: Hasard): [DoudouId | undefined, Hasard] {
   const nouveaux = DOUDOUS.filter((d) => !objets.includes(d));
   if (nouveaux.length === 0) return [undefined, hasard];
   const [i, suivant] = tirerEntier(hasard, nouveaux.length);

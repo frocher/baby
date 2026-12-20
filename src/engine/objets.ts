@@ -3,7 +3,8 @@
  * tenues et chaussures de marche. L'équipement est dans `boutique.ts`.
  */
 import { rangDuStade, STADES, stadeDe, type Stade } from './age';
-import type { Qualite } from './boutique';
+import type { EquipementId, Qualite } from './boutique';
+import type { TresorId } from './cadeaux';
 import type { Domaine, EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
 import { SAISONS, saisonDuBebe, type Saison } from './saisons';
@@ -102,7 +103,7 @@ export const DOUDOU_DU_TROUSSEAU: DoudouId = 'doudouLapin';
  * Le Doudou préféré, tiré à la Naissance parmi les doudous possédés (aucun tirage s'il n'y en a qu'un).
  * `null` si le Bébé n'a pas encore de doudou.
  */
-export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard): [DoudouId | null, Hasard] {
+export function tirerLeDoudouPrefere(objets: readonly ObjetId[], hasard: Hasard): [DoudouId | null, Hasard] {
   const doudous = objets.filter(estDoudou);
   if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
   const [i, suivant] = tirerEntier(hasard, doudous.length);
@@ -176,11 +177,11 @@ export function tenueAdaptee(etat: EtatPartie): boolean {
 }
 
 /** Les objets possédés et sortis : un objet rangé n'est ni utilisé, ni proposé, ni porté. */
-export function objetsSortis(etat: EtatPartie): string[] {
+export function objetsSortis(etat: EtatPartie): ObjetId[] {
   return etat.objets.filter((objet) => !etat.ranges.includes(objet));
 }
 
-export function estRange(etat: EtatPartie, objet: string): boolean {
+export function estRange(etat: EtatPartie, objet: ObjetId): boolean {
   return etat.ranges.includes(objet);
 }
 
@@ -192,12 +193,15 @@ export class RangementImpossible extends Error {
 }
 
 /** Range un objet possédé : il reste à la Famille (ni revente ni destruction), sans servir. */
-export function ranger(etat: EtatPartie, objet: string): EtatPartie {
+export function ranger(etat: EtatPartie, objet: ObjetId): EtatPartie {
   if (!etat.objets.includes(objet)) throw new RangementImpossible(objet);
   return estRange(etat, objet) ? etat : { ...etat, ranges: [...etat.ranges, objet] };
 }
 
 /** Ressort un objet rangé. */
-export function sortir(etat: EtatPartie, objet: string): EtatPartie {
+export function sortir(etat: EtatPartie, objet: ObjetId): EtatPartie {
   return { ...etat, ranges: etat.ranges.filter((o) => o !== objet) };
 }
+
+/** Tout objet durable que la Famille peut posséder : équipement, jouets et livres, doudous, tenues, chaussures, Trésors. */
+export type ObjetId = EquipementId | JouetOuLivreId | DoudouId | TenueId | ChaussuresId | TresorId;

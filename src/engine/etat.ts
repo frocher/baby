@@ -7,6 +7,7 @@ import type { PetitBonheurId } from './petitsBonheurs';
 import type { Personnalite } from './personnalite';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
+import type { ColorisDeTenue, DoudouId, JouetOuLivreId, ObjetId, TenueId } from './objets';
 
 export type Sexe = 'fille' | 'garcon';
 
@@ -102,7 +103,7 @@ export interface Case {
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
   /** Le jouet, le livre ou le doudou du Soin (#30) ; son nom passe dans le texte de la Case. */
-  objet?: string;
+  objet?: JouetOuLivreId | DoudouId;
   /** Clé de la scène illustrée (Soin, Stade, saison, humeur), figée à la création de la Case. */
   scene?: string;
 }
@@ -128,24 +129,24 @@ export interface EtatPartie {
   /** Les Premières fois vécues, dans l'ordre : l'Album les garde avec leur âge et leur Case. */
   premieresFois: PremiereFoisVecue[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
-  doudouPrefereDecouvert: string | null;
+  doudouPrefereDecouvert: DoudouId | null;
   /**
    * Le Doudou préféré du Bébé, tiré à la Naissance parmi les doudous possédés et caché au Parent
    * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
    */
-  doudouPrefere: string | null;
+  doudouPrefere: DoudouId | null;
   /** Doudou perdu : les doudous déjà proposés en vain, que le Câlin ne propose plus pendant cet Imprévu. */
-  doudousEcartes: string[];
+  doudousEcartes: DoudouId[];
   /** Nuits sans réveil nocturne depuis le dernier (ou depuis la Naissance). */
   nuitsCalmes: number;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
   /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */
-  objets: string[];
+  objets: ObjetId[];
   /** Les objets possédés que le Parent a rangés : ils ne servent plus, jusqu'à ce qu'il les ressorte. */
-  ranges: string[];
+  ranges: ObjetId[];
   /** Le Coloris de chaque tenue possédée (par identifiant de tenue). */
-  coloris: Record<string, string>;
+  coloris: Partial<Record<TenueId, ColorisDeTenue>>;
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;

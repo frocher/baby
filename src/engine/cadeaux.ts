@@ -114,7 +114,7 @@ export function recevoir(etat: EtatPartie, cadeau: CadeauRecu): EtatPartie {
   const { id } = cadeau;
   const famille = { ...etat.famille, cadeaux: [...etat.famille.cadeaux, id] };
   const { categorie } = CATALOGUE_DES_CADEAUX[id];
-  if (categorie === 'tresor') return { ...etat, famille, objets: [...etat.objets, id] };
+  if (estUnTresor(id)) return { ...etat, famille, objets: [...etat.objets, id] };
   if (categorie === 'petitBonheur') {
     return { ...etat, famille, petitsBonheursDebloques: [...etat.petitsBonheursDebloques, id as PetitBonheurExclusif] };
   }

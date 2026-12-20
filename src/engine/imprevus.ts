@@ -7,7 +7,7 @@ import { STADES, stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Case, Domaine, Epanouissement, EtatPartie, Jauges } from './etat';
 import { tirerEntier, tirerUneChance } from './hasard';
-import { estJouetOuLivre, JOUETS_ET_LIVRES, objetsSortis, type JouetOuLivre } from './objets';
+import { estJouetOuLivre, JOUETS_ET_LIVRES, objetsSortis, type DoudouId, type JouetOuLivre } from './objets';
 import { moisMinimum, type PremiereFoisId } from './premieresFois';
 import {
   BONUS_DE_REPONSE_IMMEDIATE,
@@ -159,13 +159,13 @@ export interface EffetSurLImprevu {
   /** Le bonus d'une réponse immédiate. */
   bonus: Partial<Epanouissement>;
   /** Doudou perdu : le bon doudou est retrouvé, le Doudou préféré est découvert. */
-  doudouRetrouve?: string;
+  doudouRetrouve?: DoudouId;
   /** Doudou perdu : ce doudou n'était pas le bon, le Bébé boude. */
-  doudouEcarte?: string;
+  doudouEcarte?: DoudouId;
 }
 
 /** Le Soin répond-il à l'Imprévu en attente ? Doudou perdu demande en plus le bon doudou. */
-export function repondreALImprevu(etat: EtatPartie, soin: SoinId, doudou: string | undefined): EffetSurLImprevu {
+export function repondreALImprevu(etat: EtatPartie, soin: SoinId, doudou: DoudouId | undefined): EffetSurLImprevu {
   const enAttente = etat.journee.imprevu;
   if (!enAttente) return { imprevu: undefined, acceleree: undefined, bonus: {} };
   const { reponses, jauge, domaine } = IMPREVUS[enAttente.id];

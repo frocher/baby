@@ -3,6 +3,7 @@
  * la dernière Journée se termine par la scène de Rentrée à la place du Coucher.
  */
 import { ageDuBebe } from './age';
+import type { DoudouId } from './objets';
 import { recevoir, tirerLesCadeaux, type CadeauRecu, type CadeauId } from './cadeaux';
 import { epanouissementTotal } from './epanouissement';
 import type { Bebe, Case, CaseSpeciale, Epanouissement, EtatPartie, Journee, Naissance } from './etat';
@@ -38,7 +39,7 @@ export interface AncienBebe {
   bebe: Bebe;
   naissance: Naissance;
   premieresFois: PremiereFoisVecue[];
-  doudouPrefereDecouvert: string | null;
+  doudouPrefereDecouvert: DoudouId | null;
   bulletin: Bulletin;
 }
 
