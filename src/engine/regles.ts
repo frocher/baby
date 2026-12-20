@@ -110,3 +110,6 @@ export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial
 
 /** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
 export const BONUS_DE_PORTION = 1.5;
+
+/** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
+export const SOINS_GUIDES_PAR_MAMIE = 4;

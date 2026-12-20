@@ -8,7 +8,9 @@ import { z } from 'zod';
  * déjà enregistrées le reçoivent au chargement, sans migration.
  */
 const schemaReglages = z.object({
-  // Emplacements prévus : son (#38), guidage de Mamie (#35), accessibilité (#39).
+  // Emplacements prévus : son (#38), accessibilité (#39).
+  /** Mamie met en évidence le Soin conseillé et glisse ses répliques de première visite. */
+  guidageMamie: z.boolean().default(true),
 });
 
 const schemaSuiviSauvegarde = z.object({

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SOINS_DISPONIBLES, type EtatPartie, type SoinId } from '../engine';
+import { APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, SOINS_DISPONIBLES, YEUX, type EtatPartie, type SoinId } from '../engine';
 
 /**
  * Schéma zod de l'instantané (ADR 0003), validé au chargement et à l'import.
@@ -36,6 +36,7 @@ export const schemaPartie = z.object({
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
+    ouverture: z.object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string() }).optional(),
   }),
   jauges: z.object({
     energie: pourcentage,
@@ -55,6 +56,21 @@ export const schemaPartie = z.object({
     })
     .default({ alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 }),
   lassitude: z.record(z.string(), z.number().min(0)).default({}),
+  naissance: z
+    .object({
+      apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
+      date: z.string().optional(),
+      cri: z.string(),
+    })
+    .default({ apparence: APPARENCE_PAR_DEFAUT, cri: 'naissance.cri.1' }),
+  // Une partie d'avant #35 a déjà passé sa première Journée : pas de guidage.
+  mamie: z
+    .object({
+      premiereJournee: z.boolean(),
+      soinsDonnes: z.number().int().min(0),
+      lieuxVisites: z.array(z.enum(['boutique', 'album', 'evenement'])),
+    })
+    .default({ premiereJournee: false, soinsDonnes: 0, lieuxVisites: [] }),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

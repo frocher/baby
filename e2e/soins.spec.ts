@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { faireNaitre } from './naissance';
 
 async function faireNaitreLou(page: Page) {
   await page.goto('./');
-  await page.getByLabel('Son prénom').fill('Lou');
-  await page.getByLabel('une fille').check();
-  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await faireNaitre(page, 'Lou', 'fille');
   await expect(page.getByRole('heading', { level: 1, name: 'Lou' })).toBeVisible();
 }
 

@@ -2,9 +2,14 @@ export * from './etat';
 export { bienEtre, DOMAINES, epanouissementTotal, expressionDuBebe } from './epanouissement';
 export { ageDuBebe, stadeDuBebe } from './age';
 export type { AgeAffiche, Stade } from './age';
-export { naitre } from './naissance';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
+export { clesDeTexteDeNaissance, naitre } from './naissance';
+export { proposerPrenom, surprendre } from './prenoms';
+export { clesDeTexteDeMamie, soinConseille, visiter } from './mamie';
+export type { ResultatVisite } from './mamie';
+export { APPARENCE_PAR_DEFAUT, CHEVEUX, PEAUX, YEUX } from './apparence';
+export type { Apparence, Cheveux, Peau, Yeux } from './apparence';
 export {
   appliquerSoin,
   choixDuSoin,

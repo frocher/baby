@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { faireNaitre as accueillir } from './naissance';
 
 async function faireNaitre(page: Page, prenom: string) {
   await page.goto('./');
-  await page.getByLabel('Son prénom').fill(prenom);
-  await page.getByLabel('une fille').check();
-  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await accueillir(page, prenom, 'fille');
   await expect(page.getByRole('heading', { level: 1, name: prenom })).toBeVisible();
 }
 
@@ -125,6 +124,6 @@ test('le jeu est installable et se lance hors ligne', async ({ page, context }) 
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByLabel('Son prénom')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
   await context.setOffline(false);
 });

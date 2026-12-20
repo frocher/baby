@@ -81,6 +81,7 @@ describe('Préférences du Parent (hors instantané)', () => {
 
     expect(preferences.sauvegarde.dernierExport).toBeNull();
     expect(preferences.sauvegarde.journeesJouees).toBe(0);
+    expect(preferences.reglages.guidageMamie).toBe(true);
   });
 
   it('relit les préférences enregistrées', async () => {

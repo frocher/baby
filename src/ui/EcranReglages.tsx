@@ -12,7 +12,7 @@ import { exporterEtTelecharger } from './telechargement';
  * écrire un composant `Section…` qui lit `useJeu((s) => s.preferences.reglages)` et
  * appelle `modifierReglages`, puis l'insérer dans cette liste.
  */
-const SECTIONS: ComponentType<ProprietesSection>[] = [SectionSon, SectionSauvegarde];
+const SECTIONS: ComponentType<ProprietesSection>[] = [SectionSon, SectionGuidage, SectionSauvegarde];
 
 interface ProprietesSection {
   /** Revient à l'écran précédent (après un import, par exemple). */
@@ -46,6 +46,27 @@ function SectionSon() {
         <FormattedMessage id="reglages.son" />
       </h2>
       <BoutonSon />
+    </section>
+  );
+}
+
+/** Le guidage de Mamie (#35) : Soin conseillé et répliques de première visite. */
+function SectionGuidage() {
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
+  const modifierReglages = useJeu((s) => s.modifierReglages);
+  return (
+    <section className="section-reglages" aria-labelledby="titre-guidage">
+      <h2 id="titre-guidage">
+        <FormattedMessage id="reglages.mamie" />
+      </h2>
+      <label className="reglage">
+        <input
+          type="checkbox"
+          checked={guidageMamie}
+          onChange={(e) => void modifierReglages({ guidageMamie: e.target.checked })}
+        />
+        <FormattedMessage id="reglages.guidageMamie" />
+      </label>
     </section>
   );
 }

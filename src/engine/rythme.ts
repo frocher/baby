@@ -50,6 +50,7 @@ function journeeSuivante(etat: EtatPartie, jour: string): EtatPartie {
     jauges: { ...etat.jauges, energie },
     lassitude: oublier(etat.lassitude),
     bebe: { ...etat.bebe, ageSemaines: etat.bebe.ageSemaines + SEMAINES_PAR_JOURNEE },
+    mamie: { ...etat.mamie, premiereJournee: false },
     journee: { minute: DEBUT_JOURNEE, terminee: false, journal: [], jour, coucher: null },
   };
 }
