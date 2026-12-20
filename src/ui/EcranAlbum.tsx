@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, } from 'react';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
@@ -14,33 +14,20 @@ import {
   type EtatPartie,
   type PremiereFoisVecue,
 } from '../engine';
-import { useJeu } from '../etat/store';
+import { RepliqueDeMamie } from './Mamie';
 import { Illustration } from './cases/Illustration';
 import { RecitatifDeCase } from './EcranJournee';
 
 export function EcranAlbum({ partie }: { partie: EtatPartie }) {
-  const visiter = useJeu((s) => s.visiter);
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const [replique, setReplique] = useState<string>();
   const { bebe } = partie;
   const valeurs = { prenom: bebe.prenom, sexe: bebe.sexe };
-
-  useEffect(() => {
-    void visiter('album').then((cle) => {
-      if (cle) setReplique(cle);
-    });
-  }, [visiter]);
 
   return (
     <main className="album">
       <h1>
         <FormattedMessage id="album.titre" values={valeurs} />
       </h1>
-      {replique && guidageMamie && (
-        <p className="mamie-replique" role="status">
-          <FormattedMessage id={replique} values={valeurs} />
-        </p>
-      )}
+      <RepliqueDeMamie partie={partie} lieu="album" />
       <ContenuDeLAlbum souvenirs={partie} />
     </main>
   );

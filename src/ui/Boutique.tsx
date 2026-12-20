@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   achatPossible,
@@ -12,7 +12,6 @@ import {
   saisonEtStadeDeLaTenue,
   TENUES,
   tropPetite,
-  consommablesARacheter,
   enVente,
   EQUIPEMENTS,
   journeesRestantes,
@@ -22,7 +21,6 @@ import {
   refaireLePlein,
   type Article,
   type ColorisDeTenue,
-  type Consommable,
   type Emplacement,
   type EquipementId,
   type EtatPartie,
@@ -33,7 +31,8 @@ import {
   type ArticleDurable,
 } from '../engine';
 import { useJeu } from '../etat/store';
-import { EnTete } from './EcranJournee';
+import { EnTete } from './EnTete';
+import { RappelDeMamie, RepliqueDeMamie } from './Mamie';
 
 const EMPLACEMENTS: readonly Emplacement[] = ['couchage', 'tableALanger', 'baignoire', 'repas', 'poussette', 'pot'];
 
@@ -50,31 +49,16 @@ export function EcranBoutique({ partie, navigation }: { partie: EtatPartie; navi
 
 function Boutique({ partie }: { partie: EtatPartie }) {
   const refaire = useJeu((s) => s.refaireLePlein);
-  const visiter = useJeu((s) => s.visiter);
-  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
-  const [replique, setReplique] = useState<string>();
   const consommables = CONSOMMABLES.filter((c) => enVente(partie, c));
   // Le bouton n'est actif que s'il achèterait vraiment quelque chose.
   const pleinPossible = refaireLePlein(partie) !== partie;
-  const valeurs = { prenom: partie.bebe.prenom, sexe: partie.bebe.sexe };
-
-  // Mamie a une réplique pour la toute première visite de la Boutique.
-  useEffect(() => {
-    void visiter('boutique').then((cle) => {
-      if (cle) setReplique(cle);
-    });
-  }, [visiter]);
 
   return (
     <main className="planche boutique" id="boutique">
       <h2 data-titre-ecran>
         <FormattedMessage id="ecran.boutique" />
       </h2>
-      {replique && guidageMamie && (
-        <p className="mamie-replique" role="status">
-          <FormattedMessage id={replique} values={valeurs} />
-        </p>
-      )}
+      <RepliqueDeMamie partie={partie} lieu="boutique" />
       <RappelDeMamie partie={partie} />
 
       <section aria-labelledby="boutique-consommables">
@@ -310,21 +294,5 @@ function ArticleTenue({ partie, tenue }: { partie: EtatPartie; tenue: TenueId })
       </label>
       <AcheterOuRanger partie={partie} article={tenue} coloris={colorisAchat} />
     </li>
-  );
-}
-
-/** Mamie rappelle, dans une bulle, les consommables dont il reste moins de 2 Journées. */
-export function RappelDeMamie({ partie }: { partie: EtatPartie }) {
-  const intl = useIntl();
-  const aRacheter = consommablesARacheter(partie);
-  if (aRacheter.length === 0) return null;
-  const liste = intl.formatList(
-    aRacheter.map((c: Consommable) => intl.formatMessage({ id: `rappel.${c}` })),
-    { type: 'conjunction' },
-  );
-  return (
-    <p className="bulle-mamie" role="note">
-      <FormattedMessage id="boutique.rappelDeMamie" values={{ liste }} />
-    </p>
   );
 }
