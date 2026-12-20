@@ -76,13 +76,13 @@ const VARIANTS = {
                   'Puis <b>blocage</b> pour cheveux, yeux et accessoires : le biberon a disparu et le Bébé est chauve.',
                   'Contact et ombres crédibles, puisque tout vient de la même image.'],
        cout: '≈ 30 scènes × 4 Stades × 6 calques ≈ <b>720 images</b>, chacune exposée au filtre.' },
-  Bp: { nom: 'Scène + masques de segmentation', supporte: ['peau', 'cheveux', 'tenue'],
-       principe: 'Scène générée d\'un bloc, en couleur, + masques plats noir et blanc (peau, cheveux, tenue). Le jeu recolore la luminance de la scène dans chaque masque.',
-       constats: ['3 masques sur 4 livrés sans souci ; le masque des iris a été bloqué (motif « copyright »), les yeux gardent donc leur couleur d\'origine.',
+  Bp: { nom: 'Scène + masques de segmentation', supporte: ['peau', 'cheveux', 'yeux', 'tenue'],
+       principe: 'Scène générée d\'un bloc, en couleur, + masques plats noir et blanc (peau, cheveux, tenue, yeux). Le jeu recolore la luminance de la scène dans chaque masque.',
+       constats: ['Les 4 masques sont livrés. Celui des iris a d\'abord été bloqué (motif « copyright », recherche Google activée), puis il est passé en le demandant seul, recherche coupée.',
                   'Aucun corps d\'enfant isolé n\'est généré : c\'est la piste la moins exposée au filtre.',
                   'La scène reste une illustration entière : trait, ombres, biberon et contact intacts.',
                   'Le recoloriage dépend de la luminance de la scène : les peaux très foncées et les cheveux très clairs s\'en éloignent le plus.'],
-       cout: '≈ 30 scènes × 4 Stades × (1 scène + 3-4 masques) ≈ <b>600 images</b>, mais des masques faciles à générer, voire à corriger à la main.' },
+       cout: '≈ 30 scènes × 4 Stades × (1 scène + 4 masques) ≈ <b>600 images</b>, mais des masques faciles à générer, voire à corriger à la main.' },
   C: { nom: 'Décor + médaillon', supporte: ['peau', 'cheveux', 'yeux', 'tenue'],
        principe: 'La scène montre le Soin sans le Bébé ; son buste recoloré (calques de face déjà produits) apparaît dans un médaillon, avec l\'expression du moment.',
        constats: ['Aucune nouvelle décomposition : on réutilise les 4 calques de face du prototype précédent.',
@@ -94,7 +94,7 @@ const ORDER = Object.keys(VARIANTS);
 let variant = new URLSearchParams(location.search).get('variant'); if (!VARIANTS[variant]) variant = 'A';
 
 const SRC = ['B-decor.png', 'B-scene.jpg', 'B-corps.png', 'B-tenue.png', 'A-corps.png', 'A-tenue.png',
-             'Bp-masque-peau.jpg', 'Bp-masque-cheveux.jpg', 'Bp-masque-tenue.jpg', 'fiche-corps.png', 'fiche-tenue.png', 'fiche-visage.png', 'fiche-cheveux.png'];
+             'Bp-masque-peau.jpg', 'Bp-masque-cheveux.jpg', 'Bp-masque-tenue.jpg', 'Bp-masque-yeux.jpg', 'fiche-corps.png', 'fiche-tenue.png', 'fiche-visage.png', 'fiche-cheveux.png'];
 const IMG = {};
 const load = s => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(IMG[s] = i); i.onerror = ko; i.src = 'images/' + s; });
 
@@ -127,7 +127,7 @@ function drawB() {
 }
 function drawBp() {
   const sc = pixels('B-scene.jpg', W, H), p = sc.data;
-  for (const [zone, m] of [['peau', 'Bp-masque-peau.jpg'], ['cheveux', 'Bp-masque-cheveux.jpg'], ['tenue', 'Bp-masque-tenue.jpg']]) {
+  for (const [zone, m] of [['peau', 'Bp-masque-peau.jpg'], ['cheveux', 'Bp-masque-cheveux.jpg'], ['tenue', 'Bp-masque-tenue.jpg'], ['yeux', 'Bp-masque-yeux.jpg']]) {
     const mk = pixels(m, W, H).data, t = lut(PAL[zone][state[zone]]);
     // Niveaux automatiques : on étire la luminance de la zone (percentiles 2-98) sur la plage ombre → blanc de la palette.
     const hist = new Uint32Array(256); let n = 0;
