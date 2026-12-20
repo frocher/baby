@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   APPARENCE_PAR_DEFAUT,
   CHEVEUX,
+  METEOS,
   PEAUX,
   PREMIERES_FOIS,
   SOINS_DISPONIBLES,
@@ -34,6 +35,7 @@ const schemaCase = z.object({
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
   aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
   scene: z.string().optional(),
+  objet: z.string().optional(),
 });
 
 export const schemaPartie = z.object({
@@ -49,6 +51,7 @@ export const schemaPartie = z.object({
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
+    meteo: z.enum(METEOS).nullable().default(null),
     ouverture: z
       .object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string(), scene: z.string().optional() })
       .optional(),
@@ -100,6 +103,7 @@ export const schemaPartie = z.object({
     )
     .default([]),
   doudouPrefere: z.string().nullable().default(null),
+  doudouSecret: z.string().nullable().default(null),
   naissance: z
     .object({
       apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
@@ -126,9 +130,12 @@ export const schemaPartie = z.object({
       feculents: z.number().int().min(0),
       laitages: z.number().int().min(0),
       toilette: z.number().int().min(0),
+      culottes: z.number().int().min(0).default(0),
     })
-    .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 }),
+    .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 }),
   objets: z.array(z.string()).default([]),
+  ranges: z.array(z.string()).default([]),
+  coloris: z.record(z.string(), z.string()).default({}),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

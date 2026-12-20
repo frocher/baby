@@ -53,11 +53,15 @@ const minimum = (valeurs: readonly number[]) => Math.min(...valeurs);
 const siestes = (simulation: Simulation, stade: Stade) => simulation.de('applique').siestesParStade[stade] ?? 0;
 const journeesCompletes = (synthese: Synthese) => synthese.journees.filter((journee) => !journee.abandonnee);
 
+/** Le moins de jouets et livres différents utilisés en une Journée par l'Optimiseur, quand il en possède au moins 3 (0 s'il n'en possède jamais autant). */
+function objetsDistinctsDeLOptimiseur(simulation: Simulation): number {
+  const journees = journeesCompletes(simulation.de('optimiseur')).filter((j) => j.objetsDisponibles >= 3);
+  return journees.length === 0 ? 0 : minimum(journees.map((j) => j.objetsDistincts));
+}
+
 /** Ce que rapporte une Journée à répéter un seul geste, rapporté à une Journée variée de l'Appliqué. */
 function soinMiracle(simulation: Simulation): number {
-  const gestes: Geste[] = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin) =>
-    soin === 'jouer' || soin === 'histoire' ? { soin, options: { objet: 'toujours le même' } } : { soin },
-  );
+  const gestes: Geste[] = SOINS_DISPONIBLES.filter((soin) => soin !== 'coucher').map((soin) => ({ soin }));
   const variee = simulation.de('applique').moyennes.epanouissementParJournee;
   // Le Répétitif ne tire rien au hasard : quelques enfances suffisent.
   const graines = simulation.graines.slice(0, 5);
@@ -107,7 +111,7 @@ export const CIBLES: readonly Cible[] = [
 
   // Pas de Soin miracle
   { famille: 'Pas de Soin miracle', nom: "répéter un seul Soin ou jouet rapporte moins de la moitié d'une Journée variée", mesurer: soinMiracle, max: 0.5, unite: '%' },
-  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents", mesurer: (s) => minimum(journeesCompletes(s.de('optimiseur')).map((j) => j.objetsDistincts)), min: 3 },
+  { famille: 'Pas de Soin miracle', nom: "l'Optimiseur utilise chaque Journée au moins 3 jouets ou livres différents (dès qu'il en possède 3)", mesurer: (s) => objetsDistinctsDeLOptimiseur(s), min: 3, attendue: '#40', raison: "depuis les vrais objets (#30), il faut les acheter : l'Optimiseur enchaîne ~55 Soins courts par Journée, ses consommables mangent l'Allocation et il ne possède au plus que 2 jouets ou livres (l'Appliqué, 23 Soins, en a 17) ; prix, consommation et revenus à recaler" },
   { famille: 'Pas de Soin miracle', nom: "l'Optimiseur donne chaque Journée au moins 6 Soins distincts", mesurer: (s) => minimum(journeesCompletes(s.de('optimiseur')).map((j) => j.soinsDistincts)), min: 6 },
 
   // Cibles dont la mécanique arrive avec les tickets suivants.

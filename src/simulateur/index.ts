@@ -1,4 +1,4 @@
-export { affairesDuStade, type Affaires } from './affaires';
+export { affairesDeLaPartie, type Affaires } from './affaires';
 export { PROFILS } from './profils';
 export {
   ABANDONNER,

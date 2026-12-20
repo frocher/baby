@@ -3,8 +3,8 @@
  * de chaque pixel est envoyée sur une table de 256 couleurs tirée d'une palette de 5 tons.
  * Module pur : le canevas qui lit et écrit les pixels est dans `calques.ts`.
  */
-import type { Apparence } from '../../engine';
-import { PALETTE_TENUE, PALETTES, type Palette } from './palettes';
+import type { Apparence, ColorisDeTenue } from '../../engine';
+import { PALETTES, PALETTES_DE_TENUE, type Palette } from './palettes';
 
 export type NomDeCalque = 'corps' | 'tenue' | 'visage' | 'cheveux';
 
@@ -46,10 +46,10 @@ export interface CalqueColore {
 }
 
 /** Les 4 calques dans l'ordre d'empilement. Le sexe n'y entre pas : mêmes images pour tous. */
-export function calquesDuBebe(apparence: Apparence): CalqueColore[] {
+export function calquesDuBebe(apparence: Apparence, coloris: ColorisDeTenue = 'sauge'): CalqueColore[] {
   return [
     { calque: 'corps', palette: PALETTES.peau[apparence.peau] },
-    { calque: 'tenue', palette: PALETTE_TENUE },
+    { calque: 'tenue', palette: PALETTES_DE_TENUE[coloris] },
     { calque: 'visage', palette: PALETTES.yeux[apparence.yeux] },
     { calque: 'cheveux', palette: PALETTES.cheveux[apparence.cheveux] },
   ];

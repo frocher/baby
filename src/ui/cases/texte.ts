@@ -13,10 +13,12 @@ export function recitatifDeLaCase(intl: IntlShape, vignette: Case, bebe: Bebe): 
     )}`;
   }
   return intl.formatMessage(
-    { id: 'case.recitatif' },
+    { id: vignette.objet ? 'case.recitatifAvecObjet' : 'case.recitatif' },
     {
       heure: intl.formatMessage({ id: 'heure' }, valeursHeure(vignette.minute)),
       soin: intl.formatMessage({ id: vignette.soin ? `soin.${vignette.soin}` : `evenement.${vignette.evenement ?? ''}` }),
+      // Le jouet, le livre ou le doudou du Soin (#30).
+      ...(vignette.objet && { objet: intl.formatMessage({ id: `objet.${vignette.objet}` }) }),
     },
   );
 }

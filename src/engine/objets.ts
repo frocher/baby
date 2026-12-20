@@ -1,0 +1,195 @@
+/**
+ * Le catalogue des objets « du Bébé » (spec, section 7.1) : jouets, livres, doudous,
+ * tenues et chaussures de marche. L'équipement est dans `boutique.ts`.
+ */
+import { stadeDuBebe, type Stade } from './age';
+import type { Qualite } from './boutique';
+import type { Domaine, EtatPartie } from './etat';
+import { tirerEntier, type Hasard } from './hasard';
+import { SAISONS, saisonDuBebe, type Saison } from './scenes';
+import type { Deblocage } from './soins';
+
+export interface JouetOuLivre {
+  famille: 'jouet' | 'livre';
+  /** Le Stade où l'objet arrive en Boutique ; aux Stades suivants, il rapporte un peu moins. */
+  stade: Stade;
+  qualite: Qualite;
+  /** Le Domaine principal : le Soin le fait progresser davantage. */
+  domaine: Domaine;
+  /** En vente seulement après la Première fois qui donne ce déblocage (tableau 7.2). */
+  deblocage?: Deblocage;
+}
+
+/** Environ 6 jouets et 4 livres par Stade, chacun unique. L'ordre est celui de la Boutique. */
+export const JOUETS_ET_LIVRES = {
+  // 0-6
+  hochet: { famille: 'jouet', stade: '0-6', qualite: 'simple', domaine: 'motricite' },
+  mobileMusical: { famille: 'jouet', stade: '0-6', qualite: 'simple', domaine: 'curiosite' },
+  miroirDEveil: { famille: 'jouet', stade: '0-6', qualite: 'simple', domaine: 'curiosite' },
+  culbuto: { famille: 'jouet', stade: '0-6', qualite: 'bon', domaine: 'curiosite' },
+  tapisDEveil: { famille: 'jouet', stade: '0-6', qualite: 'bon', domaine: 'motricite' },
+  portiqueDEveil: { famille: 'jouet', stade: '0-6', qualite: 'super', domaine: 'motricite' },
+  imagierEnTissu: { famille: 'livre', stade: '0-6', qualite: 'simple', domaine: 'curiosite' },
+  livreDeBain: { famille: 'livre', stade: '0-6', qualite: 'simple', domaine: 'langage' },
+  livreAToucher: { famille: 'livre', stade: '0-6', qualite: 'bon', domaine: 'curiosite' },
+  livreSonore: { famille: 'livre', stade: '0-6', qualite: 'super', domaine: 'langage' },
+  // 6-12 : jouets à saisir (« Attrape un objet »), jeux d'exploration (« Quatre pattes »), comptines (« Premier babillage »)
+  balleSensorielle: { famille: 'jouet', stade: '6-12', qualite: 'simple', domaine: 'motricite', deblocage: 'jouetsASaisir' },
+  cubesEnTissu: { famille: 'jouet', stade: '6-12', qualite: 'simple', domaine: 'motricite', deblocage: 'jouetsASaisir' },
+  anneauxEmpilables: { famille: 'jouet', stade: '6-12', qualite: 'bon', domaine: 'curiosite', deblocage: 'jouetsASaisir' },
+  tunnelDeJeu: { famille: 'jouet', stade: '6-12', qualite: 'simple', domaine: 'motricite', deblocage: 'exploration' },
+  boiteAFormes: { famille: 'jouet', stade: '6-12', qualite: 'bon', domaine: 'curiosite', deblocage: 'exploration' },
+  tableDActivites: { famille: 'jouet', stade: '6-12', qualite: 'super', domaine: 'curiosite', deblocage: 'exploration' },
+  livreDeComptines: { famille: 'livre', stade: '6-12', qualite: 'simple', domaine: 'langage', deblocage: 'comptines' },
+  comptinesAMimer: { famille: 'livre', stade: '6-12', qualite: 'bon', domaine: 'langage', deblocage: 'comptines' },
+  comptinesAToucher: { famille: 'livre', stade: '6-12', qualite: 'bon', domaine: 'curiosite', deblocage: 'comptines' },
+  comptinesSonores: { famille: 'livre', stade: '6-12', qualite: 'super', domaine: 'langage', deblocage: 'comptines' },
+  // 12-18
+  porteur: { famille: 'jouet', stade: '12-18', qualite: 'simple', domaine: 'motricite' },
+  cubesEnBois: { famille: 'jouet', stade: '12-18', qualite: 'simple', domaine: 'curiosite' },
+  xylophone: { famille: 'jouet', stade: '12-18', qualite: 'simple', domaine: 'curiosite' },
+  chariotDeMarche: { famille: 'jouet', stade: '12-18', qualite: 'bon', domaine: 'motricite' },
+  puzzleAEncastrer: { famille: 'jouet', stade: '12-18', qualite: 'bon', domaine: 'curiosite' },
+  toboggan: { famille: 'jouet', stade: '12-18', qualite: 'super', domaine: 'motricite' },
+  imagierDesMots: { famille: 'livre', stade: '12-18', qualite: 'simple', domaine: 'langage' },
+  livreAFenetres: { famille: 'livre', stade: '12-18', qualite: 'bon', domaine: 'langage' },
+  livreAnime: { famille: 'livre', stade: '12-18', qualite: 'bon', domaine: 'curiosite' },
+  imagierGeant: { famille: 'livre', stade: '12-18', qualite: 'super', domaine: 'langage' },
+  // 18-36 : le dessin (« Premier gribouillage »), les histoires longues (« Première phrase »)
+  crayonsDeCire: { famille: 'jouet', stade: '18-36', qualite: 'simple', domaine: 'curiosite', deblocage: 'dessin' },
+  pateAModeler: { famille: 'jouet', stade: '18-36', qualite: 'simple', domaine: 'curiosite', deblocage: 'dessin' },
+  carnetDeColoriage: { famille: 'jouet', stade: '18-36', qualite: 'simple', domaine: 'langage', deblocage: 'dessin' },
+  ardoiseMagique: { famille: 'jouet', stade: '18-36', qualite: 'bon', domaine: 'langage', deblocage: 'dessin' },
+  peintureAuDoigt: { famille: 'jouet', stade: '18-36', qualite: 'bon', domaine: 'curiosite', deblocage: 'dessin' },
+  chevaletDePeinture: { famille: 'jouet', stade: '18-36', qualite: 'super', domaine: 'curiosite', deblocage: 'dessin' },
+  contesDuSoir: { famille: 'livre', stade: '18-36', qualite: 'simple', domaine: 'langage', deblocage: 'histoireLongue' },
+  histoiresDuMonde: { famille: 'livre', stade: '18-36', qualite: 'bon', domaine: 'curiosite', deblocage: 'histoireLongue' },
+  recueilDeFables: { famille: 'livre', stade: '18-36', qualite: 'bon', domaine: 'langage', deblocage: 'histoireLongue' },
+  grandAlbumIllustre: { famille: 'livre', stade: '18-36', qualite: 'super', domaine: 'langage', deblocage: 'histoireLongue' },
+} as const satisfies Record<string, JouetOuLivre>;
+
+export type JouetOuLivreId = keyof typeof JOUETS_ET_LIVRES;
+
+export function estJouetOuLivre(objet: string): objet is JouetOuLivreId {
+  return Object.hasOwn(JOUETS_ET_LIVRES, objet);
+}
+
+/** Les doudous : sans Qualité, au même prix. Un doudou accompagne le Câlin et la Sieste. */
+export const DOUDOUS = [
+  'doudouLapin',
+  'doudouOurs',
+  'doudouChat',
+  'doudouGirafe',
+  'doudouElephant',
+  'doudouMouton',
+  'doudouChien',
+  'doudouRenard',
+] as const;
+
+export type DoudouId = (typeof DOUDOUS)[number];
+
+export function estDoudou(objet: string): objet is DoudouId {
+  return (DOUDOUS as readonly string[]).includes(objet);
+}
+
+/** Le doudou du Trousseau de naissance. */
+export const DOUDOU_DU_TROUSSEAU: DoudouId = 'doudouLapin';
+
+/**
+ * Le Doudou préféré, tiré à la Naissance parmi les doudous possédés (aucun tirage s'il n'y en a qu'un).
+ * `null` si le Bébé n'a pas encore de doudou.
+ */
+export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard): [DoudouId | null, Hasard] {
+  const doudous = objets.filter(estDoudou);
+  if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
+  const [i, suivant] = tirerEntier(hasard, doudous.length);
+  return [doudous[i]!, suivant];
+}
+
+const STADES: readonly Stade[] = ['0-6', '6-12', '12-18', '18-36'];
+
+/** Une tenue existe pour une saison et un Stade, sans Qualité. */
+export type TenueId = `tenue-${Saison}-${Stade}`;
+
+export const TENUES: readonly TenueId[] = STADES.flatMap((stade) => SAISONS.map((saison): TenueId => `tenue-${saison}-${stade}`));
+
+export function estTenue(objet: string): objet is TenueId {
+  return (TENUES as readonly string[]).includes(objet);
+}
+
+export function saisonEtStadeDeLaTenue(tenue: TenueId): { saison: Saison; stade: Stade } {
+  const [, saison, ...stade] = tenue.split('-');
+  return { saison: saison as Saison, stade: stade.join('-') as Stade };
+}
+
+/** Les Coloris de tenue proposés à l'achat (les Cadeaux de Rentrée en ajouteront, #34). */
+export const COLORIS_DE_TENUE = ['sauge', 'ciel', 'coquelicot', 'moutarde', 'lavande', 'sable'] as const;
+export type ColorisDeTenue = (typeof COLORIS_DE_TENUE)[number];
+
+/** Les chaussures de marche, en vente dès « Premiers pas » : bonus à la Balade. */
+export const CHAUSSURES_DE_MARCHE = 'chaussuresDeMarche' as const;
+export type ChaussuresId = typeof CHAUSSURES_DE_MARCHE;
+
+/** Une tenue d'un Stade passé est « trop petite » : elle reste dans l'armoire. */
+export function tropPetite(etat: EtatPartie, tenue: TenueId): boolean {
+  return STADES.indexOf(saisonEtStadeDeLaTenue(tenue).stade) < STADES.indexOf(stadeDuBebe(etat.bebe.ageSemaines));
+}
+
+/** Les tenues possédées à la taille du Bébé. */
+function tenuesASaTaille(etat: EtatPartie): TenueId[] {
+  const stade = stadeDuBebe(etat.bebe.ageSemaines);
+  return objetsSortis(etat).filter((o): o is TenueId => estTenue(o) && saisonEtStadeDeLaTenue(o).stade === stade);
+}
+
+/** Ce que porte le Bébé : la tenue de la saison s'il l'a, sinon une autre tenue à sa taille. */
+export function tenuePortee(etat: EtatPartie): TenueId | undefined {
+  const tenues = tenuesASaTaille(etat);
+  const saison = saisonDuBebe(etat);
+  return tenues.find((t) => saisonEtStadeDeLaTenue(t).saison === saison) ?? tenues[0];
+}
+
+export class ColorisImpossible extends Error {
+  constructor(tenue: string) {
+    super(tenue);
+    this.name = 'ColorisImpossible';
+  }
+}
+
+/** Change le Coloris d'une tenue possédée, gratuitement et sans prendre de temps. */
+export function changerDeColoris(etat: EtatPartie, tenue: TenueId, coloris: ColorisDeTenue): EtatPartie {
+  if (!etat.objets.includes(tenue) || !COLORIS_DE_TENUE.includes(coloris)) throw new ColorisImpossible(tenue);
+  return { ...etat, coloris: { ...etat.coloris, [tenue]: coloris } };
+}
+
+/** La tenue portée est celle de la saison : la Balade en profite. */
+export function tenueAdaptee(etat: EtatPartie): boolean {
+  const tenue = tenuePortee(etat);
+  return tenue !== undefined && saisonEtStadeDeLaTenue(tenue).saison === saisonDuBebe(etat);
+}
+
+/** Les objets possédés et sortis : un objet rangé n'est ni utilisé, ni proposé, ni porté. */
+export function objetsSortis(etat: EtatPartie): string[] {
+  return etat.objets.filter((objet) => !etat.ranges.includes(objet));
+}
+
+export function estRange(etat: EtatPartie, objet: string): boolean {
+  return etat.ranges.includes(objet);
+}
+
+export class RangementImpossible extends Error {
+  constructor(objet: string) {
+    super(objet);
+    this.name = 'RangementImpossible';
+  }
+}
+
+/** Range un objet possédé : il reste à la Famille (ni revente ni destruction), sans servir. */
+export function ranger(etat: EtatPartie, objet: string): EtatPartie {
+  if (!etat.objets.includes(objet)) throw new RangementImpossible(objet);
+  return estRange(etat, objet) ? etat : { ...etat, ranges: [...etat.ranges, objet] };
+}
+
+/** Ressort un objet rangé. */
+export function sortir(etat: EtatPartie, objet: string): EtatPartie {
+  return { ...etat, ranges: etat.ranges.filter((o) => o !== objet) };
+}

@@ -3,11 +3,17 @@ import {
   achatPossible,
   acheter,
   appliquerSoin,
+  changerDeColoris,
+  ranger,
+  sortir,
   naitre,
   ouvrir,
   refaireLePlein,
   soinPossible,
   type Article,
+  type ColorisDeTenue,
+  type OptionsDAchat,
+  type TenueId,
   visiter,
   type ChoixDeNaissance,
   type EtatPartie,
@@ -32,7 +38,12 @@ interface EtatDuJeu {
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
   soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
   /** Achat à la Boutique : livré tout de suite, sans consommer de temps. */
-  acheter: (article: Article) => Promise<void>;
+  acheter: (article: Article, options?: OptionsDAchat) => Promise<void>;
+  /** Change le Coloris d'une tenue possédée, gratuitement. */
+  changerDeColoris: (tenue: TenueId, coloris: ColorisDeTenue) => Promise<void>;
+  /** Range un objet possédé, ou le ressort. */
+  ranger: (objet: string) => Promise<void>;
+  sortir: (objet: string) => Promise<void>;
   /** « Refaire le plein » : environ 5 Journées de chaque consommable utile au Stade. */
   refaireLePlein: () => Promise<void>;
   /** Première visite d'un lieu : renvoie la réplique de Mamie, une seule fois. */
@@ -134,14 +145,35 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
       await remplacer(() => ouvrir(naitre(choix, graineAleatoire(), dateLocale(new Date())), maintenant()));
     },
 
-    async acheter(article) {
+    async acheter(article, options) {
       await remplacer(() => {
         const { partie } = getState();
         if (!partie) return undefined;
         // La Boutique est ouverte même la nuit : l'achat suit l'ouverture de la Journée suivante, s'il y a lieu.
         const ouverte = ouvrir(partie, maintenant());
-        if (achatPossible(ouverte, article)) return acheter(ouverte, article);
+        if (achatPossible(ouverte, article)) return acheter(ouverte, article, options);
         return ouverte === partie ? undefined : ouverte;
+      });
+    },
+
+    async changerDeColoris(tenue, coloris) {
+      await remplacer(() => {
+        const { partie } = getState();
+        return partie?.objets.includes(tenue) ? changerDeColoris(partie, tenue, coloris) : undefined;
+      });
+    },
+
+    async ranger(objet) {
+      await remplacer(() => {
+        const { partie } = getState();
+        return partie?.objets.includes(objet) ? ranger(partie, objet) : undefined;
+      });
+    },
+
+    async sortir(objet) {
+      await remplacer(() => {
+        const { partie } = getState();
+        return partie ? sortir(partie, objet) : undefined;
       });
     },
 

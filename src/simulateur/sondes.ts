@@ -12,9 +12,13 @@ function repeter(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin, fois: n
   return suivant;
 }
 
+/** Deux jouets simples de curiosité du Stade 0-6 : l'un sert jusqu'à la Lassitude, l'autre reste neuf. */
+const LASSE = { objet: 'mobileMusical' };
+const NEUF = { objet: 'miroirDEveil' };
+
 /** Gain d'un jouet déjà utilisé, rapporté au gain d'un jouet neuf dans le même état du Bébé. */
 function gainRelatif(etat: EtatPartie): number {
-  return gain(etat, 'jouer', { objet: 'hochet' }) / gain(etat, 'jouer', { objet: 'jouet neuf' });
+  return gain(etat, 'jouer', LASSE) / gain(etat, 'jouer', NEUF);
 }
 
 /** Coucher le Bébé, puis ouvrir la Journée suivante. */
@@ -32,12 +36,12 @@ export interface MesuresDeLassitude {
 
 /** Mesure la Lassitude sur un Bébé de quelques mois, par l'interface publique du moteur. */
 export function sonderLassitude(): MesuresDeLassitude {
-  const bebe = ouvrir(naitre({ prenom: 'Lou', sexe: 'fille' }, 1), LE(1));
-  const hochet = { objet: 'hochet' };
-  const lasse = repeter(bebe, 'jouer', hochet, 4);
+  const nouveauNe = naitre({ prenom: 'Lou', sexe: 'fille' }, 1);
+  const bebe = ouvrir({ ...nouveauNe, objets: [...nouveauNe.objets, LASSE.objet, NEUF.objet] }, LE(1));
+  const lasse = repeter(bebe, 'jouer', LASSE, 4);
   const lendemain = nuit(lasse, 2);
   return {
-    troisiemeUtilisation: gainRelatif(repeter(bebe, 'jouer', hochet, 2)),
+    troisiemeUtilisation: gainRelatif(repeter(bebe, 'jouer', LASSE, 2)),
     apresUneNuit: gainRelatif(lendemain),
     apresDeuxNuits: gainRelatif(nuit(lendemain, 3)),
   };

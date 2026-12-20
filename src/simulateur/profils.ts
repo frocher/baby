@@ -3,7 +3,13 @@ import {
   acheter,
   appliquerSoin,
   besoinParJournee,
+  CHAUSSURES_DE_MARCHE,
   consommablesARacheter,
+  JOUETS_ET_LIVRES,
+  saisonDuBebe,
+  TENUES,
+  type Article,
+  type JouetOuLivreId,
   EQUIPEMENTS,
   enVente,
   prix,
@@ -106,10 +112,25 @@ function coursesPrevoyantes(etat: EtatPartie): EtatPartie {
       })
       .filter((article) => courant.sous - prix(courant, article) >= RESERVE_POUR_LE_PLEIN)
       .sort((a, b) => prix(courant, a) - prix(courant, b));
-    const article = ameliorations[0];
+    const article = ameliorations[0] ?? objetDuBebeAAcheter(courant);
     if (article === undefined) return courant;
     courant = acheter(courant, article);
   }
+}
+
+/**
+ * Une fois l'équipement à jour : un jouet ou un livre (le moins cher d'abord), sinon la tenue
+ * de la saison et les chaussures de marche, en gardant de quoi refaire le plein.
+ */
+function objetDuBebeAAcheter(etat: EtatPartie): Article | undefined {
+  const abordable = (article: Article) =>
+    enVente(etat, article) && achatPossible(etat, article) && etat.sous - prix(etat, article) >= RESERVE_POUR_LE_PLEIN;
+  const moinsCher = (articles: readonly Article[]) => articles.filter(abordable).sort((a, b) => prix(etat, a) - prix(etat, b))[0];
+  const tenueDeSaison = TENUES.find((tenue) => tenue.startsWith(`tenue-${saisonDuBebe(etat)}-`) && enVente(etat, tenue));
+  return (
+    moinsCher(Object.keys(JOUETS_ET_LIVRES) as JouetOuLivreId[]) ??
+    moinsCher([...(tenueDeSaison ? [tenueDeSaison] : []), CHAUSSURES_DE_MARCHE])
+  );
 }
 
 /** Courses du Distrait : il ne refait le plein que quand Mamie le lui rappelle. */
@@ -226,7 +247,7 @@ export const distrait: ProfilDeParent = {
           soinsDuJour = tirage.entre(8, 12);
           abandon = tirage.chance(1 / 3);
         }
-        const jouet = tirage.chance(0.7) ? affaires.jouets[0] : tirage.parmi(affaires.jouets);
+        const jouet = tirage.chance(0.7) || affaires.jouets.length === 0 ? affaires.jouets[0] : tirage.parmi(affaires.jouets);
         const reste = soinsDuJour - memoire.gestes;
         if (reste <= 0) return ABANDONNER;
         if (reste === 1 && !abandon) return memoire.noter(COUCHER);

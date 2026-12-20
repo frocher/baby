@@ -1,5 +1,6 @@
 import type { Apparence } from './apparence';
 import type { Hasard } from './hasard';
+import type { Meteo } from './meteo';
 import type { PremiereFoisId, PremiereFoisVecue } from './premieresFois';
 import type { Aliment, Deblocage, SoinId } from './soins';
 
@@ -45,6 +46,8 @@ export interface Journee {
   jour: string | null;
   /** Comment le Bébé a été couché, une fois la Journée terminée. */
   coucher: Coucher | null;
+  /** Le temps qu'il fait, tiré à l'ouverture de la Journée ; `null` avant. */
+  meteo: Meteo | null;
   /** Case spéciale offerte en tête de la Planche (la Case de Mamie à la première Journée, les anniversaires). */
   ouverture?: CaseSpeciale;
 }
@@ -87,6 +90,8 @@ export interface Case {
   expression: Expression;
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
+  /** Le jouet, le livre ou le doudou du Soin (#30) ; son nom passe dans le texte de la Case. */
+  objet?: string;
   /** Clé de la scène illustrée (Soin, Stade, saison, humeur), figée à la création de la Case. */
   scene?: string;
 }
@@ -112,10 +117,19 @@ export interface EtatPartie {
   premieresFois: PremiereFoisVecue[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
   doudouPrefere: string | null;
+  /**
+   * Le Doudou préféré du Bébé, tiré à la Naissance parmi les doudous possédés et caché au Parent
+   * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
+   */
+  doudouSecret: string | null;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
-  /** Les objets durables possédés, par identifiant (l'équipement ; #30 : jouets, livres, doudous, tenues). */
+  /** Les objets durables possédés, par identifiant : équipement, jouets, livres, doudous, tenues, chaussures. */
   objets: string[];
+  /** Les objets possédés que le Parent a rangés : ils ne servent plus, jusqu'à ce qu'il les ressorte. */
+  ranges: string[];
+  /** Le Coloris de chaque tenue possédée (par identifiant de tenue). */
+  coloris: Record<string, string>;
   /** Ce que la Naissance a figé, et la Case de naissance qui ouvre l'Album (hors de la Planche). */
   naissance: Naissance;
   mamie: Mamie;
@@ -142,5 +156,8 @@ export interface Naissance {
   cri: string;
 }
 
-/** Les consommables : couches, lait, les 4 catégories d'aliments et les produits de toilette (à l'unité : un Bain). */
-export type Consommable = Aliment | 'couches' | 'toilette';
+/**
+ * Les consommables : couches (puis culottes après « Propre le jour »), lait, les 4 catégories
+ * d'aliments et les produits de toilette (à l'unité : un Bain).
+ */
+export type Consommable = Aliment | 'couches' | 'culottes' | 'toilette';

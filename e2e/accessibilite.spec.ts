@@ -166,7 +166,7 @@ test.describe('lecteur d’écran', () => {
     const annonces = page.getByTestId('annonces');
     await expect(annonces).toHaveAttribute('aria-live', 'polite');
     await page.getByRole('button', { name: /Câlin/ }).click();
-    await expect(annonces).toHaveText(/^8 h — Câlin\. .*« .+ » .+/);
+    await expect(annonces).toHaveText(/^8 h — Câlin \(Doudou lapin\)\. .*« .+ » .+/);
     await page.getByRole('button', { name: /Nourrir/ }).click();
     await expect(annonces).toHaveText(/^8 h 10 — Nourrir\. /);
 

@@ -22,7 +22,29 @@ export {
   qualiteDeLEmplacement,
   refaireLePlein,
 } from './boutique';
-export type { Article, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
+export {
+  changerDeColoris,
+  CHAUSSURES_DE_MARCHE,
+  COLORIS_DE_TENUE,
+  ColorisImpossible,
+  DOUDOUS,
+  estDoudou,
+  estJouetOuLivre,
+  estRange,
+  estTenue,
+  JOUETS_ET_LIVRES,
+  RangementImpossible,
+  ranger,
+  saisonEtStadeDeLaTenue,
+  sortir,
+  TENUES,
+  tenueAdaptee,
+  tenuePortee,
+  tirerLeDoudouPrefere,
+  tropPetite,
+} from './objets';
+export type { ChaussuresId, ColorisDeTenue, DoudouId, JouetOuLivre, JouetOuLivreId, TenueId } from './objets';
+export type { Article, OptionsDAchat, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
 export type { MomentLocal } from './rythme';
@@ -37,6 +59,7 @@ export {
   appliquerSoin,
   choixDuSoin,
   clesDeTexteDesCases,
+  doudouParDefaut,
   dureeDuSoin,
   SOINS_DISPONIBLES,
   SoinImpossible,
@@ -47,3 +70,5 @@ export {
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
 export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
 export type { CaseSpecialeIllustree, Saison } from './scenes';
+export { METEOS } from './meteo';
+export type { Meteo } from './meteo';

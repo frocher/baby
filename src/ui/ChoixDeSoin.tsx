@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import {
   alimentParDefaut,
   choixDuSoin,
+  doudouParDefaut,
   dureeDuSoin,
   SOINS_DISPONIBLES,
   soinConseille,
@@ -15,6 +16,12 @@ import {
 } from '../engine';
 import { useJeu } from '../etat/store';
 import { valeursHeure } from './heure';
+
+/** Le jouet ou le livre proposé d'abord : le moins utilisé ces derniers temps (Lassitude). */
+function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly string[]): string | undefined {
+  const lassitude = (objet: string) => partie.lassitude[`${soin}:${objet}`] ?? 0;
+  return [...objets].sort((a, b) => lassitude(a) - lassitude(b))[0];
+}
 
 /**
  * Le choix d'un Soin en deux étapes : la grille des Soins, puis ses options et un bouton
@@ -121,6 +128,8 @@ function OptionsDuSoin({
   const [options, setOptions] = useState<OptionsDeSoin>(() => ({
     ...(choix.durees[0] !== undefined && { duree: choix.durees[0] }),
     ...(choix.aliments.length > 0 && { aliment: alimentParDefaut(partie) }),
+    ...(choix.objets.length > 0 && { objet: objetLeMoinsLasse(partie, soin, choix.objets) }),
+    ...(choix.doudous.length > 1 && { doudou: doudouParDefaut(partie, soin) }),
   }));
   const duree = dureeDuSoin(partie, soin, options);
   const nomDuSoin = intl.formatMessage({ id: `soin.${soin}` });
@@ -184,6 +193,51 @@ function OptionsDuSoin({
                 onChange={() => setOptions({ ...options, aliment })}
               />
               <FormattedMessage id={`aliment.${aliment}`} />
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {choix.objets.length > 0 && (
+        <fieldset>
+          <legend>
+            <FormattedMessage id={soin === 'histoire' ? 'soin.option.livre' : 'soin.option.jouet'} />
+          </legend>
+          {choix.objets.map((objet) => (
+            <label key={objet} className="choix">
+              <input
+                type="radio"
+                name={`${nom}-objet`}
+                checked={options.objet === objet}
+                onChange={() => setOptions({ ...options, objet })}
+              />
+              <FormattedMessage id={`objet.${objet}`} />
+            </label>
+          ))}
+          <label className="choix">
+            <input
+              type="radio"
+              name={`${nom}-objet`}
+              checked={options.objet === undefined}
+              onChange={() => setOptions({ ...options, objet: undefined })}
+            />
+            <FormattedMessage id="soin.option.sansObjet" />
+          </label>
+        </fieldset>
+      )}
+      {choix.doudous.length > 1 && (
+        <fieldset>
+          <legend>
+            <FormattedMessage id="soin.option.doudou" />
+          </legend>
+          {choix.doudous.map((doudou) => (
+            <label key={doudou} className="choix">
+              <input
+                type="radio"
+                name={`${nom}-doudou`}
+                checked={options.doudou === doudou}
+                onChange={() => setOptions({ ...options, doudou })}
+              />
+              <FormattedMessage id={`objet.${doudou}`} />
             </label>
           ))}
         </fieldset>

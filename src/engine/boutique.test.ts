@@ -78,7 +78,7 @@ describe('Trousseau de naissance', () => {
   it('les Bébés suivants ne le reçoivent pas', () => {
     const etat = naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false });
 
-    expect(etat.stock).toEqual({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 });
+    expect(etat.stock).toEqual({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 });
   });
 });
 
@@ -200,7 +200,7 @@ describe('Rappel de Mamie', () => {
 });
 
 describe('Colis de Mamie', () => {
-  const VIDE = { couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 };
+  const VIDE = { couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 };
   /** Couché le 20 décembre, à l'âge et avec le stock et les Sous donnés, juste avant la Journée suivante. */
   const veille = (ageSemaines: number, stock: Partial<EtatPartie['stock']>, sous = 0): EtatPartie => {
     const etat = appliquerSoin(ouvrir(nouveauNe(), le(20)), 'coucher').etat;

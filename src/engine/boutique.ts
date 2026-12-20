@@ -1,6 +1,22 @@
 import { stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
+import {
+  CHAUSSURES_DE_MARCHE,
+  COLORIS_DE_TENUE,
+  estDoudou,
+  estJouetOuLivre,
+  estTenue,
+  JOUETS_ET_LIVRES,
+  objetsSortis,
+  saisonEtStadeDeLaTenue,
+  type ChaussuresId,
+  type ColorisDeTenue,
+  type DoudouId,
+  type JouetOuLivre,
+  type JouetOuLivreId,
+  type TenueId,
+} from './objets';
 import { estDebloque, type DeblocageParAge } from './premieresFois';
 import { sceneSpeciale } from './scenes';
 import { tirerCase, type Deblocage } from './soins';
@@ -12,6 +28,9 @@ import {
   LOTS,
   PORTIONS_PAR_AGE,
   PRIX_DE_L_EQUIPEMENT,
+  PRIX_D_UN_DOUDOU,
+  PRIX_D_UNE_TENUE,
+  PRIX_DES_CHAUSSURES,
   SEUIL_DU_RAPPEL,
 } from './regles';
 
@@ -56,19 +75,33 @@ export const EQUIPEMENTS = {
 
 export type EquipementId = keyof typeof EQUIPEMENTS;
 
-/** Ce qui se vend à la Boutique : un lot de consommable ou un équipement. */
-export type Article = Consommable | EquipementId;
+/** Ce qui se vend à la Boutique : un lot de consommable, un équipement ou un objet du Bébé. */
+export type Article = Consommable | EquipementId | JouetOuLivreId | DoudouId | TenueId | ChaussuresId;
 
 const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 
-function estEquipement(article: Article): article is EquipementId {
-  return article in EQUIPEMENTS;
+function estEquipement(article: string): article is EquipementId {
+  return Object.hasOwn(EQUIPEMENTS, article);
+}
+
+/** Les objets durables (équipement et objets du Bébé) ; les autres articles sont des consommables. */
+function estObjetDurable(article: Article): article is Exclude<Article, Consommable> {
+  return estEquipement(article) || estJouetOuLivre(article) || estDoudou(article) || estTenue(article) || article === CHAUSSURES_DE_MARCHE;
+}
+
+function prixDeBase(article: Article): number {
+  if (estEquipement(article)) return PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite];
+  if (estJouetOuLivre(article)) return PRIX_DE_L_EQUIPEMENT[JOUETS_ET_LIVRES[article].qualite];
+  if (estDoudou(article)) return PRIX_D_UN_DOUDOU;
+  if (estTenue(article)) return PRIX_D_UNE_TENUE;
+  if (article === CHAUSSURES_DE_MARCHE) return PRIX_DES_CHAUSSURES;
+  return LOTS[article].prix;
 }
 
 /** La Qualité du meilleur équipement possédé pour cet emplacement, utilisé automatiquement. */
 export function qualiteDeLEmplacement(etat: EtatPartie, emplacement: Emplacement): Qualite | undefined {
-  const possedees = etat.objets
-    .filter((objet): objet is EquipementId => objet in EQUIPEMENTS)
+  const possedees = objetsSortis(etat)
+    .filter((objet): objet is EquipementId => estEquipement(objet))
     .map((objet): Equipement => EQUIPEMENTS[objet])
     .filter((equipement) => equipement.emplacement === emplacement)
     .map((equipement) => QUALITES.indexOf(equipement.qualite));
@@ -87,37 +120,61 @@ export const CONSOMMABLES: readonly Consommable[] = [
   'feculents',
   'laitages',
   'toilette',
+  'culottes',
 ];
 
 /** Ce que le Bébé utilise de ce consommable en une Journée, à son âge (0 : inutile à ce Stade). */
 export function besoinParJournee(ageSemaines: number, consommable: Consommable): number {
-  if (consommable === 'couches') return COUCHES_PAR_JOURNEE[stadeDuBebe(ageSemaines)];
+  if (consommable === 'couches' || consommable === 'culottes') return COUCHES_PAR_JOURNEE[stadeDuBebe(ageSemaines)];
   if (consommable === 'toilette') return BAINS_PAR_JOURNEE;
   const tranche = PORTIONS_PAR_AGE.filter(({ desSemaines }) => ageSemaines >= desSemaines).at(-1);
   return tranche?.portions[consommable] ?? 0;
 }
 
+/** Couches jusqu'à « Propre le jour », culottes ensuite : Changer utilise l'un ou l'autre. */
+export function couchesOuCulottes(etat: EtatPartie): 'couches' | 'culottes' {
+  return estDebloque(etat, 'culottes') ? 'culottes' : 'couches';
+}
+
+/** Ce que ce Bébé utilise du consommable en une Journée (0 : inutile pour lui). */
+function besoinDuBebe(etat: EtatPartie, consommable: Consommable): number {
+  if ((consommable === 'couches' || consommable === 'culottes') && consommable !== couchesOuCulottes(etat)) return 0;
+  return besoinParJournee(etat.bebe.ageSemaines, consommable);
+}
+
 /** Nombre de Journées que le stock permet de tenir ; `undefined` si le consommable est inutile au Stade. */
 export function journeesRestantes(etat: EtatPartie, consommable: Consommable): number | undefined {
-  const besoin = besoinParJournee(etat.bebe.ageSemaines, consommable);
+  const besoin = besoinDuBebe(etat, consommable);
   return besoin > 0 ? Math.floor(etat.stock[consommable] / besoin) : undefined;
 }
 
 /** Le prix d'un article au Stade du Bébé : +25 % par Stade. */
 export function prix(etat: EtatPartie, article: Article): number {
-  const base = estEquipement(article) ? PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite] : LOTS[article].prix;
+  const base = prixDeBase(article);
   const rang = rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
   return Math.round(base * Math.pow(1 + HAUSSE_DES_PRIX_PAR_STADE, rang));
 }
 
 /**
  * L'article est en vente : les consommables utiles au Stade (les aliments dès 6 mois),
- * l'équipement arrivé avec son Stade ou sa Première fois.
+ * l'équipement, les jouets et les livres arrivés avec leur Stade ou leur Première fois
+ * (tableau 7.2) ; un jouet ou un livre d'un Stade passé reste en vente.
  */
 export function enVente(etat: EtatPartie, article: Article): boolean {
-  if (!estEquipement(article)) return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
-  const { deblocage }: Equipement = EQUIPEMENTS[article];
-  return deblocage === undefined || estDebloque(etat, deblocage);
+  if (estEquipement(article)) {
+    const { deblocage }: Equipement = EQUIPEMENTS[article];
+    return deblocage === undefined || estDebloque(etat, deblocage);
+  }
+  if (estJouetOuLivre(article)) {
+    const { stade, deblocage }: JouetOuLivre = JOUETS_ET_LIVRES[article];
+    const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
+    return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
+  }
+  if (estDoudou(article)) return true;
+  // Une tenue ne se vend qu'à la taille du Bébé.
+  if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDuBebe(etat.bebe.ageSemaines);
+  if (article === CHAUSSURES_DE_MARCHE) return estDebloque(etat, 'chaussuresDeMarche');
+  return besoinDuBebe(etat, article) > 0;
 }
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
@@ -136,11 +193,21 @@ export class AchatImpossible extends Error {
   }
 }
 
+export interface OptionsDAchat {
+  /** Le Coloris d'une tenue ; le premier de la palette par défaut. */
+  coloris?: ColorisDeTenue;
+}
+
 /** Achète un article : livré tout de suite, sans consommer de temps de la Journée. */
-export function acheter(etat: EtatPartie, article: Article): EtatPartie {
+export function acheter(etat: EtatPartie, article: Article, { coloris }: OptionsDAchat = {}): EtatPartie {
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
   const sous = etat.sous - prix(etat, article);
-  if (estEquipement(article)) return { ...etat, sous, objets: [...etat.objets, article] };
+  if (estObjetDurable(article)) {
+    // Un Bébé sans doudou adopte le premier qu'on lui offre.
+    const doudouSecret = etat.doudouSecret ?? (estDoudou(article) ? article : null);
+    const avecColoris = estTenue(article) ? { coloris: { ...etat.coloris, [article]: coloris ?? COLORIS_DE_TENUE[0] } } : {};
+    return { ...etat, sous, objets: [...etat.objets, article], doudouSecret, ...avecColoris };
+  }
   return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
 
@@ -158,7 +225,7 @@ export function consommablesARacheter(etat: EtatPartie): Consommable[] {
  */
 export function refaireLePlein(etat: EtatPartie): EtatPartie {
   const manque = (courant: EtatPartie, c: Consommable) =>
-    courant.stock[c] < besoinParJournee(courant.bebe.ageSemaines, c) * JOURNEES_DU_PLEIN;
+    courant.stock[c] < besoinDuBebe(courant, c) * JOURNEES_DU_PLEIN;
   let courant = etat;
   for (;;) {
     const avant = courant;
@@ -170,7 +237,7 @@ export function refaireLePlein(etat: EtatPartie): EtatPartie {
 }
 
 /** Les consommables essentiels : sans eux, le Bébé ne peut être ni changé ni nourri. */
-const ESSENTIELS: readonly Consommable[] = ['couches', 'lait', 'legumes', 'fruits', 'feculents', 'laitages'];
+const ESSENTIELS: readonly Consommable[] = ['couches', 'culottes', 'lait', 'legumes', 'fruits', 'feculents', 'laitages'];
 
 /**
  * Au début d'une Journée : si un consommable essentiel manque pour la Journée et que les Sous
@@ -179,13 +246,13 @@ const ESSENTIELS: readonly Consommable[] = ['couches', 'lait', 'legumes', 'fruit
  */
 export function colisDeMamie(etat: EtatPartie): EtatPartie {
   const age = etat.bebe.ageSemaines;
-  const manquants = ESSENTIELS.filter((c) => etat.stock[c] < besoinParJournee(age, c));
+  const manquants = ESSENTIELS.filter((c) => etat.stock[c] < besoinDuBebe(etat, c));
   const lotsNecessaires = (c: Consommable) =>
-    Math.ceil((besoinParJournee(age, c) - etat.stock[c]) / LOTS[c].unites);
+    Math.ceil((besoinDuBebe(etat, c) - etat.stock[c]) / LOTS[c].unites);
   const cout = manquants.reduce((total, c) => total + lotsNecessaires(c) * prix(etat, c), 0);
   if (manquants.length === 0 || cout <= etat.sous) return etat;
   const stock = { ...etat.stock };
-  for (const c of manquants) stock[c] = besoinParJournee(age, c);
+  for (const c of manquants) stock[c] = besoinDuBebe(etat, c);
   const [vignette, hasard] = tirerCase(etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
     evenement: 'colisDeMamie',
   });

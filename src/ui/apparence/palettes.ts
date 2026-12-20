@@ -1,4 +1,4 @@
-import type { Cheveux, Peau, Yeux } from '../../engine';
+import { tenuePortee, type Cheveux, type ColorisDeTenue, type EtatPartie, type Peau, type Yeux } from '../../engine';
 
 /** 5 tons d'un calque gris : encre, ombre, base, lumière, blanc. */
 export type Palette = readonly [string, string, string, string, string];
@@ -32,5 +32,21 @@ export const PALETTES: {
   },
 };
 
-/** Tenue mixte de la Naissance ; les Coloris de tenue viendront avec la Boutique. */
-export const PALETTE_TENUE: Palette = [ENCRE, '#506e4f', '#8fb08b', '#c6dbc2', '#fbf8f2'];
+/** Les Coloris de tenue (#30), choisis à l'achat et modifiables à tout moment. */
+export const PALETTES_DE_TENUE: Record<ColorisDeTenue, Palette> = {
+  sauge: [ENCRE, '#506e4f', '#8fb08b', '#c6dbc2', '#fbf8f2'],
+  ciel: [ENCRE, '#3d5f86', '#7fa6cf', '#bcd5ec', '#f6fafd'],
+  coquelicot: [ENCRE, '#8e2a22', '#cf5545', '#ee9a8c', '#fdf1ee'],
+  moutarde: [ENCRE, '#8a6514', '#c99a2e', '#e9cc7a', '#fcf6e4'],
+  lavande: [ENCRE, '#5b4b82', '#9585c0', '#cbc1e4', '#f8f5fc'],
+  sable: [ENCRE, '#7d6447', '#b59a78', '#dccab0', '#fbf7f0'],
+};
+
+/** Tenue mixte de la Naissance, et de tout Bébé sans tenue à sa taille. */
+export const PALETTE_TENUE: Palette = PALETTES_DE_TENUE.sauge;
+
+/** Le Coloris de la tenue que porte le Bébé. */
+export function colorisPorte(partie: EtatPartie): ColorisDeTenue {
+  const tenue = tenuePortee(partie);
+  return ((tenue && partie.coloris[tenue]) as ColorisDeTenue | undefined) ?? 'sauge';
+}

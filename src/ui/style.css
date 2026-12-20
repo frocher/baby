@@ -1148,3 +1148,17 @@ button.lien {
   max-height: none;
   min-height: min(22rem, 56vw);
 }
+
+/* Objets du Bébé (#30) : Coloris de tenue, Météo. */
+.coloris select {
+  min-height: 44px;
+  min-width: 44px;
+  border: 2px solid var(--encre);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--encre);
+}
+
+.meteo {
+  margin: 0;
+}

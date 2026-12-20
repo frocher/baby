@@ -6,6 +6,8 @@
 import type { Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Consommable, Epanouissement, Jauges } from './etat';
+import type { Meteo } from './meteo';
+import type { Saison } from './scenes';
 import type { PremiereFoisId } from './premieresFois';
 import type { Aliment, SoinId } from './soins';
 
@@ -153,6 +155,7 @@ export const LOTS: Record<Consommable, { unites: number; prix: number }> = {
   laitages: { unites: 5, prix: 20 },
   // Un flacon de 10 Bains.
   toilette: { unites: 10, prix: 80 },
+  culottes: { unites: 10, prix: 60 },
 };
 
 /** Les prix de la Boutique montent de 25 % à chaque Stade. */
@@ -223,3 +226,44 @@ export const SEUIL_GROGNON = 35;
 
 /** Une saison du Bébé dure environ 6 Journées (spec §6, Météo). */
 export const JOURNEES_PAR_SAISON = 6;
+
+/** Jouets et livres : leur Qualité multiplie l'Épanouissement gagné (pas la durée). */
+export const GAIN_SELON_LA_QUALITE: Record<Qualite, number> = { simple: 1, bon: 1.25, super: 1.5 };
+
+/** Jouer ou lire « sans rien » reste possible, mais rapporte moins qu'avec un objet simple. */
+export const GAIN_SANS_OBJET = 0.8;
+
+/** Un jouet ou un livre d'un Stade passé rapporte un peu moins. */
+export const GAIN_D_UN_STADE_PASSE = 0.85;
+
+/** Le Domaine principal du jouet ou du livre gagne davantage (facteur sur le gain de ce Domaine). */
+export const BONUS_DU_DOMAINE_PRINCIPAL = 1.5;
+
+/** Prix de base d'un doudou, le même pour tous. */
+export const PRIX_D_UN_DOUDOU = 40;
+
+/** Amusement en plus quand le Câlin ou la Sieste se fait avec le Doudou préféré. */
+export const BONUS_DU_DOUDOU_PREFERE = 3;
+
+/** Prix de base d'une tenue (une par saison et par Stade). */
+export const PRIX_D_UNE_TENUE = 60;
+
+/** Prix de base des chaussures de marche. */
+export const PRIX_DES_CHAUSSURES = 100;
+
+/** Les Météos possibles de chaque saison, une entrée par chance égale (le tirage est uniforme). */
+export const METEOS_PAR_SAISON: Record<Saison, readonly Meteo[]> = {
+  printemps: ['soleil', 'soleil', 'nuages', 'nuages', 'pluie', 'pluie'],
+  ete: ['soleil', 'soleil', 'soleil', 'soleil', 'nuages', 'pluie'],
+  automne: ['soleil', 'nuages', 'nuages', 'pluie', 'pluie', 'pluie'],
+  hiver: ['neige', 'neige', 'nuages', 'nuages', 'pluie', 'soleil'],
+};
+
+/** Balade avec la tenue de la saison : l'Épanouissement gagné est multiplié par ce bonus. */
+export const BONUS_DE_TENUE_ADAPTEE = 1.25;
+
+/** Balade sans tenue adaptée : un peu d'amusement en moins, sans jamais rendre malade. */
+export const MALUS_DE_TENUE_INADAPTEE = 5;
+
+/** Balade avec les chaussures de marche : l'Épanouissement gagné est multiplié par ce bonus. */
+export const BONUS_DES_CHAUSSURES = 1.15;

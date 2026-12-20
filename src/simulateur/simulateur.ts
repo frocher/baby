@@ -12,7 +12,7 @@ import {
   type SoinId,
   type Stade,
 } from '../engine';
-import { affairesDuStade, type Affaires } from './affaires';
+import { affairesDeLaPartie, type Affaires } from './affaires';
 import { Tirage } from './tirage';
 
 /** Un geste du Parent : un Soin et ses options. */
@@ -57,6 +57,8 @@ export interface BilanDeJournee {
   soinsDistincts: number;
   /** Jouets et livres différents utilisés. */
   objetsDistincts: number;
+  /** Jouets et livres que le Parent avait sous la main (le Trousseau n'en a pas : il faut les acheter). */
+  objetsDisponibles: number;
   abandonnee: boolean;
   /** Mamie a dû déposer un colis : un consommable essentiel manquait, faute de Sous. */
   colisDeMamie: boolean;
@@ -94,8 +96,8 @@ export function simulerEnfance(profil: ProfilDeParent, graine: number): Enfance 
 }
 
 function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, EtatPartie] {
-  const affaires = affairesDuStade(ouverture.bebe.ageSemaines);
   const depart = parent.faireLesCourses(ouverture);
+  const affaires = affairesDeLaPartie(depart);
   let etat = depart;
   let soins = 0;
   let siestes = 0;
@@ -133,6 +135,7 @@ function jouerJournee(parent: Parent, ouverture: EtatPartie): [BilanDeJournee, E
       epanouissement: epanouissementTotal(etat.epanouissement) - epanouissementTotal(depart.epanouissement),
       soinsDistincts: soinsDonnes.size,
       objetsDistincts: objets.size,
+      objetsDisponibles: affaires.jouets.length + affaires.livres.length,
       abandonnee,
       colisDeMamie: ouverture.journee.journal.some((vignette) => vignette.evenement === 'colisDeMamie'),
     },
