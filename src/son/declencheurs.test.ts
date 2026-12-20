@@ -58,4 +58,15 @@ describe('sons joués quand la partie change', () => {
       etat = suivant;
     }
   });
+
+  it('un Imprévu sonne après la Case du Soin qui l\'a déclenché', () => {
+    const ne = nouveauNe();
+    const deuxiemeJour: EtatPartie = { ...ne, mamie: { ...ne.mamie, premiereJournee: false } };
+    // Un état du hasard où Nourrir est suivi d'un Imprévu.
+    const avant = Array.from({ length: 200 }, (_, hasard) => ({ ...deuxiemeJour, hasard })).find(
+      (etat) => soigner(etat, 'nourrir').journee.imprevu !== undefined,
+    )!;
+
+    expect(sonsAJouer(avant, soigner(avant, 'nourrir'))).toEqual(['case-pose', 'imprevu']);
+  });
 });

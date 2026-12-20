@@ -59,7 +59,7 @@ describe('Catalogue fr', () => {
   });
 
   it('nomme chaque Imprévu et le réveil nocturne, et annonce celui qui attend (#31)', () => {
-    const cles = [...[...IDS_DES_IMPREVUS, 'reveilNocturne'].map((id) => `evenement.${id}`), 'imprevu.enAttente', 'imprevu.aFaire'];
+    const cles = [...[...IDS_DES_IMPREVUS, 'reveilNocturne'].map((id) => `evenement.${id}`), 'imprevu.aFaire'];
 
     expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });

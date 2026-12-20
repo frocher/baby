@@ -1,4 +1,4 @@
-import type { EtatPartie } from '../engine';
+import { estUnImprevu, type EtatPartie } from '../engine';
 import type { BruitageId } from './bruitages';
 
 /** Un Bruitage, ou la berceuse en boîte à musique (seule musique du jeu). */
@@ -20,6 +20,7 @@ export function sonsAJouer(avant: EtatPartie | undefined, apres: EtatPartie | un
   if (apres.sous < avant.sous) sons.push('achat');
   if (apres.journee.journal.length > avant.journee.journal.length) sons.push('case-pose');
   if (apres.premieresFois.length > avant.premieresFois.length) sons.push('premiere-fois');
+  if (apres.journee.journal.slice(avant.journee.journal.length).some(estUnImprevu)) sons.push('imprevu');
   if (apres.journee.terminee && !avant.journee.terminee) sons.push('berceuse');
   return sons;
 }

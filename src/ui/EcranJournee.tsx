@@ -1,9 +1,10 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
   bienEtre,
   epanouissementTotal,
+  estUnImprevu,
   PRIME_DE_PREMIERE_FOIS,
   stadeDuBebe,
   type Bebe,
@@ -25,6 +26,7 @@ import { useEcranOrdinateur } from './ecran';
 import { RappelDeMamie } from './Boutique';
 import { valeursHeure } from './heure';
 import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
+import { useJeu } from '../etat/store';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
   { nom: 'energie', icone: '⚡' },
@@ -109,6 +111,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
         <FormattedMessage id="planche.titre" />
       </h2>
       <RappelDeMamie partie={partie} />
+      <RepliqueDuPremierImprevu key={journee.jour} partie={partie} />
       <RappelExport partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
@@ -152,6 +155,30 @@ function Planche({ partie }: { partie: EtatPartie }) {
       )}
       <InvitationInstallation partie={partie} />
     </main>
+  );
+}
+
+/** Mamie rassure le Parent au tout premier Imprévu (réveil nocturne compris), une seule fois. */
+function RepliqueDuPremierImprevu({ partie }: { partie: EtatPartie }) {
+  const visiter = useJeu((s) => s.visiter);
+  const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
+  const [replique, setReplique] = useState<string>();
+  const premierImprevu =
+    !partie.mamie.lieuxVisites.includes('evenement') &&
+    partie.journee.journal.some((vignette) => estUnImprevu(vignette) || vignette.evenement === 'reveilNocturne');
+
+  useEffect(() => {
+    if (!premierImprevu) return;
+    void visiter('evenement').then((cle) => {
+      if (cle) setReplique(cle);
+    });
+  }, [premierImprevu, visiter]);
+
+  if (!replique || !guidageMamie) return null;
+  return (
+    <p className="mamie-replique" role="status" data-testid="replique-imprevu">
+      <FormattedMessage id={replique} values={{ prenom: partie.bebe.prenom, sexe: partie.bebe.sexe }} />
+    </p>
   );
 }
 

@@ -5,11 +5,13 @@ import {
   choixDuSoin,
   doudouParDefaut,
   dureeDuSoin,
+  imprevuEnAttente,
   SOINS_DISPONIBLES,
   soinConseille,
   soinDebloque,
   soinPossible,
   soinSansOption,
+  soinsQuiRepondent,
   type EtatPartie,
   type OptionsDeSoin,
   type SoinId,
@@ -29,6 +31,7 @@ function objetLeMoinsLasse(partie: EtatPartie, soin: SoinId, objets: readonly st
  * dès la grille. Le même composant sert à la feuille mobile et au panneau d'ordinateur.
  */
 export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFait?: () => void }) {
+  const intl = useIntl();
   const soigner = useJeu((s) => s.soigner);
   const [soinChoisi, setSoinChoisi] = useState<SoinId>();
   const guidageMamie = useJeu((s) => s.preferences.reglages.guidageMamie);
@@ -63,8 +66,24 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
     );
   }
   const conseil = guidageMamie ? soinConseille(partie) : undefined;
+  const imprevu = imprevuEnAttente(partie);
+  const reponses = soinsQuiRepondent(partie);
+  const decrire = (soin: SoinId) =>
+    [soin === conseil && 'conseil-de-mamie', reponses.includes(soin) && 'imprevu-en-attente'].filter(Boolean).join(' ') || undefined;
   return (
     <>
+      {/* L'Imprévu qui attend : le Soin qui y répond est mis en évidence dans la grille. */}
+      <p className="imprevu-en-attente" id="imprevu-en-attente" role="status" data-testid="imprevu-en-attente">
+        {imprevu && (
+          <FormattedMessage
+            id="imprevu.aFaire"
+            values={{
+              imprevu: <FormattedMessage id={`evenement.${imprevu}`} />,
+              soin: reponses.map((soin) => intl.formatMessage({ id: `soin.${soin}` })).join(' / '),
+            }}
+          />
+        )}
+      </p>
       {/* Le guidage de Mamie, en voix off, pour les premiers Soins. */}
       <p className="mamie-conseil" id="conseil-de-mamie" role="status" data-testid="conseil-de-mamie">
         {conseil && (
@@ -80,9 +99,10 @@ export function ChoixDeSoin({ partie, quandFait }: { partie: EtatPartie; quandFa
                 else boutons.current.delete(soin);
               }}
               type="button"
-              className={soin === conseil ? 'soin-conseille' : undefined}
+              className={[soin === conseil && 'soin-conseille', reponses.includes(soin) && 'soin-imprevu'].filter(Boolean).join(' ') || undefined}
               data-conseille={soin === conseil || undefined}
-              aria-describedby={soin === conseil ? 'conseil-de-mamie' : undefined}
+              data-imprevu={reponses.includes(soin) || undefined}
+              aria-describedby={decrire(soin)}
               disabled={!soinPossible(partie, soin)}
               onClick={() => (soinSansOption(partie, soin) ? faire(soin) : setSoinChoisi(soin))}
             >
