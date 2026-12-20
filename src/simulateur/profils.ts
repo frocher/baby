@@ -209,6 +209,9 @@ function coursesDuStrictNecessaire(etat: EtatPartie): EtatPartie {
   );
 }
 
+/** L'Appliqué réveille le Bébé de sa sieste au plus tard à 19 h, pour lui donner ses soins du soir. */
+const FIN_DE_LA_SIESTE = 19 * 60;
+
 /** « Jauges hautes » : l'Appliqué répond à un besoin dès que sa Jauge passe sous ce niveau (la sieste, sous 40 %). */
 const SEUIL_DE_L_APPLIQUE = 65;
 
@@ -233,8 +236,10 @@ export const applique: ProfilDeParent = {
         const soir = etat.journee.minute >= 18 * 60;
         // Fatigué le soir, le Bébé va au lit (après un câlin du soir) plutôt qu'à la sieste.
         const soinDuSoirDonne = etat.journee.journal.some((c) => c.soin !== undefined && c.minute >= 18 * 60);
+        // La sieste de l'après-midi s'arrête à temps pour les soins du soir.
+        const dureeDeSieste = Math.min(jauges.energie < 25 ? 120 : 90, Math.max(60, Math.floor((FIN_DE_LA_SIESTE - etat.journee.minute) / 30) * 30));
         if (jauges.energie < 40)
-          besoins.push(soir ? (soinDuSoirDonne ? COUCHER : { soin: 'calin' }) : { soin: 'sieste', options: { duree: jauges.energie < 25 ? 120 : 90 } });
+          besoins.push(soir ? (soinDuSoirDonne ? COUCHER : { soin: 'calin' }) : { soin: 'sieste', options: { duree: dureeDeSieste } });
         if (jauges.amusement < SEUIL_DE_L_APPLIQUE) besoins.push(avecObjet('jouer', memoire.moinsUtilise(affaires.jouets)));
         // Les histoires longues dès qu'elles sont débloquées.
         const histoire = avecObjet('histoire', memoire.moinsUtilise(affaires.livres), choixDuSoin(etat, 'histoire').histoireLongue ? { histoireLongue: true } : {});
