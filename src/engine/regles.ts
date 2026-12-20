@@ -343,13 +343,13 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<'0-6' | '6-12' | '12-
 
 /**
  * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
- * simulateur : l'Appliqué autour du seuil le plus haut (≈ 5 840 à 36 mois), le Distrait vers 2 000,
+ * simulateur : l'Appliqué autour du seuil le plus haut (médiane ≈ 5 855 sur 500 enfances), le Distrait vers 2 000,
  * le Négligent vers 300. En dessous du premier seuil : « À son rythme ».
  */
 export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
   bienDansSesChaussons: 1000,
   pleinDeCuriosite: 4000,
-  pretAConquerirLeMonde: 5840,
+  pretAConquerirLeMonde: 5855,
 };
 
 /** La prime de Rentrée, plus forte selon la Mention. */
