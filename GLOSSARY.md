@@ -1,42 +1,46 @@
-# Jeu d'élevage de bébé
+# Petit Bout
 
-Vocabulaire du jeu : un jeu de navigateur solo où le joueur élève un bébé de la naissance à son départ à l'école. Les noms sont provisoires en attendant le choix du thème et de l'identité originale.
+Vocabulaire de « Petit Bout » (nom de travail) : un jeu de navigateur solo où le **Parent** élève un bébé humain de la naissance à la **Rentrée**, à 3 ans.
 
 ## Le bébé et son état
 
+**Parent** :
+Le joueur, auquel l'interface s'adresse en le tutoyant.
+_À éviter_ : joueur (dans l'interface), utilisateur, éducateur
+
 **Bébé** :
-L'enfant dont le joueur s'occupe, de sa naissance à son départ à l'école. Le joueur n'a qu'un **Bébé** à la fois.
+L'enfant dont le **Parent** s'occupe, de sa naissance à la **Rentrée**. Le **Parent** n'a qu'un **Bébé** à la fois. L'interface l'appelle affectueusement « ton petit bout ».
 _À éviter_ : enfant, personnage
 
 **Jauge** :
-Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du joueur.
+Un des quatre besoins immédiats du **Bébé** (énergie, satiété, propreté, amusement), exprimé en pourcentage. Les **Soins** la font bouger, et elle ne change jamais pendant l'absence du **Parent**.
 _À éviter_ : stat, besoin, indicateur
 
 **Bien-être** :
-La moyenne des quatre **Jauges**. Il multiplie l'**Éveil** gagné par chaque **Soin**.
+La moyenne des quatre **Jauges**. Il multiplie l'**Épanouissement** gagné par chaque **Soin**.
 _À éviter_ : bonheur, humeur
 
-**Éveil** :
-Le développement durable du **Bébé**, réparti en cinq **Axes d'éveil**. L'éveil total est la somme des axes.
-_À éviter_ : croissance, XP, niveau
+**Épanouissement** :
+Le développement durable du **Bébé**, réparti en cinq **Domaines**. L'épanouissement total est la somme des domaines.
+_À éviter_ : éveil (terme de la référence), développement, croissance, XP, niveau
 
-**Axe d'éveil** :
-Un des cinq domaines de l'**Éveil** : alimentation, hygiène, curiosité, langage, marche.
-_À éviter_ : compétence, aptitude
+**Domaine** :
+Une des cinq parts de l'**Épanouissement** : alimentation, hygiène, curiosité, langage, motricité.
+_À éviter_ : axe d'éveil, compétence, aptitude, marche (remplacé par motricité)
 
-**Jalon** :
-Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Éveil** et d'âge. Un jalon peut débloquer de nouveaux **Soins**.
-_À éviter_ : succès, achievement, étape
+**Première fois** :
+Un moment marquant du **Bébé** (premier sourire, premiers pas, premier mot…), atteint quand il remplit une condition d'**Épanouissement** et d'âge. Une première fois peut débloquer de nouveaux **Soins** et reste dans l'**Album**.
+_À éviter_ : jalon, succès, achievement, étape
 
 **Personnalité** :
-Un trait caché, tiré au hasard à la naissance, qui favorise un **Axe d'éveil** et en freine un autre. Le joueur la devine au fil des jours et elle est révélée au départ à l'école.
+Un trait caché, tiré au hasard à la naissance, qui favorise un **Domaine** et en freine un autre. Le **Parent** la devine au fil des jours et elle est révélée à la **Rentrée**.
 _À éviter_ : caractère, classe
 
 **Doudou préféré** :
-Le doudou que le **Bébé** préfère parmi ceux qu'il possède, caché jusqu'à ce que le joueur le découvre. C'est lui que le **Bébé** perd lors de l'**Événement** « doudou perdu ».
+Le doudou que le **Bébé** préfère parmi ceux qu'il possède, caché jusqu'à ce que le **Parent** le découvre. C'est lui que le **Bébé** perd lors de l'**Événement** « doudou perdu ».
 
 **Lassitude** :
-La baisse d'**Éveil** gagné quand on répète le même livre ou le même jouet.
+La baisse d'**Épanouissement** gagné quand on répète le même livre ou le même jouet.
 _À éviter_ : ennui, usure (l'usure concerne l'état des objets)
 
 ## Le temps et les actions
@@ -46,7 +50,7 @@ Le temps de jeu du **Bébé**, de son réveil à son coucher, que chaque **Soin*
 _À éviter_ : tour, points d'action, énergie du joueur
 
 **Soin** :
-Une action du joueur sur le **Bébé** (nourrir, changer, bain, sieste, câlin, histoire, jouer, balade, pot, coucher). Elle consomme du temps de la **Journée** et souvent des objets, et fait bouger les **Jauges** et l'**Éveil**.
+Une action du **Parent** sur le **Bébé** (nourrir, changer, bain, sieste, câlin, histoire, jouer, balade, pot, coucher). Elle consomme du temps de la **Journée** et souvent des objets, et fait bouger les **Jauges** et l'**Épanouissement**.
 _À éviter_ : action, interaction, tâche
 
 **Coucher** :
@@ -57,5 +61,15 @@ Un imprévu qui survient pendant la **Journée** ou la nuit (couche sale, révei
 _À éviter_ : incident, quête
 
 **Journal** :
-La liste horodatée, à l'heure du **Bébé**, des **Soins** et **Événements** de la **Journée**. Les **Jalons** restent ensuite dans l'historique permanent du **Bébé**.
-_À éviter_ : log, historique (pour la journée)
+La liste horodatée, à l'heure du **Bébé**, des **Soins** et **Événements** de la **Journée**.
+_À éviter_ : log, historique
+
+## Les souvenirs et la fin
+
+**Album** :
+L'historique permanent du **Bébé** : ses **Premières fois**, sa courbe de croissance et ses souvenirs.
+_À éviter_ : historique, fiche, carnet
+
+**Rentrée** :
+La fin de l'enfance jouable, quand le **Bébé** part à l'école à 3 ans. Après la Rentrée, plus aucun **Soin** n'est possible sur lui.
+_À éviter_ : départ à l'école, fin de partie, uniforme
