@@ -12,4 +12,4 @@ export {
   soinPossible,
   soinSansOption,
 } from './soins';
-export type { ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
+export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';

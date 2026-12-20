@@ -1,5 +1,5 @@
 import type { Hasard } from './hasard';
-import type { Deblocage, SoinId } from './soins';
+import type { Aliment, Deblocage, SoinId } from './soins';
 
 export type Sexe = 'fille' | 'garcon';
 
@@ -45,6 +45,8 @@ export interface Case {
   bulle: string;
   /** Clé de la voix off du Parent. */
   voixOff: string;
+  /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
+  aliment?: Aliment;
 }
 
 export interface EtatPartie {

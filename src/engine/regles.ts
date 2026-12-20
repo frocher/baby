@@ -4,7 +4,7 @@
  * les cibles de calibrage passent (spec, section 16).
  */
 import type { Epanouissement, Jauges } from './etat';
-import type { SoinId } from './soins';
+import type { Aliment, SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
 export const FIN_JOURNEE = 20 * 60;
@@ -80,3 +80,20 @@ export const SEUIL_DE_RALENTISSEMENT = 1000;
  * La 3ᵉ utilisation dans la Journée rapporte au plus la moitié.
  */
 export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];
+
+/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait. */
+export const AGE_DES_ALIMENTS = 26;
+
+/**
+ * Portions recommandées par catégorie et par Journée, selon l'âge (en semaines, par tranche).
+ * Chiffres réinventés.
+ */
+export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial<Record<Aliment, number>> }[] = [
+  { desSemaines: 0, portions: { lait: 6 } },
+  { desSemaines: 26, portions: { lait: 3, legumes: 1, fruits: 1, feculents: 1, laitages: 1 } },
+  { desSemaines: 52, portions: { lait: 2, legumes: 2, fruits: 1, feculents: 1, laitages: 1 } },
+  { desSemaines: 78, portions: { lait: 1, legumes: 2, fruits: 2, feculents: 2, laitages: 1 } },
+];
+
+/** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
+export const BONUS_DE_PORTION = 1.5;

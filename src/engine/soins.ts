@@ -2,10 +2,13 @@ import type { Case, EtatPartie, Jauges } from './etat';
 import { facteurDeBienEtre, faireEpanouir } from './epanouissement';
 import { tirerEntier } from './hasard';
 import {
+  AGE_DES_ALIMENTS,
   BAISSE_PAR_MINUTE,
+  BONUS_DE_PORTION,
   CALIBRAGE_DES_SOINS,
   FACTEURS_DE_LASSITUDE,
   FIN_JOURNEE,
+  PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
 
@@ -32,6 +35,11 @@ export type Deblocage =
   /** « Se lave les mains » : Bain plus court. */
   | 'seLaveLesMains';
 
+/** Le lait, puis les 4 catégories d'aliments dès 6 mois. */
+export type Aliment = 'lait' | 'legumes' | 'fruits' | 'feculents' | 'laitages';
+
+const ALIMENTS: readonly Aliment[] = ['lait', 'legumes', 'fruits', 'feculents', 'laitages'];
+
 /** Les choix du Parent à la seconde étape de la feuille de Soin. */
 export interface OptionsDeSoin {
   /** Durée choisie, parmi celles proposées (Jouer, Sieste). */
@@ -42,6 +50,8 @@ export interface OptionsDeSoin {
    * le Soin compte comme un jeu ou une histoire « sans rien », lassant lui aussi.
    */
   objet?: string;
+  /** Ce que le Bébé mange (Nourrir) ; du lait par défaut. */
+  aliment?: Aliment;
 }
 
 interface DefinitionSoin {
@@ -102,19 +112,22 @@ export interface ChoixDuSoin {
   durees: readonly number[];
   /** L'histoire longue est proposée. */
   histoireLongue: boolean;
+  /** Aliments au choix (Nourrir, dès 6 mois). */
+  aliments: readonly Aliment[];
 }
 
 export function choixDuSoin(etat: EtatPartie, soin: SoinId): ChoixDuSoin {
   return {
     durees: CALIBRAGE_DES_SOINS[soin].durees ?? [],
     histoireLongue: soin === 'histoire' && etat.deblocages.includes('histoireLongue'),
+    aliments: soin === 'nourrir' && etat.bebe.ageSemaines >= AGE_DES_ALIMENTS ? ALIMENTS : [],
   };
 }
 
 /** Le Soin n'a aucune option à choisir : il se fait en un seul toucher. */
 export function soinSansOption(etat: EtatPartie, soin: SoinId): boolean {
   const choix = choixDuSoin(etat, soin);
-  return choix.durees.length === 0 && !choix.histoireLongue;
+  return choix.durees.length === 0 && !choix.histoireLongue && choix.aliments.length === 0;
 }
 
 /** Le Soin n'est plus verrouillé (le Pot attend « Premier mot »). */
@@ -138,6 +151,9 @@ function optionsValides(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin):
   const choix = choixDuSoin(etat, soin);
   if (options.duree !== undefined && !choix.durees.includes(options.duree)) return false;
   if (options.histoireLongue && !choix.histoireLongue) return false;
+  if (options.aliment !== undefined && options.aliment !== 'lait' && !choix.aliments.includes(options.aliment)) {
+    return false;
+  }
   return true;
 }
 
@@ -166,11 +182,13 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const echelle = options.duree !== undefined || options.histoireLongue ? Math.pow(duree / calibrage.duree, RENDEMENT_DE_LA_DUREE) : 1;
   const [bulle, apresBulle] = tirerEntier(etat.hasard, VARIANTES_DE_TEXTE);
   const [voixOff, hasard] = tirerEntier(apresBulle, VARIANTES_DE_TEXTE);
+  const aliment = soin === 'nourrir' ? (options.aliment ?? 'lait') : undefined;
   const nouvelleCase: Case = {
     minute: etat.journee.minute,
     soin,
     bulle: cleDeTexte(soin, 'bulle', bulle),
     voixOff: cleDeTexte(soin, 'voixOff', voixOff),
+    ...(aliment && { aliment }),
   };
   const cases = [nouvelleCase];
   // Le Bien-être compte après le Soin : répondre à un besoin n'est pas pénalisé.
@@ -178,7 +196,11 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
-  const epanouissement = faireEpanouir(etat.epanouissement, calibrage.gains, facteur);
+  const gains =
+    aliment && dansLesPortions(etat, aliment)
+      ? { ...calibrage.gains, alimentation: (calibrage.gains.alimentation ?? 0) * BONUS_DE_PORTION }
+      : calibrage.gains;
+  const epanouissement = faireEpanouir(etat.epanouissement, gains, facteur);
   const lassitude =
     objetLassant === undefined ? etat.lassitude : { ...etat.lassitude, [objetLassant]: utilisations + 1 };
   return {
@@ -208,6 +230,14 @@ function faireEvoluer(jauges: Jauges, duree: number, effet: Partial<Jauges>, ech
     proprete: suivante('proprete'),
     amusement: suivante('amusement'),
   };
+}
+
+/** La portion du jour de cette catégorie n'est pas encore dépassée. */
+function dansLesPortions(etat: EtatPartie, aliment: Aliment): boolean {
+  const tranche = PORTIONS_PAR_AGE.filter(({ desSemaines }) => etat.bebe.ageSemaines >= desSemaines).at(-1);
+  const recommandees = tranche?.portions[aliment] ?? 0;
+  const mangees = etat.journee.journal.filter((vignette) => vignette.aliment === aliment).length;
+  return mangees < recommandees;
 }
 
 function facteurDeLassitude(utilisations: number): number {

@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   appliquerSoin,
   bienEtre,
+  choixDuSoin,
   epanouissementTotal,
   naitre,
   SOINS_DISPONIBLES,
+  soinPossible,
+  soinSansOption,
+  type Aliment,
   type EtatPartie,
   type Jauges,
   type OptionsDeSoin,
@@ -131,5 +135,47 @@ describe('Lassitude', () => {
     const temoin = avecJauges(etat.jauges, { ...nouveauNe(), epanouissement: etat.epanouissement });
 
     expect(gain(etat, 'calin')).toBeCloseTo(gain(temoin, 'calin'));
+  });
+});
+
+describe('Alimentation adaptée à l\'âge', () => {
+  const SIX_MOIS = 26;
+  const aAge = (ageSemaines: number): EtatPartie => {
+    const etat = avecJauges(partout(80));
+    return { ...etat, bebe: { ...etat.bebe, ageSemaines } };
+  };
+  const ayantMange = (etat: EtatPartie, ...aliments: Aliment[]): EtatPartie => ({
+    ...etat,
+    journee: {
+      ...etat.journee,
+      journal: aliments.map((aliment) => ({ minute: 480, soin: 'nourrir', bulle: '', voixOff: '', aliment })),
+    },
+  });
+  const gainEnAlimentation = (etat: EtatPartie, options?: OptionsDeSoin) =>
+    appliquerSoin(etat, 'nourrir', options).etat.epanouissement.alimentation - etat.epanouissement.alimentation;
+
+  it('avant 6 mois, Nourrir donne du lait, sans option', () => {
+    expect(choixDuSoin(aAge(0), 'nourrir').aliments).toEqual([]);
+    expect(soinSansOption(aAge(0), 'nourrir')).toBe(true);
+    expect(soinPossible(aAge(0), 'nourrir', { aliment: 'legumes' })).toBe(false);
+    expect(appliquerSoin(aAge(0), 'nourrir').cases[0]?.aliment).toBe('lait');
+  });
+
+  it('dès 6 mois, le Parent choisit parmi le lait et les 4 catégories d\'aliments', () => {
+    expect(choixDuSoin(aAge(SIX_MOIS), 'nourrir').aliments).toEqual(['lait', 'legumes', 'fruits', 'feculents', 'laitages']);
+    expect(appliquerSoin(aAge(SIX_MOIS), 'nourrir', { aliment: 'fruits' }).cases[0]?.aliment).toBe('fruits');
+  });
+
+  it('respecter les portions du jour donne un bonus en alimentation', () => {
+    const dansLesPortions = gainEnAlimentation(aAge(0));
+    const auDela = gainEnAlimentation(ayantMange(aAge(0), 'lait', 'lait', 'lait', 'lait', 'lait', 'lait'));
+
+    expect(dansLesPortions).toBeGreaterThan(auDela);
+  });
+
+  it('le bonus suit chaque catégorie séparément', () => {
+    const etat = ayantMange(aAge(SIX_MOIS), 'legumes');
+
+    expect(gainEnAlimentation(etat, { aliment: 'fruits' })).toBeGreaterThan(gainEnAlimentation(etat, { aliment: 'legumes' }));
   });
 });
