@@ -1,9 +1,13 @@
 import { create } from 'zustand';
 import {
+  achatPossible,
+  acheter,
   appliquerSoin,
   naitre,
   ouvrir,
+  refaireLePlein,
   soinPossible,
+  type Article,
   type ChoixDeNaissance,
   type EtatPartie,
   type MomentLocal,
@@ -19,6 +23,10 @@ interface EtatDuJeu {
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
   soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
+  /** Achat à la Boutique : livré tout de suite, sans consommer de temps. */
+  acheter: (article: Article) => Promise<void>;
+  /** « Refaire le plein » : environ 5 Journées de chaque consommable utile au Stade. */
+  refaireLePlein: () => Promise<void>;
   /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
   reprendre: () => Promise<void>;
 }
@@ -81,6 +89,26 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
     async faireNaitre(choix) {
       const [graine = 0] = crypto.getRandomValues(new Uint32Array(1));
       await remplacer(() => ouvrir(naitre(choix, graine), maintenant()));
+    },
+
+    async acheter(article) {
+      await remplacer(() => {
+        const { partie } = getState();
+        if (!partie) return undefined;
+        // La Boutique est ouverte même la nuit : l'achat suit l'ouverture de la Journée suivante, s'il y a lieu.
+        const ouverte = ouvrir(partie, maintenant());
+        if (achatPossible(ouverte, article)) return acheter(ouverte, article);
+        return ouverte === partie ? undefined : ouverte;
+      });
+    },
+
+    async refaireLePlein() {
+      await remplacer(() => {
+        const { partie } = getState();
+        if (!partie) return undefined;
+        const apres = refaireLePlein(ouvrir(partie, maintenant()));
+        return apres === partie ? undefined : apres;
+      });
     },
 
     async soigner(soin, options = {}) {

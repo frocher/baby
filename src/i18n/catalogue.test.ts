@@ -1,6 +1,6 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import { describe, expect, it } from 'vitest';
-import { clesDeTexteDesCases, SOINS_DISPONIBLES } from '../engine';
+import { clesDeTexteDesCases, CONSOMMABLES, EQUIPEMENTS, SOINS_DISPONIBLES } from '../engine';
 import fr from './fr.json';
 
 const messages: Record<string, string> = fr;
@@ -12,12 +12,25 @@ describe('Catalogue fr', () => {
     expect(manquantes).toEqual([]);
   });
 
+  it('nomme chaque consommable, emplacement et équipement de la Boutique', () => {
+    const cles = [
+      ...CONSOMMABLES.flatMap((c) => [`consommable.${c}`, `lot.${c}`, `rappel.${c}`]),
+      ...Object.entries(EQUIPEMENTS).flatMap(([objet, { emplacement, qualite }]) => [
+        `objet.${objet}`,
+        `emplacement.${emplacement}`,
+        `qualite.${qualite}`,
+      ]),
+    ];
+
+    expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
+  });
+
   it('nomme chaque Soin', () => {
     expect(SOINS_DISPONIBLES.filter((soin) => !(`soin.${soin}` in messages))).toEqual([]);
   });
 
   it.each(['fille', 'garcon'])('formate chaque message pour un Bébé %s', (sexe) => {
-    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12 };
+    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, sous: 100, prix: 50, journees: 2, liste: 'de couches', qualite: 'bon' };
     for (const [cle, message] of Object.entries(messages)) {
       const texte = new IntlMessageFormat(message, 'fr').format(valeurs);
       expect(texte, cle).not.toMatch(/[{}]/);

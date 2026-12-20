@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliquerSoin, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
+import { acheter, appliquerSoin, naitre, ouvrir, type EtatPartie, type MomentLocal, type SoinId } from '../engine';
 import { sonsAJouer } from './declencheurs';
 
 const nouveauNe = () => naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
@@ -15,6 +15,11 @@ describe('sons joués quand la partie change', () => {
   it('le Coucher pose sa Case puis lance la berceuse', () => {
     const avant = soigner(nouveauNe(), 'nourrir');
     expect(sonsAJouer(avant, soigner(avant, 'coucher'))).toEqual(['case-pose', 'berceuse']);
+  });
+
+  it('un achat à la Boutique fait tinter les Sous', () => {
+    const avant = { ...nouveauNe(), sous: 100 };
+    expect(sonsAJouer(avant, acheter(avant, 'couches'))).toEqual(['achat']);
   });
 
   it('la Naissance tourne la première page', () => {

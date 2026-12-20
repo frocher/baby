@@ -12,6 +12,8 @@ import {
 import { BoutonSon } from './BoutonSon';
 import { ChoixDeSoin } from './ChoixDeSoin';
 import { useEcranOrdinateur } from './ecran';
+import { RappelDeMamie } from './Boutique';
+import { Navigation } from './Navigation';
 import { valeursHeure } from './heure';
 
 const JAUGES: { nom: keyof Jauges; icone: string }[] = [
@@ -32,7 +34,7 @@ export function EcranJournee({ partie }: { partie: EtatPartie }) {
   );
 }
 
-function EnTete({ partie }: { partie: EtatPartie }) {
+export function EnTete({ partie }: { partie: EtatPartie }) {
   const intl = useIntl();
   const { bebe, journee, jauges } = partie;
   return (
@@ -51,6 +53,9 @@ function EnTete({ partie }: { partie: EtatPartie }) {
               ),
             }}
           />
+        </p>
+        <p className="sous" data-testid="sous">
+          <FormattedMessage id="sous.montant" values={{ sous: partie.sous }} />
         </p>
       </div>
       <ul className="jauges" aria-label={intl.formatMessage({ id: 'jauges.titre' })}>
@@ -86,6 +91,7 @@ function Planche({ partie }: { partie: EtatPartie }) {
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
+      <RappelDeMamie partie={partie} />
       {journee.journal.length === 0 && (
         <p className="planche-vide">
           <FormattedMessage id="planche.vide" />
@@ -134,21 +140,6 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
         <FormattedMessage id={vignette.voixOff} values={valeurs} />
       </p>
     </li>
-  );
-}
-
-function Navigation() {
-  const intl = useIntl();
-  return (
-    <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
-      <ul>
-        <li>
-          <a href="#planche" aria-current="page">
-            <FormattedMessage id="ecran.journee" />
-          </a>
-        </li>
-      </ul>
-    </nav>
   );
 }
 

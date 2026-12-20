@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
 import { useJeu } from '../etat/store';
+import { EcranBoutique } from './Boutique';
 import { Credits } from './Credits';
 import { EcranJournee } from './EcranJournee';
 import { EcranNaissance } from './EcranNaissance';
+import { useEcran } from './Navigation';
 
 export function App() {
   return (
@@ -21,6 +23,7 @@ function Jeu() {
   const demarrer = useJeu((s) => s.demarrer);
 
   const reprendre = useJeu((s) => s.reprendre);
+  const ecran = useEcran((s) => s.ecran);
 
   useEffect(() => {
     void demarrer();
@@ -42,5 +45,6 @@ function Jeu() {
       </p>
     );
   }
-  return partie ? <EcranJournee partie={partie} /> : <EcranNaissance />;
+  if (!partie) return <EcranNaissance />;
+  return ecran === 'boutique' ? <EcranBoutique partie={partie} /> : <EcranJournee partie={partie} />;
 }
