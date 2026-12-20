@@ -10,6 +10,7 @@ import {
   DOMAINES,
   DOUDOUS,
   EQUIPEMENTS,
+  IDS_DES_IMPREVUS,
   JOUETS_ET_LIVRES,
   METEOS,
   SAISONS,
@@ -57,12 +58,18 @@ describe('Catalogue fr', () => {
     expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
   });
 
+  it('nomme chaque Imprévu et le réveil nocturne, et annonce celui qui attend (#31)', () => {
+    const cles = [...[...IDS_DES_IMPREVUS, 'reveilNocturne'].map((id) => `evenement.${id}`), 'imprevu.enAttente', 'imprevu.aFaire'];
+
+    expect(cles.filter((cle) => !(cle in messages))).toEqual([]);
+  });
+
   it('nomme chaque Soin', () => {
     expect(SOINS_DISPONIBLES.filter((soin) => !(`soin.${soin}` in messages))).toEqual([]);
   });
 
   it.each(['fille', 'garcon'])('formate chaque message pour un Bébé %s', (sexe) => {
-    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026', actuel: 'Max', titre: 'Premier sourire', sous: 50, taille: 50, tailleActuelle: 61, doudou: 'Lapinou', prix: 50, journees: 2, liste: 'de couches', qualite: 'bon', objet: 'Hochet', stade: '0-6', domaine: 'motricité', meteo: 'Grand soleil', coloris: 'sauge', tenue: 'Tenue d\'été' };
+    const valeurs = { prenom: 'Lou', sexe, age: '2 semaines', heure: '8 h', heures: 8, minutes: '05', mois: 0, semaines: 0, pourcentage: 50, soin: 'Câlin', duree: 10, min: 15, max: 60, total: 12, date: '20 décembre 2026', actuel: 'Max', titre: 'Premier sourire', sous: 50, taille: 50, tailleActuelle: 61, doudou: 'Lapinou', prix: 50, journees: 2, liste: 'de couches', qualite: 'bon', objet: 'Hochet', stade: '0-6', domaine: 'motricité', meteo: 'Grand soleil', coloris: 'sauge', tenue: 'Tenue d\'été', imprevu: 'Couche sale' };
     for (const [cle, message] of Object.entries(messages)) {
       const texte = new IntlMessageFormat(message, 'fr').format(valeurs);
       expect(texte, cle).not.toMatch(/[{}]/);

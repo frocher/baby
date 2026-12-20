@@ -6,6 +6,7 @@
 import type { Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Consommable, Epanouissement, Jauges } from './etat';
+import type { ImprevuId } from './imprevus';
 import type { Meteo } from './meteo';
 import type { Saison } from './scenes';
 import type { PremiereFoisId } from './premieresFois';
@@ -267,3 +268,38 @@ export const MALUS_DE_TENUE_INADAPTEE = 5;
 
 /** Balade avec les chaussures de marche : l'Épanouissement gagné est multiplié par ce bonus. */
 export const BONUS_DES_CHAUSSURES = 1.15;
+
+/** Imprévus (#31) : tant qu'un Imprévu attend sa réponse, la baisse de sa Jauge est multipliée par ce facteur. */
+export const ACCELERATION_D_UN_IMPREVU = 3;
+
+/** Imprévus (#31) : Épanouissement gagné dans le Domaine lié quand le Soin suivant y répond. */
+export const BONUS_DE_REPONSE_IMMEDIATE = 2;
+
+/** Imprévus (#31) : au plus tant d'Imprévus par Journée (fixé par la spec). */
+export const IMPREVUS_PAR_JOURNEE = 2;
+
+/**
+ * Imprévus (#31) : chance de chaque Imprévu après un Soin qui remplit sa condition.
+ * Cibles : 1 à 2 Imprévus par Journée, 2 à 4 « doudou perdu » par enfance.
+ */
+export const CHANCES_DES_IMPREVUS: Record<ImprevuId, number> = {
+  coucheSale: 0.2,
+  rotRate: 0.1,
+  pleursDuSoir: 0.15,
+  pousseeDentaire: 0.08,
+  pureePartout: 0.15,
+  doudouPerdu: 0.002,
+  grosBobo: 0.1,
+  grosseColere: 0.2,
+  petitAccident: 0.15,
+  fresqueMurale: 0.3,
+};
+
+/** Réveil nocturne (#31) : au plus une Journée sur 5, donc au moins 4 nuits calmes entre deux (fixé par la spec). */
+export const NUITS_CALMES_AVANT_UN_REVEIL = 4;
+
+/** Réveil nocturne (#31) : chance d'une nuit agitée une fois les nuits calmes passées. */
+export const CHANCE_D_UN_REVEIL_NOCTURNE = 0.3;
+
+/** Réveil nocturne (#31) : énergie perdue au réveil. */
+export const MALUS_DU_REVEIL_NOCTURNE = 20;

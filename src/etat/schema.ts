@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   APPARENCE_PAR_DEFAUT,
   CHEVEUX,
+  IDS_DES_IMPREVUS,
   METEOS,
   PEAUX,
   PREMIERES_FOIS,
@@ -29,7 +30,7 @@ const schemaCase = z.object({
   // Dérivé du registre : un nouveau Soin n'a rien à changer ici.
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]).optional(),
   premiereFois: z.enum(PREMIERES_FOIS as readonly PremiereFoisId[] as [PremiereFoisId, ...PremiereFoisId[]]).optional(),
-  evenement: z.enum(['colisDeMamie']).optional(),
+  evenement: z.enum(['colisDeMamie', ...IDS_DES_IMPREVUS, 'reveilNocturne']).optional(),
   bulle: z.string(),
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
@@ -55,6 +56,7 @@ export const schemaPartie = z.object({
     ouverture: z
       .object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string(), scene: z.string().optional() })
       .optional(),
+    imprevu: z.object({ id: z.enum(IDS_DES_IMPREVUS), immediat: z.boolean() }).optional(),
   }),
   jauges: z.object({
     energie: pourcentage,
@@ -104,6 +106,8 @@ export const schemaPartie = z.object({
     .default([]),
   doudouPrefere: z.string().nullable().default(null),
   doudouSecret: z.string().nullable().default(null),
+  doudousEcartes: z.array(z.string()).default([]),
+  nuitsCalmes: z.number().int().min(0).default(0),
   naissance: z
     .object({
       apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),

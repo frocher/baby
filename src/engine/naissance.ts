@@ -62,6 +62,8 @@ export function naitre(
     premieresFois: [],
     doudouPrefere: null,
     doudouSecret,
+    doudousEcartes: [],
+    nuitsCalmes: 0,
     epanouissement: { alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 },
     // L'Allocation de la première Journée est versée à son ouverture.
     sous: 0,
