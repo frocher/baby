@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  PROTOTYPE JETABLE — ticket « Planche de référence du bébé avec Nano Banana » (frocher/baby#14).
+  Question : les couches générées par Nano Banana 3 (gris neutres, alpha natif) se recolorent-elles
+  au runtime par gradient map ? Ouvrir ce fichier dans un navigateur et cliquer sur les pastilles.
+  La recoloration passe par un filtre SVG (feComponentTransfer) : rien n'est lu en pixels, donc
+  la page marche aussi en file://. Ce code n'ira jamais en production.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE — Couches Nano Banana 3 recolorées</title>
+<style>
+  body { margin: 0; font: 14px/1.35 system-ui, sans-serif; background: #f3efe6; color: #1c1410; display: grid; grid-template-columns: 1fr 320px; min-height: 100vh; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; } }
+  .scene { position: relative; aspect-ratio: 1; max-height: 100vh; margin: auto; width: min(100%, 100vh); background: #fff; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  aside { background: #fff; padding: 16px; box-shadow: -4px 0 20px rgba(0,0,0,.08); }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opts button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #0002; cursor: pointer; }
+  .opts button.on { outline: 3px solid #222; outline-offset: 1px; }
+  .opts .txt { width: auto; border-radius: 8px; padding: 0 10px; background: #fff; }
+  .note { font-size: 12px; opacity: .7; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs id="filtres"></defs></svg>
+<div class="scene">
+  <img id="l-corps" src="images/nb3-couche-corps.png" alt="">
+  <img id="l-tenue" src="images/nb3-couche-tenue.png" alt="">
+  <img id="l-visage" src="images/nb3-couche-visage.png" alt="">
+  <img id="l-cheveux" src="images/nb3-couche-cheveux.png" alt="">
+</div>
+<aside id="ctrl"></aside>
+<script>
+const INK = '#1c1410';
+const PAL = {
+  peau: { claire: [INK, '#d89a7c', '#f4cdb2', '#fde6d4', '#fff6ee'], mate: [INK, '#ad7350', '#d59f79', '#ebc29f', '#fbe6d2'],
+          foncée: [INK, '#663b26', '#8d5638', '#b07552', '#f3ece4'], 'très foncée': [INK, '#3f2417', '#5d3520', '#7d4c31', '#f3ece4'] },
+  cheveux: { blond: [INK, '#b48535', '#dcb766', '#f1d796', '#fbefcf'], châtain: [INK, '#5a381f', '#86572f', '#ab7a4b', '#d2a77a'],
+             brun: [INK, '#22160f', '#3a281c', '#5a4131', '#80654f'], roux: [INK, '#933a17', '#cb6530', '#e8905a', '#f6c09a'], noir: [INK, '#0c0c0c', '#222', '#3c3c3c', '#666'] },
+  yeux: { marron: [INK, '#3d2413', '#6b4423', '#9a6a3e', '#fff'], bleu: [INK, '#244d7d', '#3f78b5', '#86b2df', '#fff'],
+          vert: [INK, '#2f5a2c', '#4f8a4a', '#8fbf86', '#fff'], gris: [INK, '#4c5660', '#7d8a94', '#b4bec6', '#fff'] },
+  tenue: { moutarde: [INK, '#9a701a', '#d9a940', '#f0d48f', '#fbf8f2'], bleu: [INK, '#335d8c', '#6f9fd0', '#b6d3ee', '#fbf8f2'],
+           rose: [INK, '#ad5666', '#e597a3', '#f6c9cf', '#fbf8f2'], sauge: [INK, '#506e4f', '#8fb08b', '#c6dbc2', '#fbf8f2'], rouge: [INK, '#8e2b2b', '#cc4c4c', '#ee9a9a', '#fbf8f2'] },
+};
+const COUCHE = { peau: 'corps', cheveux: 'cheveux', yeux: 'visage', tenue: 'tenue' };
+const state = { peau: 'claire', cheveux: 'châtain', yeux: 'bleu', tenue: 'moutarde', recolor: true };
+const ch = h => { h = h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h; return [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)); };
+function render() {
+  document.getElementById('filtres').innerHTML = Object.entries(COUCHE).map(([k, c]) => {
+    const s = PAL[k][state[k]].map(ch);
+    return `<filter id="gm-${c}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+      <feComponentTransfer>${['R', 'G', 'B'].map((n, j) => `<feFunc${n} type="table" tableValues="${s.map(x => x[j]).join(' ')}"/>`).join('')}</feComponentTransfer></filter>`;
+  }).join('');
+  Object.values(COUCHE).forEach(c => document.getElementById('l-' + c).style.filter = state.recolor ? `url(#gm-${c})` : 'none');
+  const sw = k => Object.entries(PAL[k]).map(([n, s]) => `<button title="${n}" data-k="${k}" data-v="${n}" class="${state[k] === n ? 'on' : ''}" style="background:linear-gradient(135deg,${s[3]},${s[2]} 50%,${s[1]})"></button>`).join('');
+  document.getElementById('ctrl').innerHTML = `<h1>Couches Nano Banana 3</h1>
+    <p class="note">4 PNG en gris neutres avec alpha natif (corps, tenue, visage, cheveux), recolorés au runtime par gradient map.</p>
+    <label>Peau</label><div class="opts">${sw('peau')}</div>
+    <label>Cheveux</label><div class="opts">${sw('cheveux')}</div>
+    <label>Yeux</label><div class="opts">${sw('yeux')}</div>
+    <label>Tenue</label><div class="opts">${sw('tenue')}</div>
+    <label>Sources</label><div class="opts"><button class="txt ${state.recolor ? 'on' : ''}" data-k="recolor" data-v="1">recolorées</button><button class="txt ${state.recolor ? '' : 'on'}" data-k="recolor" data-v="0">gris neutres</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  state[b.dataset.k] = b.dataset.k === 'recolor' ? b.dataset.v === '1' : b.dataset.v; render();
+});
+render();
+</script>
+</body>
+</html>
