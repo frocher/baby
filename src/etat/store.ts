@@ -5,6 +5,7 @@ import {
   soinPossible,
   type ChoixDeNaissance,
   type EtatPartie,
+  type OptionsDeSoin,
   type SoinId,
 } from '../engine';
 import { chargerPartie, enregistrerPartie } from './sauvegarde';
@@ -15,7 +16,7 @@ interface EtatDuJeu {
   partie: EtatPartie | undefined;
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
-  soigner: (soin: SoinId) => Promise<void>;
+  soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
 }
 
 export const useJeu = create<EtatDuJeu>((setState, getState) => {
@@ -54,10 +55,10 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
       await remplacer(() => naitre(choix, graine));
     },
 
-    async soigner(soin) {
+    async soigner(soin, options = {}) {
       await remplacer(() => {
         const { partie } = getState();
-        return partie && soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        return partie && soinPossible(partie, soin, options) ? appliquerSoin(partie, soin, options).etat : undefined;
       });
     },
   };
