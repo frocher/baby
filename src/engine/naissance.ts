@@ -68,6 +68,6 @@ export function naitre(
     objets,
     ranges: [],
     coloris: Object.fromEntries(tenues.map((t) => [t, COLORIS_DE_TENUE[0]])),
-    stock: { couches: deQuoiTenir('couches'), lait: deQuoiTenir('lait'), legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 },
+    stock: { couches: deQuoiTenir('couches'), lait: deQuoiTenir('lait'), legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 },
   };
 }

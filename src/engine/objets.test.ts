@@ -4,6 +4,7 @@ import {
   appliquerSoin,
   changerDeColoris,
   choixDuSoin,
+  journeesRestantes,
   estRange,
   possede,
   qualiteDeLEmplacement,
@@ -428,5 +429,27 @@ describe('Ranger un objet', () => {
 
   it('on ne range que ce qu\'on possède', () => {
     expect(() => ranger(lou(), 'toboggan')).toThrow();
+  });
+});
+
+describe('Culottes (« Propre le jour »)', () => {
+  const grand = (deblocages: Deblocage[]): EtatPartie => {
+    const etat = riche(DEBUT_DU_STADE['18-36'] + 40, deblocages);
+    return { ...etat, stock: { ...etat.stock, couches: 5, culottes: 5 } };
+  };
+
+  it('remplacent les couches en Boutique', () => {
+    expect(enVente(grand([]), 'couches')).toBe(true);
+    expect(enVente(grand([]), 'culottes')).toBe(false);
+    expect(enVente(grand(['culottes']), 'couches')).toBe(false);
+    expect(enVente(grand(['culottes']), 'culottes')).toBe(true);
+    expect(journeesRestantes(grand(['culottes']), 'couches')).toBeUndefined();
+  });
+
+  it('Changer utilise une culotte au lieu d\'une couche', () => {
+    const apres = appliquerSoin(grand(['culottes']), 'changer').etat;
+
+    expect(apres.stock).toMatchObject({ couches: 5, culottes: 4 });
+    expect(soinPossible({ ...grand(['culottes']), stock: { ...grand([]).stock, culottes: 0 } }, 'changer')).toBe(false);
   });
 });

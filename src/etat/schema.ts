@@ -130,8 +130,9 @@ export const schemaPartie = z.object({
       feculents: z.number().int().min(0),
       laitages: z.number().int().min(0),
       toilette: z.number().int().min(0),
+      culottes: z.number().int().min(0).default(0),
     })
-    .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0 }),
+    .default({ couches: 0, lait: 0, legumes: 0, fruits: 0, feculents: 0, laitages: 0, toilette: 0, culottes: 0 }),
   objets: z.array(z.string()).default([]),
   ranges: z.array(z.string()).default([]),
   coloris: z.record(z.string(), z.string()).default({}),

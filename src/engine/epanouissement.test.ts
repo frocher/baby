@@ -23,7 +23,7 @@ const nouveauNe = (): EtatPartie => ({
   ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42),
   deblocages: ['pot'],
   objets: ['mobileMusical', 'miroirDEveil', 'imagierEnTissu', 'livreDeBain'],
-  stock: { couches: 50, lait: 50, legumes: 50, fruits: 50, feculents: 50, laitages: 50, toilette: 50 },
+  stock: { couches: 50, lait: 50, legumes: 50, fruits: 50, feculents: 50, laitages: 50, toilette: 50, culottes: 50 },
 });
 const avecJauges = (jauges: Partial<Jauges>, etat = nouveauNe()): EtatPartie => ({
   ...etat,

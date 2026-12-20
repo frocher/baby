@@ -144,6 +144,7 @@ export const LOTS: Record<Consommable, { unites: number; prix: number }> = {
   laitages: { unites: 5, prix: 20 },
   // Un flacon de 10 Bains.
   toilette: { unites: 10, prix: 80 },
+  culottes: { unites: 10, prix: 60 },
 };
 
 /** Les prix de la Boutique montent de 25 % à chaque Stade. */

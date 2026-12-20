@@ -120,19 +120,31 @@ export const CONSOMMABLES: readonly Consommable[] = [
   'feculents',
   'laitages',
   'toilette',
+  'culottes',
 ];
 
 /** Ce que le Bébé utilise de ce consommable en une Journée, à son âge (0 : inutile à ce Stade). */
 export function besoinParJournee(ageSemaines: number, consommable: Consommable): number {
-  if (consommable === 'couches') return COUCHES_PAR_JOURNEE[stadeDuBebe(ageSemaines)];
+  if (consommable === 'couches' || consommable === 'culottes') return COUCHES_PAR_JOURNEE[stadeDuBebe(ageSemaines)];
   if (consommable === 'toilette') return BAINS_PAR_JOURNEE;
   const tranche = PORTIONS_PAR_AGE.filter(({ desSemaines }) => ageSemaines >= desSemaines).at(-1);
   return tranche?.portions[consommable] ?? 0;
 }
 
+/** Couches jusqu'à « Propre le jour », culottes ensuite : Changer utilise l'un ou l'autre. */
+export function couchesOuCulottes(etat: EtatPartie): 'couches' | 'culottes' {
+  return estDebloque(etat, 'culottes') ? 'culottes' : 'couches';
+}
+
+/** Ce que ce Bébé utilise du consommable en une Journée (0 : inutile pour lui). */
+function besoinDuBebe(etat: EtatPartie, consommable: Consommable): number {
+  if ((consommable === 'couches' || consommable === 'culottes') && consommable !== couchesOuCulottes(etat)) return 0;
+  return besoinParJournee(etat.bebe.ageSemaines, consommable);
+}
+
 /** Nombre de Journées que le stock permet de tenir ; `undefined` si le consommable est inutile au Stade. */
 export function journeesRestantes(etat: EtatPartie, consommable: Consommable): number | undefined {
-  const besoin = besoinParJournee(etat.bebe.ageSemaines, consommable);
+  const besoin = besoinDuBebe(etat, consommable);
   return besoin > 0 ? Math.floor(etat.stock[consommable] / besoin) : undefined;
 }
 
@@ -162,7 +174,7 @@ export function enVente(etat: EtatPartie, article: Article): boolean {
   // Une tenue ne se vend qu'à la taille du Bébé.
   if (estTenue(article)) return saisonEtStadeDeLaTenue(article).stade === stadeDuBebe(etat.bebe.ageSemaines);
   if (article === CHAUSSURES_DE_MARCHE) return estDebloque(etat, 'chaussuresDeMarche');
-  return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
+  return besoinDuBebe(etat, article) > 0;
 }
 
 /** L'objet durable est déjà possédé : on ne l'achète qu'une fois (ni usure, ni revente). */
@@ -213,7 +225,7 @@ export function consommablesARacheter(etat: EtatPartie): Consommable[] {
  */
 export function refaireLePlein(etat: EtatPartie): EtatPartie {
   const manque = (courant: EtatPartie, c: Consommable) =>
-    courant.stock[c] < besoinParJournee(courant.bebe.ageSemaines, c) * JOURNEES_DU_PLEIN;
+    courant.stock[c] < besoinDuBebe(courant, c) * JOURNEES_DU_PLEIN;
   let courant = etat;
   for (;;) {
     const avant = courant;
@@ -225,7 +237,7 @@ export function refaireLePlein(etat: EtatPartie): EtatPartie {
 }
 
 /** Les consommables essentiels : sans eux, le Bébé ne peut être ni changé ni nourri. */
-const ESSENTIELS: readonly Consommable[] = ['couches', 'lait', 'legumes', 'fruits', 'feculents', 'laitages'];
+const ESSENTIELS: readonly Consommable[] = ['couches', 'culottes', 'lait', 'legumes', 'fruits', 'feculents', 'laitages'];
 
 /**
  * Au début d'une Journée : si un consommable essentiel manque pour la Journée et que les Sous
@@ -234,13 +246,13 @@ const ESSENTIELS: readonly Consommable[] = ['couches', 'lait', 'legumes', 'fruit
  */
 export function colisDeMamie(etat: EtatPartie): EtatPartie {
   const age = etat.bebe.ageSemaines;
-  const manquants = ESSENTIELS.filter((c) => etat.stock[c] < besoinParJournee(age, c));
+  const manquants = ESSENTIELS.filter((c) => etat.stock[c] < besoinDuBebe(etat, c));
   const lotsNecessaires = (c: Consommable) =>
-    Math.ceil((besoinParJournee(age, c) - etat.stock[c]) / LOTS[c].unites);
+    Math.ceil((besoinDuBebe(etat, c) - etat.stock[c]) / LOTS[c].unites);
   const cout = manquants.reduce((total, c) => total + lotsNecessaires(c) * prix(etat, c), 0);
   if (manquants.length === 0 || cout <= etat.sous) return etat;
   const stock = { ...etat.stock };
-  for (const c of manquants) stock[c] = besoinParJournee(age, c);
+  for (const c of manquants) stock[c] = besoinDuBebe(etat, c);
   const [vignette, hasard] = tirerCase(etat.hasard, etat.journee.minute, 'colisDeMamie', expressionDuBebe(etat.jauges), {
     evenement: 'colisDeMamie',
   });

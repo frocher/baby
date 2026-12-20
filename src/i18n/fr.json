@@ -473,5 +473,8 @@
   "soin.option.livre": "Quel livre ?",
   "soin.option.sansObjet": "Sans rien",
   "soin.option.doudou": "Avec quel doudou ?",
-  "case.recitatifAvecObjet": "{heure} — {soin} ({objet})"
+  "case.recitatifAvecObjet": "{heure} — {soin} ({objet})",
+  "consommable.culottes": "Culottes",
+  "lot.culottes": "Lot de 10 culottes",
+  "rappel.culottes": "de culottes"
 }

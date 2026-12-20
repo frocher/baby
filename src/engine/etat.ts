@@ -156,5 +156,8 @@ export interface Naissance {
   cri: string;
 }
 
-/** Les consommables : couches, lait, les 4 catégories d'aliments et les produits de toilette (à l'unité : un Bain). */
-export type Consommable = Aliment | 'couches' | 'toilette';
+/**
+ * Les consommables : couches (puis culottes après « Propre le jour »), lait, les 4 catégories
+ * d'aliments et les produits de toilette (à l'unité : un Bain).
+ */
+export type Consommable = Aliment | 'couches' | 'culottes' | 'toilette';

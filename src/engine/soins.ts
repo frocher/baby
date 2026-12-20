@@ -1,5 +1,5 @@
 import { stadeDuBebe, type Stade } from './age';
-import { qualiteDeLEmplacement, type Emplacement } from './boutique';
+import { couchesOuCulottes, qualiteDeLEmplacement, type Emplacement } from './boutique';
 import {
   CHAUSSURES_DE_MARCHE,
   estDoudou,
@@ -305,6 +305,7 @@ export function alimentParDefaut(etat: EtatPartie): Aliment {
 /** Le consommable que ce Soin utilise, s'il en utilise un. */
 function consommableDuSoin(etat: EtatPartie, soin: SoinId, options: OptionsDeSoin): Consommable | undefined {
   if (soin === 'nourrir') return options.aliment ?? alimentParDefaut(etat);
+  if (soin === 'changer') return couchesOuCulottes(etat);
   return SOINS[soin].consomme;
 }
 
