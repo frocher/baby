@@ -238,5 +238,13 @@
   "rappelExport.journees": "Ça fait un moment ! Exporte la partie de {prenom} pour la garder à l'abri.",
   "rappelExport.rentree": "{prenom} a bien grandi, mets son Album à l'abri.",
   "rappelExport.exporter": "Exporter maintenant",
-  "rappelExport.plusTard": "Plus tard"
+  "rappelExport.plusTard": "Plus tard",
+  "scene.nourrir.0-6": "{prenom} boit son biberon dans sa chaise haute, au milieu de la cuisine.",
+  "scene.filet": "{prenom}, en attendant le dessin de cette Case.",
+  "onomatopee.nourrir": "Glou glou",
+  "onomatopee.calin": "Smack !",
+  "onomatopee.jouer": "Boing !",
+  "onomatopee.bain": "Splash !",
+  "onomatopee.sieste": "Zzz…",
+  "onomatopee.coucher": "Zzz…"
 }
