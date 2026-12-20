@@ -65,8 +65,15 @@ Un imprévu qui survient pendant la **Journée** ou la nuit (couche sale, révei
 _À éviter_ : incident, quête
 
 **Journal** :
-La liste horodatée, à l'heure du **Bébé**, des **Soins** et **Événements** de la **Journée**.
+La liste horodatée, à l'heure du **Bébé**, des **Soins** et **Événements** de la **Journée**. Elle s'affiche en **Planche** : chaque Soin ou Événement y devient une **Case** de BD.
 _À éviter_ : log, historique
+
+**Planche** :
+L'affichage du **Journal** d'une **Journée** sous forme de page de BD, qui se remplit d'une **Case** à chaque **Soin** ou **Événement**.
+
+**Case** :
+Une vignette de la **Planche** : l'heure et le nom du **Soin** ou de l'**Événement** (dans un récitatif), le **Bébé** avec son expression, sa bulle, la voix off du **Parent** et parfois une onomatopée.
+_À éviter_ : carte, tuile, entrée
 
 ## Les souvenirs et la fin
 
