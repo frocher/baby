@@ -5,6 +5,7 @@
 import type { Stade } from './age';
 import type { Qualite } from './boutique';
 import type { Domaine } from './etat';
+import { tirerEntier, type Hasard } from './hasard';
 import type { Deblocage } from './soins';
 
 export interface JouetOuLivre {
@@ -70,4 +71,36 @@ export type JouetOuLivreId = keyof typeof JOUETS_ET_LIVRES;
 
 export function estJouetOuLivre(objet: string): objet is JouetOuLivreId {
   return Object.hasOwn(JOUETS_ET_LIVRES, objet);
+}
+
+/** Les doudous : sans Qualité, au même prix. Un doudou accompagne le Câlin et la Sieste. */
+export const DOUDOUS = [
+  'doudouLapin',
+  'doudouOurs',
+  'doudouChat',
+  'doudouGirafe',
+  'doudouElephant',
+  'doudouMouton',
+  'doudouChien',
+  'doudouRenard',
+] as const;
+
+export type DoudouId = (typeof DOUDOUS)[number];
+
+export function estDoudou(objet: string): objet is DoudouId {
+  return (DOUDOUS as readonly string[]).includes(objet);
+}
+
+/** Le doudou du Trousseau de naissance. */
+export const DOUDOU_DU_TROUSSEAU: DoudouId = 'doudouLapin';
+
+/**
+ * Le Doudou préféré, tiré à la Naissance parmi les doudous possédés (aucun tirage s'il n'y en a qu'un).
+ * `null` si le Bébé n'a pas encore de doudou.
+ */
+export function tirerLeDoudouPrefere(objets: readonly string[], hasard: Hasard): [DoudouId | null, Hasard] {
+  const doudous = objets.filter(estDoudou);
+  if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
+  const [i, suivant] = tirerEntier(hasard, doudous.length);
+  return [doudous[i]!, suivant];
 }

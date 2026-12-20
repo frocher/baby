@@ -22,8 +22,8 @@ export {
   qualiteDeLEmplacement,
   refaireLePlein,
 } from './boutique';
-export { estJouetOuLivre, JOUETS_ET_LIVRES } from './objets';
-export type { JouetOuLivre, JouetOuLivreId } from './objets';
+export { DOUDOUS, estDoudou, estJouetOuLivre, JOUETS_ET_LIVRES, tirerLeDoudouPrefere } from './objets';
+export type { DoudouId, JouetOuLivre, JouetOuLivreId } from './objets';
 export type { Article, Emplacement, Equipement, EquipementId, Qualite } from './boutique';
 export { ALLOCATION, CALIBRAGE_DES_SOINS } from './regles';
 export { jourDeJeu, ouvrir } from './rythme';
@@ -39,6 +39,7 @@ export {
   appliquerSoin,
   choixDuSoin,
   clesDeTexteDesCases,
+  doudouParDefaut,
   dureeDuSoin,
   SOINS_DISPONIBLES,
   SoinImpossible,

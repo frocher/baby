@@ -224,3 +224,9 @@ export const GAIN_D_UN_STADE_PASSE = 0.85;
 
 /** Le Domaine principal du jouet ou du livre gagne davantage (facteur sur le gain de ce Domaine). */
 export const BONUS_DU_DOMAINE_PRINCIPAL = 1.5;
+
+/** Prix de base d'un doudou, le même pour tous. */
+export const PRIX_D_UN_DOUDOU = 40;
+
+/** Amusement en plus quand le Câlin ou la Sieste se fait avec le Doudou préféré. */
+export const BONUS_DU_DOUDOU_PREFERE = 5;

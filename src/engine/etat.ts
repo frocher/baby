@@ -87,6 +87,8 @@ export interface Case {
   expression: Expression;
   /** Ce que le Bébé a mangé (Nourrir) : les portions du jour se comptent dans le Journal. */
   aliment?: Aliment;
+  /** Le jouet, le livre ou le doudou du Soin (#30) ; son nom passe dans le texte de la Case. */
+  objet?: string;
   /** Clé de la scène illustrée (Soin, Stade, saison, humeur), figée à la création de la Case. */
   scene?: string;
 }
@@ -112,6 +114,11 @@ export interface EtatPartie {
   premieresFois: PremiereFoisVecue[];
   /** Le Doudou préféré, une fois découvert par le Parent (Imprévu « doudou perdu ») ; `null` tant qu'il est caché. */
   doudouPrefere: string | null;
+  /**
+   * Le Doudou préféré du Bébé, tiré à la Naissance parmi les doudous possédés et caché au Parent
+   * (#30) ; `null` tant que le Bébé n'a aucun doudou (le premier acheté le devient).
+   */
+  doudouSecret: string | null;
   /** Les consommables en stock, à l'unité : un Soin en consomme une. */
   stock: Record<Consommable, number>;
   /** Les objets durables possédés, par identifiant (l'équipement ; #30 : jouets, livres, doudous, tenues). */

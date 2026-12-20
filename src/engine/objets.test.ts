@@ -3,6 +3,10 @@ import {
   AchatImpossible,
   appliquerSoin,
   choixDuSoin,
+  DOUDOUS,
+  soinSansOption,
+  tirerLeDoudouPrefere,
+  type DoudouId,
   epanouissementTotal,
   soinPossible,
   type OptionsDeSoin,
@@ -178,5 +182,78 @@ describe('Jouer et Histoire avec un objet', () => {
 
     // Deux jouets simples de motricité et de curiosité : le gain total est le même à neuf.
     expect(gain(etat, 'jouer', { objet: 'hochet' })).toBeLessThan(gain(etat, 'jouer', { objet: 'miroirDEveil' }) * 0.6);
+  });
+});
+
+describe('Doudous', () => {
+  const avecDoudous = (...doudous: string[]): EtatPartie => {
+    const etat = riche();
+    return { ...etat, objets: [...etat.objets.filter((o) => !DOUDOUS.includes(o as DoudouId)), ...doudous] };
+  };
+  const amusementApres = (etat: EtatPartie, soin: SoinId, options?: OptionsDeSoin) =>
+    appliquerSoin(etat, soin, options).etat.jauges.amusement;
+
+  it('8 doudous, en vente dès la Naissance, au même prix modeste et sans Qualité', () => {
+    expect(DOUDOUS).toHaveLength(8);
+    const prixDesDoudous = new Set(DOUDOUS.map((d) => prix(riche(), d)));
+    expect(prixDesDoudous.size).toBe(1);
+    expect([...prixDesDoudous][0]).toBeLessThan(100);
+    for (const d of DOUDOUS) expect(enVente(riche(), d)).toBe(true);
+  });
+
+  it('le Trousseau offre un doudou, qui est le Doudou préféré du Bébé, encore caché au Parent', () => {
+    const etat = naitre({ prenom: 'Lou', sexe: 'fille' }, 42);
+    const doudous = etat.objets.filter((o) => DOUDOUS.includes(o as DoudouId));
+
+    expect(doudous).toHaveLength(1);
+    expect(etat.doudouSecret).toBe(doudous[0]);
+    expect(etat.doudouPrefere).toBeNull();
+    expect(naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }).doudouSecret).toBeNull();
+  });
+
+  it('le Doudou préféré est tiré au hasard parmi les doudous possédés', () => {
+    const tires = new Set(
+      Array.from({ length: 30 }, (_, graine) => tirerLeDoudouPrefere(['doudouLapin', 'doudouOurs', 'doudouGirafe'], graine)[0]),
+    );
+
+    expect([...tires].sort()).toEqual(['doudouGirafe', 'doudouLapin', 'doudouOurs']);
+    expect(tirerLeDoudouPrefere(['hochet'], 1)[0]).toBeNull();
+  });
+
+  it('sans Doudou préféré, le premier doudou acheté le devient', () => {
+    const sansDoudou = { ...naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }), sous: 1000 };
+    const apres = acheter(acheter(sansDoudou, 'doudouOurs'), 'doudouChat');
+
+    expect(apres.doudouSecret).toBe('doudouOurs');
+  });
+
+  it('le Câlin et la Sieste proposent les doudous possédés', () => {
+    const etat = avecDoudous('doudouLapin', 'doudouOurs');
+
+    expect(choixDuSoin(etat, 'calin').doudous).toEqual(['doudouLapin', 'doudouOurs']);
+    expect(choixDuSoin(etat, 'sieste').doudous).toEqual(['doudouLapin', 'doudouOurs']);
+    expect(choixDuSoin(etat, 'jouer').doudous).toEqual([]);
+    expect(soinPossible(etat, 'calin', { doudou: 'doudouChat' })).toBe(false);
+  });
+
+  it('avec un seul doudou, le Câlin se fait d\'un toucher et le prend d\'office', () => {
+    expect(soinSansOption(avecDoudous('doudouLapin'), 'calin')).toBe(true);
+    expect(soinSansOption(avecDoudous('doudouLapin', 'doudouOurs'), 'calin')).toBe(false);
+  });
+
+  it.each(['calin', 'sieste'] as const)('%s avec le Doudou préféré donne un petit bonus d\'amusement, pas avec un autre', (soin) => {
+    const etat: EtatPartie = { ...avecDoudous('doudouLapin', 'doudouOurs'), doudouSecret: 'doudouOurs' };
+    const sansDoudou = amusementApres({ ...etat, objets: [] }, soin);
+
+    expect(amusementApres(etat, soin, { doudou: 'doudouLapin' })).toBe(sansDoudou);
+    expect(amusementApres(etat, soin, { doudou: 'doudouOurs' })).toBeGreaterThan(sansDoudou);
+    expect(amusementApres(etat, soin, { doudou: 'doudouOurs' })).toBeLessThanOrEqual(sansDoudou + 10);
+  });
+
+  it('la Case garde le doudou du Câlin', () => {
+    const etat = avecDoudous('doudouLapin', 'doudouOurs');
+
+    expect(appliquerSoin(etat, 'calin', { doudou: 'doudouOurs' }).cases[0]?.objet).toBe('doudouOurs');
+    expect(appliquerSoin(avecDoudous('doudouLapin'), 'calin').cases[0]?.objet).toBe('doudouLapin');
   });
 });

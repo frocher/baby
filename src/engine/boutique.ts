@@ -1,7 +1,7 @@
 import { stadeDuBebe, type Stade } from './age';
 import { expressionDuBebe } from './epanouissement';
 import type { Consommable, EtatPartie } from './etat';
-import { estJouetOuLivre, JOUETS_ET_LIVRES, type JouetOuLivre, type JouetOuLivreId } from './objets';
+import { estDoudou, estJouetOuLivre, JOUETS_ET_LIVRES, type DoudouId, type JouetOuLivre, type JouetOuLivreId } from './objets';
 import { estDebloque, type DeblocageParAge } from './premieresFois';
 import { sceneSpeciale } from './scenes';
 import { tirerCase, type Deblocage } from './soins';
@@ -13,6 +13,7 @@ import {
   LOTS,
   PORTIONS_PAR_AGE,
   PRIX_DE_L_EQUIPEMENT,
+  PRIX_D_UN_DOUDOU,
   SEUIL_DU_RAPPEL,
 } from './regles';
 
@@ -58,7 +59,7 @@ export const EQUIPEMENTS = {
 export type EquipementId = keyof typeof EQUIPEMENTS;
 
 /** Ce qui se vend à la Boutique : un lot de consommable, un équipement ou un objet du Bébé. */
-export type Article = Consommable | EquipementId | JouetOuLivreId;
+export type Article = Consommable | EquipementId | JouetOuLivreId | DoudouId;
 
 const QUALITES: readonly Qualite[] = ['simple', 'bon', 'super'];
 
@@ -68,12 +69,13 @@ function estEquipement(article: string): article is EquipementId {
 
 /** Les objets durables (équipement et objets du Bébé) ; les autres articles sont des consommables. */
 function estObjetDurable(article: Article): article is Exclude<Article, Consommable> {
-  return estEquipement(article) || estJouetOuLivre(article);
+  return estEquipement(article) || estJouetOuLivre(article) || estDoudou(article);
 }
 
 function prixDeBase(article: Article): number {
   if (estEquipement(article)) return PRIX_DE_L_EQUIPEMENT[EQUIPEMENTS[article].qualite];
   if (estJouetOuLivre(article)) return PRIX_DE_L_EQUIPEMENT[JOUETS_ET_LIVRES[article].qualite];
+  if (estDoudou(article)) return PRIX_D_UN_DOUDOU;
   return LOTS[article].prix;
 }
 
@@ -137,6 +139,7 @@ export function enVente(etat: EtatPartie, article: Article): boolean {
     const arrive = rangDuStade(stade) <= rangDuStade(stadeDuBebe(etat.bebe.ageSemaines));
     return arrive && (deblocage === undefined || estDebloque(etat, deblocage));
   }
+  if (estDoudou(article)) return true;
   return besoinParJournee(etat.bebe.ageSemaines, article) > 0;
 }
 
@@ -160,7 +163,11 @@ export class AchatImpossible extends Error {
 export function acheter(etat: EtatPartie, article: Article): EtatPartie {
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
   const sous = etat.sous - prix(etat, article);
-  if (estObjetDurable(article)) return { ...etat, sous, objets: [...etat.objets, article] };
+  if (estObjetDurable(article)) {
+    // Un Bébé sans doudou adopte le premier qu'on lui offre.
+    const doudouSecret = etat.doudouSecret ?? (estDoudou(article) ? article : null);
+    return { ...etat, sous, objets: [...etat.objets, article], doudouSecret };
+  }
   return { ...etat, sous, stock: { ...etat.stock, [article]: etat.stock[article] + LOTS[article].unites } };
 }
 

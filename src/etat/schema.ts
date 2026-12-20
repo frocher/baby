@@ -34,6 +34,7 @@ const schemaCase = z.object({
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
   aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
   scene: z.string().optional(),
+  objet: z.string().optional(),
 });
 
 export const schemaPartie = z.object({
@@ -100,6 +101,7 @@ export const schemaPartie = z.object({
     )
     .default([]),
   doudouPrefere: z.string().nullable().default(null),
+  doudouSecret: z.string().nullable().default(null),
   naissance: z
     .object({
       apparence: z.object({ peau: z.enum(PEAUX), cheveux: z.enum(CHEVEUX), yeux: z.enum(YEUX) }),
