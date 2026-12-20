@@ -12,6 +12,7 @@ import {
   PORTIONS_PAR_AGE,
   RENDEMENT_DE_LA_DUREE,
 } from './regles';
+import { sceneDuSoin } from './scenes';
 
 export type SoinId =
   | 'calin'
@@ -199,7 +200,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   const jauges = faireEvoluer(etat.jauges, duree, calibrage.effet, echelle);
   const expression = expressionDuBebe(jauges);
   const [tiree, hasard] = tirerCase(etat.hasard, etat.journee.minute, soin, soin, expression);
-  const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }) };
+  const caseDuSoin: Case = { ...tiree, ...(aliment && { aliment }), scene: sceneDuSoin(etat, soin, jauges) };
   const objetLassant = SOINS[soin].lassant ? `${soin}:${options.objet ?? ''}` : undefined;
   const utilisations = objetLassant === undefined ? 0 : (etat.lassitude[objetLassant] ?? 0);
   const facteur = echelle * facteurDeBienEtre(jauges) * facteurDeLassitude(utilisations);
@@ -230,6 +231,7 @@ export function appliquerSoin(etat: EtatPartie, soin: SoinId, options: OptionsDe
   if (!termineLaJournee && minute >= FIN_JOURNEE) {
     // À 20 h, le Bébé s'endort seul.
     const [caseDuCoucher, hasardApres] = tirerCase(apres.hasard, minute, 'coucher', 'coucherForce', expression);
+    caseDuCoucher.scene = sceneDuSoin(etat, 'coucher', jauges, true);
     cases.push(caseDuCoucher);
     apres = {
       ...apres,

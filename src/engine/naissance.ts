@@ -2,12 +2,14 @@ import { APPARENCE_PAR_DEFAUT } from './apparence';
 import type { ChoixDeNaissance, EtatPartie } from './etat';
 import { semer, tirerEntier } from './hasard';
 import { DEBUT_JOURNEE, JAUGES_DE_NAISSANCE } from './regles';
+import { sceneSpeciale } from './scenes';
 
 /** La première Journée s'ouvre sur Mamie qui remet le Trousseau de naissance. */
 const CASE_DU_TROUSSEAU = {
   recitatif: 'mamie.trousseau.recitatif',
   bulle: 'mamie.trousseau.bulle',
   voixOff: 'mamie.trousseau.voixOff',
+  scene: sceneSpeciale({ type: 'trousseau' }),
 };
 
 /** Nombre de variantes du premier cri de la Case de naissance. */

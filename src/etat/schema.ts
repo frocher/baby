@@ -21,6 +21,7 @@ const schemaCase = z.object({
   voixOff: z.string(),
   expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
   aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
+  scene: z.string().optional(),
 });
 
 export const schemaPartie = z.object({
@@ -36,7 +37,9 @@ export const schemaPartie = z.object({
     journal: z.array(schemaCase),
     jour: z.string().nullable().default(null),
     coucher: z.enum(['soigne', 'bacle', 'force']).nullable().default(null),
-    ouverture: z.object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string() }).optional(),
+    ouverture: z
+      .object({ recitatif: z.string(), bulle: z.string(), voixOff: z.string(), scene: z.string().optional() })
+      .optional(),
   }),
   jauges: z.object({
     energie: pourcentage,

@@ -22,3 +22,5 @@ export {
   soinSansOption,
 } from './soins';
 export type { Aliment, ChoixDuSoin, Deblocage, OptionsDeSoin, ResultatSoin, SoinId } from './soins';
+export { SAISONS, saisonDuBebe, sceneSpeciale } from './scenes';
+export type { CaseSpecialeIllustree, Saison } from './scenes';

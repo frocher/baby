@@ -113,3 +113,12 @@ export const BONUS_DE_PORTION = 1.5;
 
 /** Mamie met en évidence le Soin conseillé pour les premiers Soins du Parent. */
 export const SOINS_GUIDES_PAR_MAMIE = 4;
+
+/**
+ * Cases illustrées (#36). Sous ce Bien-être (après le Soin), Nourrir, Changer, Câlin et Coucher
+ * montrent leur scène « grognon ». Provisoire : à recaler avec le calibrage (#28, #40).
+ */
+export const SEUIL_GROGNON = 35;
+
+/** Une saison du Bébé dure environ 6 Journées (spec §6, Météo). */
+export const JOURNEES_PAR_SAISON = 6;
