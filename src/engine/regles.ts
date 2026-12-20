@@ -1,8 +1,10 @@
 /**
- * Valeurs provisoires des règles. Le simulateur (#28) les réglera jusqu'à ce que
- * les cibles de calibrage passent : ne pas les considérer comme définitives.
+ * La table de calibrage : toutes les valeurs chiffrées des règles, en un seul endroit.
+ * Ce sont des valeurs provisoires ; le simulateur (#28) les réglera jusqu'à ce que
+ * les cibles de calibrage passent (spec, section 16).
  */
-import type { Jauges } from './etat';
+import type { Epanouissement, Jauges } from './etat';
+import type { Aliment, SoinId } from './soins';
 
 export const DEBUT_JOURNEE = 8 * 60;
 export const FIN_JOURNEE = 20 * 60;
@@ -31,3 +33,80 @@ export const BAISSE_PAR_MINUTE: Jauges = {
   proprete: 0.06,
   amusement: 0.07,
 };
+
+export interface CalibrageSoin {
+  /** Durée de base, en minutes de l'heure du Bébé. */
+  duree: number;
+  /** Durées au choix du Parent (Jouer, Sieste) ; la première est celle par défaut. */
+  durees?: readonly number[];
+  /** Durée après la Première fois qui raccourcit le Soin (Nourrir, Bain). */
+  dureeCourte?: number;
+  /** Durée de l'histoire longue. */
+  dureeLongue?: number;
+  /** Effet sur les Jauges pour la durée de base, après leur baisse pendant le Soin. */
+  effet: Partial<Jauges>;
+  /** Épanouissement gagné pour la durée de base, avant multiplicateurs (un ou deux Domaines). */
+  gains: Partial<Epanouissement>;
+}
+
+export const CALIBRAGE_DES_SOINS: Record<SoinId, CalibrageSoin> = {
+  calin: { duree: 10, effet: { amusement: 15, energie: 2 }, gains: { langage: 1 } },
+  changer: { duree: 15, effet: { proprete: 60 }, gains: { hygiene: 2 } },
+  pot: { duree: 10, effet: { proprete: 40 }, gains: { hygiene: 3 } },
+  nourrir: { duree: 30, dureeCourte: 20, effet: { satiete: 45, proprete: -10 }, gains: { alimentation: 3 } },
+  histoire: { duree: 20, dureeLongue: 40, effet: { amusement: 10, energie: 3 }, gains: { langage: 3, curiosite: 1 } },
+  jouer: { duree: 15, durees: [15, 30, 60], effet: { amusement: 25, energie: -8 }, gains: { motricite: 2, curiosite: 2 } },
+  bain: { duree: 30, dureeCourte: 20, effet: { proprete: 50, amusement: 10 }, gains: { hygiene: 3, motricite: 1 } },
+  balade: { duree: 60, effet: { amusement: 25, energie: -10 }, gains: { curiosite: 3, motricite: 2 } },
+  sieste: { duree: 60, durees: [60, 90, 120], effet: { energie: 35 }, gains: { motricite: 1 } },
+  // Le rituel du soir : ses effets sur l'énergie du lendemain sont appliqués à l'ouverture de la Journée suivante.
+  coucher: { duree: 30, effet: {}, gains: { langage: 1 } },
+};
+
+/**
+ * Quand le Parent choisit une durée plus longue (Jouer, Sieste, histoire longue),
+ * l'effet croît moins vite que la durée : effet × (durée / durée de base) ^ exposant.
+ */
+export const RENDEMENT_DE_LA_DUREE = 0.75;
+
+/**
+ * Multiplicateur de Bien-être : de MIN (Bien-être à 0 %) à MAX (Bien-être à 100 %),
+ * linéaire entre les deux.
+ */
+export const MULTIPLICATEUR_DE_BIEN_ETRE = { min: 0.5, max: 1.5 };
+
+/** Une Jauge à 0 % freine fortement l'Épanouissement (facteur appliqué au gain). */
+export const FREIN_JAUGE_VIDE = 0.25;
+
+/**
+ * Un Domaine très développé progresse plus lentement : gain / (1 + valeur / seuil).
+ * À ce seuil, le Domaine ne progresse plus qu'à moitié.
+ */
+export const SEUIL_DE_RALENTISSEMENT = 1000;
+
+/**
+ * Lassitude : facteur de gain selon le nombre d'utilisations récentes du même jouet ou livre.
+ * Index = utilisations précédentes ; au-delà du tableau, le dernier facteur s'applique.
+ * La 3ᵉ utilisation dans la Journée rapporte au plus la moitié.
+ */
+export const FACTEURS_DE_LASSITUDE: readonly number[] = [1, 1, 0.5, 0.3, 0.2];
+
+/** Chaque nuit, la Lassitude de chaque objet est multipliée par ce facteur (arrondi par défaut) : effacée en 2 Journées environ. */
+export const OUBLI_DE_LA_LASSITUDE = 0.5;
+
+/** Âge (en semaines) à partir duquel le Bébé mange autre chose que du lait. */
+export const AGE_DES_ALIMENTS = 26;
+
+/**
+ * Portions recommandées par catégorie et par Journée, selon l'âge (en semaines, par tranche).
+ * Chiffres réinventés.
+ */
+export const PORTIONS_PAR_AGE: readonly { desSemaines: number; portions: Partial<Record<Aliment, number>> }[] = [
+  { desSemaines: 0, portions: { lait: 6 } },
+  { desSemaines: 26, portions: { lait: 3, legumes: 1, fruits: 1, feculents: 1, laitages: 1 } },
+  { desSemaines: 52, portions: { lait: 2, legumes: 2, fruits: 1, feculents: 1, laitages: 1 } },
+  { desSemaines: 78, portions: { lait: 1, legumes: 2, fruits: 2, feculents: 2, laitages: 1 } },
+];
+
+/** Gain en alimentation multiplié par ce bonus tant que la portion du jour de la catégorie n'est pas dépassée. */
+export const BONUS_DE_PORTION = 1.5;

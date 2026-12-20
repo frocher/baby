@@ -19,6 +19,8 @@ const schemaCase = z.object({
   soin: z.enum(SOINS_DISPONIBLES as readonly SoinId[] as [SoinId, ...SoinId[]]),
   bulle: z.string(),
   voixOff: z.string(),
+  expression: z.enum(['content', 'pleurs', 'colere']).default('content'),
+  aliment: z.enum(['lait', 'legumes', 'fruits', 'feculents', 'laitages']).optional(),
 });
 
 export const schemaPartie = z.object({
@@ -42,6 +44,17 @@ export const schemaPartie = z.object({
     amusement: pourcentage,
   }),
   hasard: z.number().int(),
+  deblocages: z.array(z.enum(['pot', 'histoireLongue', 'nourrirSeul', 'seLaveLesMains'])).default([]),
+  epanouissement: z
+    .object({
+      alimentation: z.number().min(0),
+      hygiene: z.number().min(0),
+      curiosite: z.number().min(0),
+      langage: z.number().min(0),
+      motricite: z.number().min(0),
+    })
+    .default({ alimentation: 0, hygiene: 0, curiosite: 0, langage: 0, motricite: 0 }),
+  lassitude: z.record(z.string(), z.number().min(0)).default({}),
 });
 
 /** Égalité exacte de deux types (un champ en trop, en moins ou facultatif d'un seul côté la casse). */

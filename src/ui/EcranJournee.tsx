@@ -1,15 +1,17 @@
+import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import {
   ageDuBebe,
-  dureeDuSoin,
-  SOINS_DISPONIBLES,
-  soinPossible,
+  bienEtre,
+  epanouissementTotal,
   type Bebe,
   type Case,
   type EtatPartie,
   type Jauges,
 } from '../engine';
-import { useJeu } from '../etat/store';
+import { BoutonSon } from './BoutonSon';
+import { ChoixDeSoin } from './ChoixDeSoin';
+import { useEcranOrdinateur } from './ecran';
 import { valeursHeure } from './heure';
 import { InvitationInstallation, RappelExport } from './RappelsSauvegarde';
 
@@ -23,14 +25,15 @@ const JAUGES: { nom: keyof Jauges; icone: string }[] = [
 export function EcranJournee({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
   return (
     <div className="journee">
-      <EnTete partie={partie} ouvrirReglages={ouvrirReglages} />
+      <EnTete partie={partie} />
+      <Navigation ouvrirReglages={ouvrirReglages} />
       <Planche partie={partie} />
-      <PanneauSoins partie={partie} />
+      <Soins partie={partie} />
     </div>
   );
 }
 
-function EnTete({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages: () => void }) {
+function EnTete({ partie }: { partie: EtatPartie }) {
   const intl = useIntl();
   const { bebe, journee, jauges } = partie;
   return (
@@ -67,9 +70,12 @@ function EnTete({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages
           );
         })}
       </ul>
-      <button type="button" className="ouvrir-reglages" onClick={ouvrirReglages}>
-        <FormattedMessage id="reglages.ouvrir" />
-      </button>
+      <p className="bilan">
+        <FormattedMessage id="bienEtre" values={{ pourcentage: Math.round(bienEtre(jauges)) }} />
+        {' · '}
+        <FormattedMessage id="epanouissement.total" values={{ total: Math.round(epanouissementTotal(partie.epanouissement)) }} />
+      </p>
+      <BoutonSon />
     </header>
   );
 }
@@ -77,7 +83,7 @@ function EnTete({ partie, ouvrirReglages }: { partie: EtatPartie; ouvrirReglages
 function Planche({ partie }: { partie: EtatPartie }) {
   const { journee, bebe } = partie;
   return (
-    <main className="planche">
+    <main className="planche" id="planche">
       <h2>
         <FormattedMessage id="planche.titre" />
       </h2>
@@ -117,6 +123,11 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
           }}
         />
       </p>
+      {vignette.expression !== 'content' && (
+        <p className={`expression expression-${vignette.expression}`}>
+          <FormattedMessage id={`expression.${vignette.expression}`} values={valeurs} />
+        </p>
+      )}
       <p className="bulle">
         <FormattedMessage id={vignette.bulle} values={valeurs} />
       </p>
@@ -127,27 +138,70 @@ function VueCase({ vignette, derniere, bebe }: { vignette: Case; derniere: boole
   );
 }
 
-function PanneauSoins({ partie }: { partie: EtatPartie }) {
-  const soigner = useJeu((s) => s.soigner);
+function Navigation({ ouvrirReglages }: { ouvrirReglages: () => void }) {
+  const intl = useIntl();
   return (
-    <nav className="soins" aria-labelledby="titre-soins">
-      <h2 id="titre-soins">
-        <FormattedMessage id="soins.titre" />
-      </h2>
+    <nav className="navigation" aria-label={intl.formatMessage({ id: 'navigation.titre' })}>
       <ul>
-        {SOINS_DISPONIBLES.map((soin) => (
-          <li key={soin}>
-            <button type="button" disabled={!soinPossible(partie, soin)} onClick={() => void soigner(soin)}>
-              <span className="nom-soin">
-                <FormattedMessage id={`soin.${soin}`} />
-              </span>
-              <span className="duree-soin">
-                <FormattedMessage id="soin.duree" values={{ duree: dureeDuSoin(soin) }} />
-              </span>
-            </button>
-          </li>
-        ))}
+        <li>
+          <a href="#planche" aria-current="page">
+            <FormattedMessage id="ecran.journee" />
+          </a>
+        </li>
+        <li>
+          <button type="button" onClick={ouvrirReglages}>
+            <FormattedMessage id="reglages.ouvrir" />
+          </button>
+        </li>
       </ul>
     </nav>
+  );
+}
+
+/** Sur ordinateur, le panneau de Soins est permanent ; sur mobile, une feuille montante l'ouvre. */
+function Soins({ partie }: { partie: EtatPartie }) {
+  const ordinateur = useEcranOrdinateur();
+  const [ouverte, setOuverte] = useState(false);
+  const titre = useId();
+
+  if (ordinateur) {
+    return (
+      <aside className="soins" aria-labelledby={titre}>
+        <h2 id={titre}>
+          <FormattedMessage id="soins.titre" />
+        </h2>
+        <ChoixDeSoin partie={partie} />
+      </aside>
+    );
+  }
+  return (
+    <>
+      {!ouverte && (
+        <button type="button" className="ajouter-soin" onClick={() => setOuverte(true)}>
+          <FormattedMessage id="soins.ajouter" />
+        </button>
+      )}
+      {ouverte && (
+        <div
+          className="feuille-soins"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titre}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setOuverte(false);
+          }}
+        >
+          <div className="feuille-en-tete">
+            <h2 id={titre}>
+              <FormattedMessage id="soins.titre" />
+            </h2>
+            <button type="button" autoFocus onClick={() => setOuverte(false)}>
+              <FormattedMessage id="soins.fermer" />
+            </button>
+          </div>
+          <ChoixDeSoin partie={partie} quandFait={() => setOuverte(false)} />
+        </div>
+      )}
+    </>
   );
 }

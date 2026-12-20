@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { ageDuBebe, type EtatPartie } from '../engine';
 import { lireFichierExport, type RaisonDuRefus } from '../etat/instantane';
 import { useJeu } from '../etat/store';
+import { BoutonSon } from './BoutonSon';
 import { exporterEtTelecharger } from './telechargement';
 
 /**
@@ -11,7 +12,7 @@ import { exporterEtTelecharger } from './telechargement';
  * écrire un composant `Section…` qui lit `useJeu((s) => s.preferences.reglages)` et
  * appelle `modifierReglages`, puis l'insérer dans cette liste.
  */
-const SECTIONS: ComponentType<ProprietesSection>[] = [SectionSauvegarde];
+const SECTIONS: ComponentType<ProprietesSection>[] = [SectionSon, SectionSauvegarde];
 
 interface ProprietesSection {
   /** Revient à l'écran précédent (après un import, par exemple). */
@@ -34,6 +35,18 @@ export function EcranReglages({ fermer }: { fermer: () => void }) {
         <Section key={i} fermer={fermer} />
       ))}
     </main>
+  );
+}
+
+/** Le son (#38) : même bouton que dans l'en-tête de la Journée. */
+function SectionSon() {
+  return (
+    <section className="section-reglages" aria-labelledby="titre-son">
+      <h2 id="titre-son">
+        <FormattedMessage id="reglages.son" />
+      </h2>
+      <BoutonSon />
+    </section>
   );
 }
 

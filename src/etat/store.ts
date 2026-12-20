@@ -7,6 +7,7 @@ import {
   type ChoixDeNaissance,
   type EtatPartie,
   type MomentLocal,
+  type OptionsDeSoin,
   type SoinId,
 } from '../engine';
 import { preparerFichierExport, type FichierExport } from './instantane';
@@ -22,7 +23,7 @@ interface EtatDuJeu {
   preferences: Preferences;
   demarrer: () => Promise<void>;
   faireNaitre: (choix: ChoixDeNaissance) => Promise<void>;
-  soigner: (soin: SoinId) => Promise<void>;
+  soigner: (soin: SoinId, options?: OptionsDeSoin) => Promise<void>;
   /** À chaque retour sur le jeu : reprend la Journée, ou ouvre la suivante si le jour de jeu a changé. */
   reprendre: () => Promise<void>;
   /** Remplace la partie par une partie importée (déjà validée) ; l'ancienne devient la copie de secours. */
@@ -121,7 +122,7 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
       await remplacer(() => ouvrir(naitre(choix, graine), maintenant()));
     },
 
-    async soigner(soin) {
+    async soigner(soin, options = {}) {
       const avant = getState().partie;
       await remplacer(() => {
         const { partie } = getState();
@@ -129,7 +130,7 @@ export const useJeu = create<EtatDuJeu>((setState, getState) => {
         // Onglet resté ouvert pendant la nuit : la nouvelle Journée s'ouvre, le Soin d'hier n'est pas appliqué.
         const ouverte = ouvrir(partie, maintenant());
         if (ouverte !== partie) return ouverte;
-        return soinPossible(partie, soin) ? appliquerSoin(partie, soin).etat : undefined;
+        return soinPossible(partie, soin, options) ? appliquerSoin(partie, soin, options).etat : undefined;
       });
       await noterJourneeJouee(avant, getState().partie);
     },
