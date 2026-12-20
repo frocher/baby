@@ -52,8 +52,13 @@ export function estUnTresor(objet: string): objet is TresorId {
   return (TRESORS as readonly string[]).includes(objet);
 }
 
-/** Un paquet : un Cadeau du catalogue, ou une prime de Sous quand le catalogue est épuisé. */
-export type CadeauRecu = { id: CadeauId } | { prime: number };
+/** Le Cadeau de remplacement : la prime de Sous d'un Cadeau dû quand le catalogue est épuisé (« Collection complète »). */
+export interface CadeauDeRemplacement {
+  prime: number;
+}
+
+/** Un paquet : un Cadeau du catalogue, ou un Cadeau de remplacement. */
+export type CadeauRecu = { id: CadeauId } | CadeauDeRemplacement;
 
 /** La Famille a reçu tout le catalogue : « Collection complète ». */
 export function collectionComplete(etat: Pick<EtatPartie, 'famille'>): boolean {

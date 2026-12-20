@@ -44,8 +44,8 @@ import { gainsSelonLaPersonnalite, tirerUnIndice, type TonDeLIndice } from './pe
 import { IDS_DES_PETITS_BONHEURS, PETITS_BONHEURS, tirerUnPetitBonheur, type PetitBonheurId } from './petitsBonheurs';
 import { sceneDEvenement, sceneDuSoin } from './scenes';
 import {
-  langageDuPalier,
-  langagesDesStades,
+  paroleDuPalier,
+  parolesDesStades,
   palierDuBebe,
   paliersDuStade,
   tirerSansRepeter,
@@ -180,11 +180,11 @@ export function stadesDuSoin(soin: SoinId): readonly Stade[] {
   return SOINS[soin].stades ?? STADES;
 }
 
-/** Les bulles possibles d'une Case : celles du palier pour un Soin, celles du Langage pour le reste. */
+/** Les bulles possibles d'une Case : celles du palier pour un Soin, celles de sa Parole pour le reste. */
 function bullesDuSujet(sujet: SujetDeCase, palier: Palier): string[] {
   return estUnSoin(sujet)
     ? variantes(`case.${sujet}.${palier}.bulle`, VARIANTES_D_UN_SOIN)
-    : variantes(`case.${sujet}.${langageDuPalier(palier)}.bulle`, VARIANTES_D_UN_EVENEMENT);
+    : variantes(`case.${sujet}.${paroleDuPalier(palier)}.bulle`, VARIANTES_D_UN_EVENEMENT);
 }
 
 /** Les Stades où peut arriver ce qui n'est pas un Soin. */
@@ -249,8 +249,8 @@ export function clesDeTexteDesCases(): string[] {
     ]),
   );
   const desEvenements = (['coucherForce', 'colisDeMamie', ...EVENEMENTS] as const).flatMap((sujet) => [
-    ...langagesDesStades(stadesDuSujet(sujet)).flatMap((langage) =>
-      variantes(`case.${sujet}.${langage}.bulle`, VARIANTES_D_UN_EVENEMENT),
+    ...parolesDesStades(stadesDuSujet(sujet)).flatMap((parole) =>
+      variantes(`case.${sujet}.${parole}.bulle`, VARIANTES_D_UN_EVENEMENT),
     ),
     ...voixOffDuSujet(sujet, '0-6'),
   ]);

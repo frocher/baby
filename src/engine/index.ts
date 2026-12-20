@@ -115,5 +115,5 @@ export {
 } from './rentree';
 export type { AncienBebe, Bulletin, Famille, Mention } from './rentree';
 export { CATALOGUE_DES_CADEAUX, collectionComplete, estUnTresor, IDS_DES_CADEAUX, TRESORS } from './cadeaux';
-export type { CadeauId, CadeauRecu, CategorieDeCadeau, TresorId } from './cadeaux';
+export type { CadeauDeRemplacement, CadeauId, CadeauRecu, CategorieDeCadeau, TresorId } from './cadeaux';
 export { PRIME_DE_RENTREE, PRIME_DU_CADEAU_DE_REMPLACEMENT, SEUILS_DES_MENTIONS } from './regles';
