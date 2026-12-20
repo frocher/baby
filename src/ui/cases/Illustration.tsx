@@ -5,7 +5,8 @@ import { ApercuBebe } from '../apparence/ApercuBebe';
 import { colorisPorte } from '../apparence/palettes';
 import { couleurDuFilet, type ExpressionDeCalque } from './filet';
 import { fichiersDeLaScene } from './manifeste';
-import { imageDeLaScene } from './scenes';
+import { cleDeRecoloration, imageDeLaScene } from './scenes';
+import { valeursDuBebe } from '../valeurs';
 
 /** Ce qu'il faut pour dessiner le Bébé : qui il est, son apparence, sa tenue et son Stade. */
 export interface PortraitDuBebe {
@@ -34,10 +35,10 @@ interface Props {
 export function Illustration({ scene, portrait, expression, libelleDuFilet = 'scene.filet' }: Props) {
   const intl = useIntl();
   const { bebe, apparence = APPARENCE_PAR_DEFAUT, coloris = 'sauge', stade = '0-6' } = portrait ?? {};
-  const valeurs = bebe && { prenom: bebe.prenom, sexe: bebe.sexe };
+  const valeurs = bebe && valeursDuBebe(bebe);
   const fichiers = fichiersDeLaScene(scene);
   const [image, setImage] = useState<{ cle: string; src: string }>();
-  const cleDeRendu = scene && fichiers ? [scene, apparence.peau, apparence.cheveux, apparence.yeux, coloris].join('|') : undefined;
+  const cleDeRendu = scene && fichiers ? cleDeRecoloration(scene, apparence, coloris) : undefined;
   const [manquante, setManquante] = useState<string>();
   // La description de la scène est lue même quand le filet la remplace (spec §14).
   const description = intl.formatMessage({ id: scene ? `scene.${scene}` : libelleDuFilet }, valeurs);

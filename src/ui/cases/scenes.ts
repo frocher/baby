@@ -52,6 +52,11 @@ async function recolorerScene(cle: string, apparence: Apparence, coloris: Colori
   return URL.createObjectURL(blob);
 }
 
+/** La clé du cache d'une scène recolorée : la scène, l'apparence du Bébé et le Coloris de sa tenue. */
+export function cleDeRecoloration(cle: string, apparence: Apparence, coloris: ColorisDeTenue): string {
+  return [cle, apparence.peau, apparence.cheveux, apparence.yeux, coloris].join('|');
+}
+
 const enCache = creerCache((cleDeCache) => {
   const [cle, peau, cheveux, yeux, coloris] = cleDeCache.split('|') as [
     string,
@@ -65,5 +70,5 @@ const enCache = creerCache((cleDeCache) => {
 
 /** L'image recolorée d'une scène, calculée une fois par scène, apparence et Coloris de tenue, puis gardée en mémoire. */
 export function imageDeLaScene(cle: string, apparence: Apparence, coloris: ColorisDeTenue = 'sauge'): Promise<string> {
-  return enCache([cle, apparence.peau, apparence.cheveux, apparence.yeux, coloris].join('|'));
+  return enCache(cleDeRecoloration(cle, apparence, coloris));
 }
