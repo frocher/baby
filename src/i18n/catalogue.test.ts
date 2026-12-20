@@ -120,8 +120,8 @@ describe('Catalogue fr', () => {
     },
   );
 
-  it('tutoie le Parent et ne reprend rien de BabyDow (#41)', () => {
-    const vouvoiement = /\b(vous|votre|vos)\b/i;
+  it('tutoie le Parent, le laisse anonyme et ne reprend rien de BabyDow (#41)', () => {
+    const vouvoiement = /\b(vous|votre|vos|maman|papa)\b/i;
     const babyDow = /baby\s*dow|owlient|perle|bois des f[ée]es/i;
 
     expect(Object.entries(messages).filter(([, texte]) => vouvoiement.test(texte) || babyDow.test(texte))).toEqual([]);
