@@ -242,11 +242,39 @@ describe('Doudous', () => {
     expect(tirerLeDoudouPrefere(['hochet'], 1)[0]).toBeNull();
   });
 
+  it('tant qu\'il est caché, acheter un doudou élargit la recherche : le nouveau a sa chance d\'être le préféré', () => {
+    const lou = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42), sous: 1000 };
+    const prefere = (hasard: number, ...achats: DoudouId[]) =>
+      achats.reduce((etat, doudou) => acheter(etat, doudou), { ...lou, hasard } as EtatPartie).doudouPrefere;
+    const parties = Array.from({ length: 300 }, (_, hasard) => hasard);
+    const part = (valeurs: (string | null)[], doudou: string) => valeurs.filter((v) => v === doudou).length / valeurs.length;
+
+    // Un doudou de plus : le Trousseau et le nouveau, une chance sur deux chacun.
+    const avecUn = parties.map((h) => prefere(h, 'doudouOurs'));
+    expect(part(avecUn, 'doudouOurs')).toBeGreaterThan(0.4);
+    expect(part(avecUn, 'doudouOurs')).toBeLessThan(0.6);
+    // Deux de plus : une chance sur trois chacun.
+    const avecDeux = parties.map((h) => prefere(h, 'doudouOurs', 'doudouChat'));
+    for (const doudou of ['doudouLapin', 'doudouOurs', 'doudouChat']) {
+      expect(part(avecDeux, doudou)).toBeGreaterThan(0.25);
+      expect(part(avecDeux, doudou)).toBeLessThan(0.42);
+    }
+    // Acheter ne fait pas avancer le hasard de la partie.
+    expect(acheter(lou, 'doudouOurs').hasard).toBe(lou.hasard);
+  });
+
+  it('une fois découvert, le Doudou préféré ne change plus', () => {
+    const lou = { ...naitre({ prenom: 'Lou', sexe: 'fille' }, 42), sous: 1000 };
+    const decouvert: EtatPartie = { ...lou, doudouPrefereDecouvert: lou.doudouPrefere };
+
+    for (let hasard = 0; hasard < 50; hasard++) {
+      expect(acheter({ ...decouvert, hasard }, 'doudouOurs').doudouPrefere).toBe(lou.doudouPrefere);
+    }
+  });
+
   it('sans Doudou préféré, le premier doudou acheté le devient', () => {
     const sansDoudou = { ...naitre({ prenom: 'Noé', sexe: 'garcon' }, 42, undefined, { trousseau: false }), sous: 1000 };
-    const apres = acheter(acheter(sansDoudou, 'doudouOurs'), 'doudouChat');
-
-    expect(apres.doudouPrefere).toBe('doudouOurs');
+    expect(acheter(sansDoudou, 'doudouOurs').doudouPrefere).toBe('doudouOurs');
   });
 
   it('le Câlin et la Sieste proposent les doudous possédés', () => {

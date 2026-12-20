@@ -5,6 +5,7 @@ import {
   CHAUSSURES_DE_MARCHE,
   COLORIS_DE_TENUE,
   DOUDOU_TRICOTE,
+  doudouPrefereApresLAchat,
   estDoudou,
   estJouetOuLivre,
   estTenue,
@@ -205,8 +206,7 @@ export function acheter(etat: EtatPartie, article: Article, { coloris }: Options
   if (!achatPossible(etat, article)) throw new AchatImpossible(article);
   const sous = etat.sous - prix(etat, article);
   if (estObjetDurable(article)) {
-    // Un Bébé sans doudou adopte le premier qu'on lui offre.
-    const doudouPrefere = etat.doudouPrefere ?? (estDoudou(article) ? article : null);
+    const doudouPrefere = estDoudou(article) ? doudouPrefereApresLAchat(etat, article) : etat.doudouPrefere;
     const avecColoris = estTenue(article) ? { coloris: { ...etat.coloris, [article]: coloris ?? COLORIS_DE_TENUE[0] } } : {};
     return { ...etat, sous, objets: [...etat.objets, article], doudouPrefere, ...avecColoris };
   }

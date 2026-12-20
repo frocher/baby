@@ -37,7 +37,7 @@ Détail : [« Boucle de jeu principale et besoins du bébé »](https://github.c
   - **Lassitude** : la 3ᵉ utilisation du même jouet ou livre dans la Journée rapporte au plus la moitié du gain ; elle s'efface en 2 Journées environ ;
   - un Domaine très développé progresse plus lentement.
 - **Personnalité** cachée, tirée au hasard à la Naissance : favorise un Domaine, en freine un autre. Le Parent la devine grâce aux **Petits bonheurs** (Domaine favorisé) et aux **bulles boudeuses** dans les Cases de Soin (Domaine freiné) ; les indices deviennent plus nets avec l'âge. Révélée à la Rentrée.
-- **Doudou préféré** caché parmi les doudous possédés, découvert pendant l'Imprévu « doudou perdu » (voir [section 4](#4-événements)).
+- **Doudou préféré** caché parmi les doudous possédés, découvert pendant l'Imprévu « doudou perdu » (voir [section 4](#4-événements)). Tant qu'il est caché, chaque doudou acheté a autant de chances que les autres d'être le préféré : en acheter élargit la recherche. Une fois découvert, il ne change plus.
 - **Alimentation adaptée à l'âge** : des portions par catégorie d'aliments et par jour selon l'âge (chiffres réinventés) ; les respecter donne un bonus en alimentation.
 - **Négligence** : ni mort, ni Bébé retiré, ni maladie. Une Jauge à 0 % donne une expression (pleurs, colère) et freine fortement l'Épanouissement. Rien d'autre.
 

@@ -8,6 +8,7 @@ import type { TresorId } from './cadeaux';
 import type { Domaine, EtatPartie } from './etat';
 import { tirerEntier, type Hasard } from './hasard';
 import { SAISONS, saisonDuBebe, type Saison } from './saisons';
+import { varianteSansTirage } from './textes';
 import type { Deblocage } from './soins';
 
 export interface JouetOuLivre {
@@ -108,6 +109,22 @@ export function tirerLeDoudouPrefere(objets: readonly ObjetId[], hasard: Hasard)
   if (doudous.length <= 1) return [doudous[0] ?? null, hasard];
   const [i, suivant] = tirerEntier(hasard, doudous.length);
   return [doudous[i]!, suivant];
+}
+
+/** Sel du tirage du Doudou préféré à l'achat d'un doudou (voir `varianteSansTirage`). */
+const SEL_DU_DOUDOU_PREFERE = 0x5eed07;
+
+/**
+ * Le Doudou préféré après l'achat d'un doudou (spec §2) : un Bébé sans doudou adopte le premier ;
+ * tant que le préféré est caché, le nouveau le devient avec une chance sur n (n doudous possédés
+ * après l'achat), si bien qu'il reste tiré au hasard parmi tous ceux de la maison. Une fois découvert,
+ * ou pendant un « doudou perdu », il ne change plus. Sans faire avancer le hasard de la partie.
+ */
+export function doudouPrefereApresLAchat(etat: Pick<EtatPartie, 'objets' | 'doudouPrefere' | 'doudouPrefereDecouvert' | 'hasard' | 'journee'>, doudou: DoudouId): DoudouId {
+  if (etat.doudouPrefere === null) return doudou;
+  if (etat.doudouPrefereDecouvert !== null || etat.journee.imprevu?.id === 'doudouPerdu') return etat.doudouPrefere;
+  const n = etat.objets.filter(estDoudou).length + 1;
+  return varianteSansTirage(etat.hasard, n, SEL_DU_DOUDOU_PREFERE + n) === n - 1 ? doudou : etat.doudouPrefere;
 }
 
 /** Une tenue existe pour une saison et un Stade, sans Qualité. */
