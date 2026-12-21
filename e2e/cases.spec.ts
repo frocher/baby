@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { faireNaitre } from './naissance';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
 
-test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques en attendant', async ({ page }) => {
+test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques si elle ne se charge pas', async ({ page }) => {
+  // Sans service worker, pour que l'interception ci-dessous touche bien le réseau
+  await page.context().route('**/scenes/calin.0-6/**', (route) => route.abort());
   await page.goto('./');
   await faireNaitre(page, 'Lou', 'fille');
   const cases = page.getByTestId('case');
@@ -13,15 +15,16 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   await expect(trousseau).toHaveAttribute('data-format', 'paysage');
   await expect(trousseau.getByTestId('filet')).toBeVisible();
 
-  // Câlin : pas de scène produite, le Bébé en calques sur le fond du Stade
+  // Câlin : la scène ne se charge pas, le Bébé en calques du Stade sur le fond du Stade
   await page.getByRole('button', { name: /Câlin/ }).click();
   await expect(cases.nth(0)).toHaveAttribute('data-scene', 'calin.0-6');
   const filet = cases.nth(0).getByTestId('filet');
   await expect(filet.locator('.apercu-bebe')).toHaveAttribute('data-pret', 'true');
+  await expect(filet.locator('.apercu-bebe')).toHaveAttribute('data-stade', '0-6');
   await expect(filet.getByRole('img', { name: /^Lou, tout petit bout, blotti/ })).toBeVisible();
   await expect(filet).toHaveCSS('background-color', 'rgb(246, 217, 200)');
 
-  // Nourrir : la scène du prototype, recolorée, avec le texte par-dessus
+  // Nourrir : la scène, recolorée, avec le texte par-dessus
   await page.getByRole('button', { name: /Nourrir/ }).click();
   const nourrir = cases.nth(1);
   await expect(nourrir).toHaveAttribute('data-scene', 'nourrir.0-6');
@@ -41,7 +44,7 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
       canevas.height = 900;
       const contexte = canevas.getContext('2d');
       contexte.drawImage(source, 0, 0, 900, 900);
-      return [...contexte.getImageData(275, 360, 1, 1).data]; // une joue du Bébé
+      return [...contexte.getImageData(500, 300, 1, 1).data]; // la peau du Bébé
     };
     const original = new Image();
     original.src = 'scenes/nourrir.0-6/scene.webp';
@@ -85,4 +88,17 @@ test('le service worker met les scènes WebP en cache', async ({ request }) => {
 
   expect(sw).toContain('scenes/nourrir.0-6/scene.webp');
   expect(sw).toContain('scenes/nourrir.0-6/peau.webp');
+});
+
+test('la Naissance montre le nouveau-né du Stade 0-6, avant comme après la confirmation', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Le rencontrer' }).click();
+  const apercu = page.locator('.apercu-bebe');
+  await expect(apercu).toHaveAttribute('data-stade', '0-6');
+  await expect(apercu).toHaveAttribute('data-expression', 'content');
+
+  await page.getByLabel('Son prénom').fill('Lou');
+  await page.getByRole('button', { name: 'Accueillir ton petit bout' }).click();
+  await expect(page.getByRole('alertdialog').locator('.apercu-bebe')).toHaveAttribute('data-stade', '0-6');
 });

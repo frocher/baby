@@ -5,7 +5,7 @@ export type Palette = readonly [string, string, string, string, string];
 
 const ENCRE = '#1c1410';
 
-/** Palettes reprises du prototype Nano Banana 3 (#14), à recaler avec la production. */
+/** Palettes des calques, reprises du prototype Nano Banana 3 (#14). Le blanc de la peau peint la couche-culotte. */
 export const PALETTES: {
   peau: Record<Peau, Palette>;
   cheveux: Record<Cheveux, Palette>;
@@ -38,6 +38,22 @@ export const PALETTES: {
     gris: [ENCRE, '#4c5660', '#7d8a94', '#b4bec6', '#ffffff'],
   },
 };
+
+/**
+ * Reflet des peaux dans les scènes des Cases, à la place du blanc des calques (#42). Mesuré sur les
+ * scènes du Stade 0-6 : 50 à 70 % de la peau étirée tombe dans le dernier quart de la rampe ; monter
+ * jusqu'au blanc y rendait les peaux foncées cendrées et marbrées.
+ */
+const REFLETS_EN_SCENE: Partial<Record<Peau, string>> = {
+  foncee: '#c99470',
+  'tres-foncee': '#9c6646',
+};
+
+/** La palette de la peau pour recolorer une scène : celle des calques, avec un reflet de peau en haut. */
+export function paletteDePeauEnScene(peau: Peau): Palette {
+  const [encre, ombre, base, lumiere, blanc] = PALETTES.peau[peau];
+  return [encre, ombre, base, lumiere, REFLETS_EN_SCENE[peau] ?? blanc];
+}
 
 /** Les Coloris de tenue (#30), choisis à l'achat et modifiables à tout moment. */
 export const PALETTES_DE_TENUE: Record<ColorisDeTenue, Palette> = {

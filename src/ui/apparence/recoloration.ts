@@ -17,12 +17,18 @@ export interface PoseDuBebe {
   expression: ExpressionDeCalque;
 }
 
+const EXPRESSIONS_DE_CALQUE: readonly ExpressionDeCalque[] = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'];
+
+/** Les Stades dont les calques de production existent, pour les 6 expressions. */
+const STADES_PRODUITS: readonly Stade[] = ['0-6'];
+
 /**
  * Les poses dont les calques de production existent (`public/calques/<stade>/<expression>/`).
- * Provisoire : aucune encore ; en attendant, les 4 calques gris du prototype (#14) servent à toutes.
- * Les calques de production (spec §13 : 4 calques × 4 Stades × expressions) s'ajoutent ici.
+ * Pour les Stades pas encore produits (#43), les 4 calques gris du prototype (#14) servent à toutes.
  */
-export const POSES_PRODUITES: ReadonlySet<string> = new Set<string>();
+export const POSES_PRODUITES: ReadonlySet<string> = new Set(
+  STADES_PRODUITS.flatMap((stade) => EXPRESSIONS_DE_CALQUE.map((expression) => `${stade}/${expression}`)),
+);
 
 /** Le fichier d'un calque pour cette pose : celui de la pose s'il est produit, sinon celui du prototype. */
 export function fichierDuCalque(calque: NomDeCalque, pose?: PoseDuBebe, produites: ReadonlySet<string> = POSES_PRODUITES): string {

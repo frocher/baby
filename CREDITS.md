@@ -19,3 +19,12 @@ Le détail fichier par fichier est dans `src/son/bruitages.ts`, qui alimente aus
 ([IMSLP](https://imslp.org/wiki/5_Lieder,_Op.49_(Brahms,_Johannes))). L'air est transposé et
 simplifié (`src/son/berceuse.ts`) puis joué en boîte à musique synthétisée par Web Audio
 (`src/son/sortieWebAudio.ts`) : aucun enregistrement, aucune génération par IA.
+
+## Illustrations
+
+Les illustrations sont **générées par intelligence artificielle** avec Nano Banana 3 (`gemini-nano-banana-3`,
+Google AI Studio) : la fiche de personnage de chaque Stade, les calques gris du Bébé (`public/calques/`) et
+les scènes des Cases avec leurs 4 masques (`public/scenes/`). Le style est décrit dans le prompt par ses
+traits, sans citer aucune œuvre ni fournir de planche existante en référence. Les masques sont
+générés avec la recherche Google désactivée, puis vérifiés en superposition et retouchés si besoin.
+Méthode et prompts : [`docs/illustrations.md`](docs/illustrations.md).
