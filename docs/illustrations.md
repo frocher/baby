@@ -8,7 +8,7 @@ Entrée : fiche de référence NB3 du prototype #14 (`nb3-fiche-personnage.jpg`)
 
 > The attached image is the character model sheet of our toddler at about 2 years old. Derive from it a new character model sheet of the SAME child as a young baby, about 3 to 4 months old, for a cosy humorous family comic. Keep exactly the same drawing style and inking: Franco-Belgian humorous comic album art, semi-realistic, believable infant proportions (big head, chubby limbs), clean confident black ink outlines with strong varying line weight, a little hatching in the shadows, flat colours with soft cel shading, very expressive acting faces. Keep the same face, eye shape, nose and skin tone. The baby must be gender-neutral, identical whether girl or boy: very short soft wispy hair with a small tuft on top, no pigtails, no hair ties, no bows, no jewellery. Outfit: a plain short-sleeved cotton bodysuit with snap buttons over a nappy, in a single plain mid-tone colour, no pattern, no print, bare feet. Layout: plain white background; on the left four full-body views of the baby: lying on its back seen from above, sitting propped against a cushion facing front, three-quarter view sitting propped, and lying on its tummy lifting its head; on the right a grid of six head close-ups with labels: happy, laughing, crying, sleeping, sulking, surprised. No other text.
 
-Sortie : `fiches/fiche-0-6.jpg` (2336 × 1752), du premier coup.
+Sortie : [`illustrations/fiche-0-6.jpg`](illustrations/fiche-0-6.jpg) (2336 × 1752), du premier coup. C'est la référence à joindre à chaque génération de scène.
 
 ## Calques du Bébé 0-6 (même conversation que la fiche)
 
@@ -23,7 +23,7 @@ Réglages : format 1:1, fond « Transparent ». Sorties 2048 px, ramenées à 10
 
 ## Scènes
 
-Une conversation par lot de scènes de même format, fiche 0-6 jointe au premier message. Réglages : format
+Une conversation par scène, fiche 0-6 jointe au premier message. Réglages : format
 de la scène (1:1, 3:4 ou 16:9), fond « Opaque », recherche Google et recherche d'images désactivées.
 Chaque scène est suivie, dans la même conversation, de la demande de masques.
 
@@ -33,12 +33,29 @@ Chaque scène est suivie, dans la même conversation, de la demande de masques.
 
 La première scène (`nourrir.0-6`) a été générée avec un gabarit plus court sur l'encrage (« bold confident black ink outlines with strong line-weight variation and visible hatching in the shadows, exactly the inking of the model sheet ») : le trait sortait plus doux, façon aquarelle. La phrase sur l'encrage a été renforcée (pas de lavis, pas de crayonné) pour toutes les suivantes.
 
+À refaire avec le gabarit renforcé : `nourrir.0-6` et `naissance`, dont le trait reste plus doux que celui des autres scènes.
+
+### Scènes publiées
+
+Le texte de `<scène>` pour chaque Case publiée :
+
+| Clé | Scène |
+| --- | --- |
+| `nourrir.0-6` | in a warm family kitchen, the baby sits in a wooden high chair, contentedly drinking a baby bottle held with both little hands, eyes half-closed with pleasure; soft morning light through the window. |
+| `evenement.coucheSale.0-6` | on a changing table in a bright nursery, the baby lies on its back pulling a hilarious disgusted grimace (scrunched nose, squinting eyes, tongue out) next to an open, very full nappy; a parent's hands hover holding wipes; the bodysuit is unsnapped and pulled up to the tummy. |
+| `naissance` | in a calm maternity room at dawn, the newborn baby (a few days old, slightly smaller, same face and wispy hair), swaddled snugly in a soft blanket with only the face and one tiny hand out, sleeps peacefully in a clear hospital bassinet next to the bed; a parent's hands rest on the edge of the bassinet; flowers and a balloon by the window. Since the baby is swaddled, the bodysuit is not visible. |
+
 ### Masques
 
 > Now make 4 flat black and white segmentation masks of the panel you just drew, as 4 separate images, each exactly the same size, framing and alignment as the panel, so that they line up pixel-perfectly when laid over it. Pure white (#FFFFFF) on the selected area, pure black (#000000) everywhere else, no grey, no outlines, no shading, no text. The masks concern ONLY THE BABY: anything belonging to adults (their hands, arms, skin, hair, clothes) stays black. Image 1, SKIN: white only on the baby's visible skin (face, ears, neck, arms, hands, legs, feet), not the eyes, not the hair, not the clothes. Image 2, HAIR: white only on the baby's hair. Image 3, OUTFIT: white only on the baby's bodysuit or clothes it wears (not the blanket, not the furniture). Image 4, EYES: white only on the two small coloured irises inside the baby's eyes (black if the eyes are closed).
 
 Quand les yeux sont fermés, le modèle ne livre souvent que 3 masques : le masque des yeux est alors une image noire.
 Chaque jeu de masques est contrôlé en superposition teintée sur la scène (script de travail).
+Retouche : sur `naissance`, le col du body était compris dans le masque de peau et le masque de tenue était vide ; le col en a été extrait par sa teinte (jaune, sous le menton) et reporté dans `tenue`.
+
+## Vérification dans le jeu
+
+Chaque scène publiée est vue dans le jeu avec une peau claire et une peau très foncée (captures Playwright). L'e2e `e2e/cases.spec.ts` vérifie qu'une scène est bien repeinte.
 
 ## Publication
 

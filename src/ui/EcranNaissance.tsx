@@ -18,13 +18,13 @@ import { ApercuBebe } from './apparence/ApercuBebe';
 import type { PoseDuBebe } from './apparence/recoloration';
 import { PALETTES } from './apparence/palettes';
 
+/** À la Naissance, le Bébé est un nouveau-né : les calques du premier Stade. */
+const NOUVEAU_NE: PoseDuBebe = { stade: '0-6', expression: 'content' };
+
 /**
  * Un seul écran : le Bébé recoloré en direct, ses nuanciers, son prénom et son sexe, puis la confirmation.
  * Pour un Bébé suivant (`partie` après la Rentrée), les Coloris de cheveux reçus en Cadeau s'ajoutent au nuancier.
  */
-/** À la Naissance, le Bébé est un nouveau-né : les calques du premier Stade. */
-const NOUVEAU_NE: PoseDuBebe = { stade: '0-6', expression: 'content' };
-
 export function EcranNaissance({ partie }: { partie?: EtatPartie } = {}) {
   const NUANCIERS = [
     { famille: 'peau', choix: PEAUX },

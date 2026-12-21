@@ -9,15 +9,14 @@ import { PALETTES, PALETTES_DE_TENUE, type Palette } from './palettes';
 export type NomDeCalque = 'corps' | 'tenue' | 'visage' | 'cheveux';
 
 /** Les 6 expressions des calques du Bébé (spec §12.2). */
-export type ExpressionDeCalque = 'content' | 'rigole' | 'pleure' | 'dort' | 'boude' | 'surpris';
+const EXPRESSIONS_DE_CALQUE = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'] as const;
+export type ExpressionDeCalque = (typeof EXPRESSIONS_DE_CALQUE)[number];
 
 /** Comment se présente le Bébé en calques : son Stade (son allure) et son expression. */
 export interface PoseDuBebe {
   stade: Stade;
   expression: ExpressionDeCalque;
 }
-
-const EXPRESSIONS_DE_CALQUE: readonly ExpressionDeCalque[] = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'];
 
 /** Les Stades dont les calques de production existent, pour les 6 expressions. */
 const STADES_PRODUITS: readonly Stade[] = ['0-6'];
