@@ -84,7 +84,7 @@ Détail : [« Rythme du temps et durée des soins »](https://github.com/frocher
 
 ### 3.4 Coucher et Journée suivante
 
-- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**). Couché avant 20 h, le Bébé vit endormi les heures qui restaient : ses Jauges (hors énergie) baissent pendant ce temps, **deux fois moins vite** qu'éveillé.
+- Le Coucher est libre à tout moment. À 20 h, le Bébé s'endort seul (**Coucher forcé**). Couché avant 20 h, le Bébé vit endormi les heures qui restaient : ses Jauges (hors énergie) baissent pendant ce temps, **environ deux fois moins vite** qu'éveillé.
 - Un Coucher **bâclé** (sans soins du soir), forcé par 20 h, ou forcé par une Journée laissée inachevée jusqu'au lendemain réel, fait démarrer la Journée suivante avec moins d'énergie.
 - Une fois le Bébé couché, la Journée suivante est jouable **le lendemain réel à 4 h, heure locale**.
 - Une Journée laissée en plan se reprend telle quelle le même jour réel. Si le Parent revient le lendemain après 4 h, elle se termine par un Coucher forcé et une nouvelle Journée commence.

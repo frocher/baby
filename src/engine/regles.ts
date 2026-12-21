@@ -43,9 +43,10 @@ export const BAISSE_PAR_MINUTE: Jauges = {
 
 /**
  * Couché avant 20 h, le Bébé dort jusqu'au soir : ses Jauges (hors énergie) baissent pendant ces
- * heures, multipliées par ce facteur (#40).
+ * heures, multipliées par ce facteur (#40). Un peu moins de la moitié (#47) : le Distrait, qui
+ * couche tôt, ne voit plus une Jauge tomber à 0 % que dans ≈ 6 % de ses Journées (≈ 9 % à 0,5).
  */
-export const BAISSE_PENDANT_LE_SOMMEIL = 0.5;
+export const BAISSE_PENDANT_LE_SOMMEIL = 0.45;
 
 /**
  * La baisse d'énergie est multipliée selon le Stade : un tout-petit se fatigue vite
@@ -218,9 +219,12 @@ export const AVANCE_EN_SEMAINES = 2;
 /**
  * Prime de Sous versée à chaque Première fois. Allocation et prix sont des repères de la spec
  * (section 6) ; cette prime est le seul revenu libre : réglée (#40) pour qu'un Appliqué ait tout son
- * équipement en bon et environ la moitié en super à sa première Rentrée (≈ 15 × 790 Sous sur 3 ans).
+ * équipement en bon et une bonne part en super à sa première Rentrée (≈ 15 × 800 Sous sur 3 ans).
+ * À 803 (#47), l'Appliqué possède ≈ 0,74 objet super par 5 Journées (≈ 0,71 à 790) et ≈ 60 % de
+ * son équipement en super (≈ 50 % à 790) ; vers 810, l'Optimiseur laisse plus souvent une Jauge
+ * tomber à 0 % (≈ 9 % de ses Journées, plafond 8 %).
  */
-export const PRIME_DE_PREMIERE_FOIS = 790;
+export const PRIME_DE_PREMIERE_FOIS = 803;
 
 /**
  * Seuil d'Épanouissement (du Domaine de la Première fois, ou total) à atteindre, en plus de l'âge
@@ -410,17 +414,17 @@ export const CHANCE_D_UN_INDICE_PAR_STADE: Readonly<Record<Stade, number>> = {
 
 /**
  * Seuils absolus d'Épanouissement total des Mentions du Bulletin de Rentrée (#34), réglés sur le
- * simulateur (500 enfances par profil) : le plus haut à la médiane de l'Appliqué (≈ 8 970 ; ses
- * enfances vont de ≈ 8 900 à 9 150, l'Optimiseur en moyenne à ≈ 9 370) ; « Plein de curiosité » sous tout
- * l'Appliqué et au-dessus de tout le Distrait (≈ 3 200 à 3 560) ; « Bien dans ses chaussons » sous le
- * Distrait et au-dessus du Négligent (≈ 340 à 830). En dessous : « À son rythme ».
+ * simulateur (500 enfances par profil, recalés au #47) : le plus haut à la médiane de l'Appliqué
+ * (≈ 8 979 ; ses enfances vont de ≈ 8 890 à 9 150, l'Optimiseur en moyenne à ≈ 9 380) ; « Plein de
+ * curiosité » sous tout l'Appliqué et au-dessus de tout le Distrait (≈ 3 120 à 3 560) ; « Bien dans
+ * ses chaussons » sous le Distrait et au-dessus du Négligent (≈ 300 à 800). En dessous : « À son rythme ».
  * Les enfances de l'Appliqué étant très groupées, le seuil le plus haut est sensible : à recaler
  * dès qu'un réglage déplace l'Épanouissement de l'Appliqué.
  */
 export const SEUILS_DES_MENTIONS: Readonly<Record<Exclude<Mention, 'aSonRythme'>, number>> = {
   bienDansSesChaussons: 2000,
   pleinDeCuriosite: 6000,
-  pretAConquerirLeMonde: 8974,
+  pretAConquerirLeMonde: 8979,
 };
 
 /** La prime de Rentrée, plus forte selon la Mention. */

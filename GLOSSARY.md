@@ -66,7 +66,7 @@ Une action du **Parent** sur le **Bébé** (nourrir, changer, bain, sieste, câl
 _À éviter_ : action, interaction, tâche
 
 **Coucher** :
-Le **Soin** qui termine la **Journée**. Couché avant 20 h, le **Bébé** dort les heures restantes, pendant lesquelles ses **Jauges** (hors énergie) baissent deux fois moins vite. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
+Le **Soin** qui termine la **Journée**. Couché avant 20 h, le **Bébé** dort les heures restantes, pendant lesquelles ses **Jauges** (hors énergie) baissent environ deux fois moins vite. S'il est bâclé, forcé par l'heure limite de 20 h ou par une **Journée** laissée inachevée jusqu'au lendemain réel, le **Bébé** commence la journée suivante avec moins d'énergie.
 
 **Événement** :
 Ce qui arrive au **Bébé** sans que le **Parent** l'ait choisi, et qui ajoute sa **Case** à la **Planche**. C'est soit un **Imprévu**, soit un **Petit bonheur**.
