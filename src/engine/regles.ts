@@ -44,7 +44,7 @@ export const BAISSE_PAR_MINUTE: Jauges = {
 /**
  * Couché avant 20 h, le Bébé dort jusqu'au soir : ses Jauges (hors énergie) baissent pendant ces
  * heures, multipliées par ce facteur (#40). Un peu moins de la moitié (#47) : le Distrait, qui
- * couche tôt, ne retrouve plus une Jauge à 0 % que dans ≈ 6 % de ses Journées (9 % à 0,5).
+ * couche tôt, ne voit plus une Jauge tomber à 0 % que dans ≈ 6 % de ses Journées (≈ 9 % à 0,5).
  */
 export const BAISSE_PENDANT_LE_SOMMEIL = 0.45;
 
@@ -219,9 +219,10 @@ export const AVANCE_EN_SEMAINES = 2;
 /**
  * Prime de Sous versée à chaque Première fois. Allocation et prix sont des repères de la spec
  * (section 6) ; cette prime est le seul revenu libre : réglée (#40) pour qu'un Appliqué ait tout son
- * équipement en bon et environ la moitié en super à sa première Rentrée (≈ 15 × 800 Sous sur 3 ans).
- * À 803 (#47), l'Appliqué possède ≈ 0,74 objet super par 5 Journées (0,705 à 790) ; au-delà de 805,
- * l'Optimiseur laisse plus souvent une Jauge tomber à 0 %.
+ * équipement en bon et une bonne part en super à sa première Rentrée (≈ 15 × 800 Sous sur 3 ans).
+ * À 803 (#47), l'Appliqué possède ≈ 0,74 objet super par 5 Journées (≈ 0,71 à 790) et ≈ 60 % de
+ * son équipement en super (≈ 50 % à 790) ; vers 810, l'Optimiseur laisse plus souvent une Jauge
+ * tomber à 0 % (≈ 9 % de ses Journées, plafond 8 %).
  */
 export const PRIME_DE_PREMIERE_FOIS = 803;
 
