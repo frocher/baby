@@ -12,8 +12,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    # Le calibrage (500 enfances par profil) prend à lui seul plus de 10 min.
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,14 +22,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # Simulateur : 500 enfances par profil ; échoue si une cible de calibrage casse.
-      - run: npm run calibrage
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: rapport-de-calibrage
-          path: test-results/calibrage.txt
-          retention-days: 30
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
@@ -45,9 +36,30 @@ jobs:
         with:
           path: dist
 
-  # Ne déploie que si toute la CI (typecheck, Vitest, Playwright) est passée.
+  # Simulateur : 500 enfances par profil ; échoue si une cible de calibrage casse.
+  # Job à part, en parallèle des tests : il prend à lui seul près de 10 min, dont 90 % pour
+  # l'Optimiseur (un job par profil ne gagnerait presque rien).
+  calibrage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run calibrage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapport-de-calibrage
+          path: test-results/calibrage.txt
+          retention-days: 30
+
+  # Ne déploie que si toute la CI (typecheck, Vitest, calibrage, Playwright) est passée.
   deploiement:
-    needs: tests
+    needs: [tests, calibrage]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
