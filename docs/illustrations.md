@@ -33,7 +33,7 @@ Chaque scène est suivie, dans la même conversation, de la demande de masques.
 
 La première scène (`nourrir.0-6`) a été générée avec un gabarit plus court sur l'encrage (« bold confident black ink outlines with strong line-weight variation and visible hatching in the shadows, exactly the inking of the model sheet ») : le trait sortait plus doux, façon aquarelle. La phrase sur l'encrage a été renforcée (pas de lavis, pas de crayonné) pour toutes les suivantes.
 
-À refaire avec le gabarit renforcé : `nourrir.0-6` et `naissance`, dont le trait reste plus doux que celui des autres scènes.
+`nourrir.0-6` et `naissance` ont été régénérées avec le gabarit renforcé.
 
 ### Scènes publiées
 
@@ -41,9 +41,42 @@ Le texte de `<scène>` pour chaque Case publiée :
 
 | Clé | Scène |
 | --- | --- |
+| `calin.0-6` | in the soft lamplight of a cosy living room, the tiny baby snuggles blissfully against a parent's shoulder, cheek squashed against it, eyes closed with a content little smile; only the parent's shoulder, arm and hand holding the baby are visible. |
+| `calin.0-6.grognon` | in the living room, the grumpy baby, face scrunched up in a comic wail with a few cartoon tears, is gently rocked against a parent's shoulder by the parent's arm and hand. |
+| `changer.0-6` | in a bright nursery, the baby lies on its back on a changing table, kicking its legs happily and grinning up at a colourful mobile hanging above; a fresh nappy and a packet of wipes beside it; a parent's hands fasten the bodysuit snaps. |
+| `changer.0-6.grognon` | in the nursery, the baby lies on the changing table crying its heart out, eyes squeezed shut, fists clenched, legs kicking; a parent's hands hold a clean nappy. |
 | `nourrir.0-6` | in a warm family kitchen, the baby sits in a wooden high chair, contentedly drinking a baby bottle held with both little hands, eyes half-closed with pleasure; soft morning light through the window. |
+| `nourrir.0-6.grognon` | in the family kitchen, the baby sits in a wooden high chair, red-faced with comic indignation, wailing for its bottle with little fists in the air, while a parent's hand hurries in with the bottle. |
+| `histoire.0-6` | on the living-room sofa, nestled in the crook of a parent's arm, the baby stares, fascinated and wide-eyed, at a high-contrast black-and-white picture book (simple shapes, no letters) held open in front of it by the parent's hand. |
+| `jouer.0-6` | the baby lies on its back on a colourful play mat under a wooden baby-gym arch, reaching up with both hands towards dangling soft toys, delighted. |
+| `bain.0-6` | in a bright bathroom, the baby floats contentedly in a small baby bathtub, a parent's hand gently supporting the back of its neck; warm water and soap foam cover the baby up to the chest; a rubber duck floats nearby and a towel hangs on the side. |
+| `balade.printemps.0-6` | a spring walk in the park: the baby lies in its pram under blossoming cherry trees, looking up in wonder at pink petals drifting down; a parent's hand rests on the pram handle. |
+| `balade.ete.0-6` | a summer walk: the baby lies in its pram in the sunshine, in the cool shade of a big linden tree, the pram canopy half open, the baby relaxed and smiling; a parent's hand on the pram handle. |
+| `balade.automne.0-6` | an autumn walk in the park: the baby, wearing a soft knitted cardigan over its bodysuit, lies in its pram among russet and golden fallen leaves, watching a leaf twirl down; a parent's hand on the pram handle. |
+| `balade.hiver.0-6` | a winter walk: the baby, bundled up in a puffy snowsuit and a knitted bonnet with only its rosy face showing, lies snug in its pram on a snowy street, snowflakes falling; a parent's gloved hand on the pram handle. |
+| `sieste.0-6` | midday nap: the baby sleeps peacefully on its back in a wooden crib, little fists curled up near its face, in a softly darkened nursery with sunlight glowing through closed curtains. |
+| `coucher.0-6` | bedtime at night: the baby, in a cosy sleeping bag (baby sleep sack) over its bodysuit, drifts off to sleep in its cradle, eyelids heavy, under the warm glow of a small night-light. |
+| `coucher.0-6.grognon` | bedtime at night: the exhausted baby, in a cosy sleeping bag over its bodysuit, has a last comic wail in its cradle, cartoon tears, before giving in to sleep; warm glow of a small night-light. |
 | `evenement.coucheSale.0-6` | on a changing table in a bright nursery, the baby lies on its back pulling a hilarious disgusted grimace (scrunched nose, squinting eyes, tongue out) next to an open, very full nappy; a parent's hands hover holding wipes; the bodysuit is unsnapped and pulled up to the tummy. |
+| `evenement.rotRate.0-6` | resting on a parent's shoulder (the parent seen from behind), the baby looks sheepish and surprised, having just spit up a little milk onto the muslin cloth draped over the shoulder. |
+| `evenement.pleursDuSoir.0-6` | at dusk, an orange sky through the window, the baby has a big comic wail with cartoon tears in the arms of a parent who rocks it while pacing the living room (parent's arms and torso only). |
+| `evenement.doudouPerdu.0-6` | the baby wails in its cradle, little hands searching the empty mattress; its soft cuddly toy has fallen onto the floor beside the cradle, out of reach. |
+| `evenement.reveilNocturne.0-6` | in the middle of the night, the baby wails in its cradle under a dim night-light, moonlight through the window, deep blue night tones. |
+| `evenement.goutteTout.0-6` | sitting in a baby bouncer chair, the baby sucks its whole fist with great concentration, eyes crossed with application, drool on the chin. |
+| `evenement.eclabousse.0-6` | in a small baby bathtub, the baby slaps the water with both hands, laughing, drops flying everywhere and splashing a parent's sleeve; warm water and soap foam cover the baby up to the chest. |
+| `evenement.observeUnOiseau.0-6` | held in a parent's arms near a window, the baby stares wide-eyed and fascinated at a little bird perched on the windowsill outside. |
+| `evenement.chanteToutSeul.0-6` | sitting in its bouncer chair in the living room, the baby coos happily with its mouth in a round O, eyes bright, little hands waving. |
+| `evenement.danse.0-6` | lying on a play mat, the baby wiggles its arms and legs joyfully to the music playing from a small radio nearby. |
+| `evenement.visiteDeMamie.0-6` | on the living-room sofa, the baby rests in the arms of Mamie, a cheerful plump grandmother with grey hair in a bun, round glasses and a cardigan, who beams down at it. |
+| `evenement.photoDeFamille.0-6` | the family squeezed together on the sofa in front of a camera on a tripod: the baby sits on a lap in the middle, looking straight at the camera wide-eyed; the adults around are cropped at the shoulders or turned towards the baby. |
 | `naissance` | in a calm maternity room at dawn, the newborn baby (a few days old, slightly smaller, same face and wispy hair), swaddled snugly in a soft blanket with only the face and one tiny hand out, sleeps peacefully in a clear hospital bassinet next to the bed; a parent's hands rest on the edge of the bassinet; flowers and a balloon by the window. Since the baby is swaddled, the bodysuit is not visible. |
+| `trousseau` | in the nursery, Mamie, a cheerful plump grandmother with grey hair in a bun, round glasses and a cardigan, arms loaded with gift parcels and bags (a pack of nappies, a cuddly toy, a little blanket), leans over the baby lying in its cradle; the baby looks up at her curiously. |
+| `accueil` | in the nursery, an older sibling, a small child of about 3 seen from behind, wearing a hooded sweatshirt with the hood up, leans over the cradle on tiptoe to gently look at the baby inside; the baby looks back with wide eyes. |
+| `finDuPremierCoucher` | at night in the nursery, the baby sleeps for the first time at home in its cradle, the night-light glowing beside it, moonlight through the window, a peaceful mood. |
+| `premiereFois.premierSourire` | in its cradle, the baby gives its very first smile, a radiant gummy smile up at the viewer, a parent's hands resting on the cradle rim. |
+| `premiereFois.premierRire` | lying on a play mat, the baby bursts out laughing, head thrown back, gummy mouth wide open, while a parent's hand tickles its tummy. |
+| `premiereFois.attrapeUnObjet` | lying on a play mat, the baby closes its little hand around a colourful wooden rattle for the first time, staring at it with intense astonishment. |
+| `colisDeMamie.0-6` | in the hallway, the baby sits in its bouncer chair looking curiously at a big cardboard parcel from Mamie set down by the open front door, a ribbon on top; no writing on the parcel. |
 
 ### Masques
 
@@ -51,22 +84,28 @@ Le texte de `<scène>` pour chaque Case publiée :
 
 Quand les yeux sont fermés, le modèle ne livre souvent que 3 masques : le masque des yeux est alors une image noire.
 Chaque jeu de masques est contrôlé en superposition teintée sur la scène (script de travail).
-Retouche : sur `naissance`, le col du body était compris dans le masque de peau et le masque de tenue était vide ; le col en a été extrait par sa teinte (jaune, sous le menton) et reporté dans `tenue`.
+Retouches :
+- `trousseau` : le modèle a refusé le masque des yeux ; il a été tiré de la scène, par la teinte bleue des iris autour de la tête, pupilles comprises.
+- Un masque sans iris visibles (yeux fermés) est une image noire : `changer.0-6.grognon`, `sieste.0-6`, `naissance`…
 
 ## Vérification dans le jeu
 
-Chaque scène publiée est vue dans le jeu avec une peau claire et une peau très foncée (captures Playwright). L'e2e `e2e/cases.spec.ts` vérifie qu'une scène est bien repeinte.
+Chaque scène publiée est contrôlée recolorée avec une peau claire et une peau très foncée (planche de toutes les scènes, recoloration simulée), et dans le jeu par captures Playwright. L'e2e `e2e/cases.spec.ts` vérifie qu'une scène est bien repeinte.
 
 ## Publication
 
 - Scènes : `public/scenes/<clé>/scene.webp` (900 × 900, 900 × 1200 ou 1600 × 900 selon le format), WebP qualité 82.
 - Masques : `peau`, `cheveux`, `tenue`, `yeux` en WebP qualité 90, à la taille exacte de la scène. Un masque absent devient une image noire.
-- Les bandes de cadre que le modèle dessine parfois au bord sont effacées des masques.
+- Les bandes de cadre que le modèle dessine parfois au bord sont effacées des masques. Quand le cadre est dessiné dans la scène elle-même (`changer.0-6`, `nourrir.0-6`, `evenement.chanteToutSeul.0-6`, `colisDeMamie.0-6`…), la scène et ses masques sont rognés ensemble à l'intérieur du cadre, au rapport du format.
 - Chaque clé publiée est ajoutée à `SCENES_PRODUITES` (`src/ui/cases/manifeste.ts`).
 
 ## Peaux foncées en scène
 
 La recoloration étire la luminance de chaque masque sur la rampe de la palette. Sur les scènes produites, 50 à 70 % des pixels de peau tombent dans le dernier quart de la rampe : avec le blanc des calques comme dernier ton, les peaux `foncee` et `tres-foncee` sortaient grisâtres et marbrées. En scène, ce dernier ton est remplacé par un reflet de la couleur de la peau (`paletteDePeauEnScene`, `src/ui/apparence/palettes.ts`). Les calques gardent le blanc, qui peint la couche.
+
+## Reste à faire
+
+- `grandJour` : le gabarit des scènes impose le Bébé, et le modèle l'a dessiné dans un siège auto alors que la scène précède la naissance (« no people » dans le brief n'a pas suffi). À régénérer avec un prompt dédié, sans la phrase sur le Bébé ni la fiche jointe. En attendant, la Case garde le filet de sécurité.
 
 ## Pièges de Google AI Studio
 

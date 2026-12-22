@@ -10,10 +10,11 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   await faireNaitre(page, 'Lou', 'fille');
   const cases = page.getByTestId('case');
 
-  // Le Trousseau de Mamie (Case spéciale 16:9) n'a pas encore d'illustration : filet de sécurité
+  // Le Trousseau de Mamie : Case spéciale 16:9, illustrée
   const trousseau = page.getByTestId('case-mamie');
   await expect(trousseau).toHaveAttribute('data-format', 'paysage');
-  await expect(trousseau.getByTestId('filet')).toBeVisible();
+  await expect(trousseau.getByRole('img', { name: /Mamie, les bras chargés de paquets/ })).toHaveAttribute('src', /^blob:/);
+  await expect(trousseau.getByTestId('filet')).toHaveCount(0);
 
   // Câlin : la scène ne se charge pas, le Bébé en calques du Stade sur le fond du Stade
   await page.getByRole('button', { name: /Câlin/ }).click();
@@ -44,7 +45,7 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
       canevas.height = 900;
       const contexte = canevas.getContext('2d');
       contexte.drawImage(source, 0, 0, 900, 900);
-      return [...contexte.getImageData(500, 300, 1, 1).data]; // la peau du Bébé
+      return [...contexte.getImageData(420, 260, 1, 1).data]; // la peau du Bébé
     };
     const original = new Image();
     original.src = 'scenes/nourrir.0-6/scene.webp';
