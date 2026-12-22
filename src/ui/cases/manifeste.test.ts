@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import fr from '../../i18n/fr.json';
+import { clesDesScenes } from '../../engine';
 import { fichiersDeLaScene, formatDeLaScene, MANIFESTE } from './manifeste';
 
 const PUBLIC = join(import.meta.dirname, '../../../public');
@@ -26,12 +27,27 @@ describe('Manifeste des scènes', () => {
     }
   });
 
-  it('fournit la scène Nourrir du Stade 0-6 (fixture du prototype)', () => {
-    expect(fichiersDeLaScene('nourrir.0-6')?.scene).toBe('scenes/nourrir.0-6/scene.webp');
+  it('fournit toutes les scènes du Stade 0-6, Cases spéciales et d\'accueil comprises, sauf le Grand Jour à régénérer', () => {
+    const SPECIALES_DU_STADE = [
+      'naissance',
+      'trousseau',
+      'accueil',
+      'grandJour',
+      'finDuPremierCoucher',
+      'premiereFois.premierSourire',
+      'premiereFois.premierRire',
+      'premiereFois.attrapeUnObjet',
+      'colisDeMamie.0-6',
+    ];
+    const duStade = clesDesScenes().filter((cle) => /\.0-6(\.|$)/.test(cle));
+
+    expect(duStade.length).toBeGreaterThan(25);
+    // grandJour reste à régénérer : le modèle y a dessiné le Bébé, alors que la scène précède sa naissance
+    expect([...duStade, ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual(['grandJour']);
   });
 
   it('ne trouve rien pour une scène pas encore produite : la Case passe au filet de sécurité', () => {
-    expect(fichiersDeLaScene('calin.0-6')).toBeUndefined();
+    expect(fichiersDeLaScene('calin.6-12')).toBeUndefined();
     expect(fichiersDeLaScene(undefined)).toBeUndefined();
   });
 });

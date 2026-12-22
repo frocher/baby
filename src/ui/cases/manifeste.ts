@@ -3,8 +3,8 @@
  * fichiers sous `public/scenes/<clé>/` : la scène en couleur et ses 4 masques, en WebP.
  * Une clé absente du manifeste fait passer la Case au filet de sécurité.
  *
- * Provisoire : seule la scène du prototype #15 (Nourrir, 0-6) existe, recadrée en carré.
- * Les illustrations de production (#42 à #44) s'ajoutent ici, une ligne par scène.
+ * Les illustrations de production s'ajoutent ici, une ligne par scène : le Stade 0-6 (#42),
+ * puis les Stades suivants (#43). Prompts et méthode : `docs/illustrations.md`.
  */
 
 export type ZoneDeMasque = 'peau' | 'cheveux' | 'tenue' | 'yeux';
@@ -35,7 +35,45 @@ function fichiers(cle: string): FichiersDeScene {
   };
 }
 
-const SCENES_PRODUITES = ['nourrir.0-6'] as const;
+const SCENES_PRODUITES = [
+  // Stade 0-6 (#42)
+  'calin.0-6',
+  'calin.0-6.grognon',
+  'changer.0-6',
+  'changer.0-6.grognon',
+  'nourrir.0-6',
+  'nourrir.0-6.grognon',
+  'histoire.0-6',
+  'jouer.0-6',
+  'bain.0-6',
+  'balade.printemps.0-6',
+  'balade.ete.0-6',
+  'balade.automne.0-6',
+  'balade.hiver.0-6',
+  'sieste.0-6',
+  'coucher.0-6',
+  'coucher.0-6.grognon',
+  'evenement.coucheSale.0-6',
+  'evenement.rotRate.0-6',
+  'evenement.pleursDuSoir.0-6',
+  'evenement.doudouPerdu.0-6',
+  'evenement.reveilNocturne.0-6',
+  'evenement.goutteTout.0-6',
+  'evenement.eclabousse.0-6',
+  'evenement.observeUnOiseau.0-6',
+  'evenement.chanteToutSeul.0-6',
+  'evenement.danse.0-6',
+  'evenement.visiteDeMamie.0-6',
+  'evenement.photoDeFamille.0-6',
+  'naissance',
+  'trousseau',
+  'accueil',
+  'finDuPremierCoucher',
+  'premiereFois.premierSourire',
+  'premiereFois.premierRire',
+  'premiereFois.attrapeUnObjet',
+  'colisDeMamie.0-6',
+] as const;
 
 export const MANIFESTE: Readonly<Record<string, FichiersDeScene>> = Object.fromEntries(
   SCENES_PRODUITES.map((cle) => [cle, fichiers(cle)]),

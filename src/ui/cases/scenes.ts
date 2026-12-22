@@ -1,6 +1,6 @@
 /** Côté navigateur de la recoloration des scènes : lit la scène et ses masques, la recolore, en fait une image. */
 import type { Apparence, ColorisDeTenue } from '../../engine';
-import { PALETTES, PALETTES_DE_TENUE, type Palette } from '../apparence/palettes';
+import { PALETTES, PALETTES_DE_TENUE, paletteDePeauEnScene, type Palette } from '../apparence/palettes';
 import { creerCache, etendrePalette } from '../apparence/recoloration';
 import { fichiersDeLaScene, ZONES, type ZoneDeMasque } from './manifeste';
 import { recolorerDansLeMasque } from './masques';
@@ -26,7 +26,7 @@ function pixelsDe(image: HTMLImageElement, largeur: number, hauteur: number): Im
 
 function palettes(apparence: Apparence, coloris: ColorisDeTenue): Record<ZoneDeMasque, Palette> {
   return {
-    peau: PALETTES.peau[apparence.peau],
+    peau: paletteDePeauEnScene(apparence.peau),
     cheveux: PALETTES.cheveux[apparence.cheveux],
     tenue: PALETTES_DE_TENUE[coloris],
     yeux: PALETTES.yeux[apparence.yeux],

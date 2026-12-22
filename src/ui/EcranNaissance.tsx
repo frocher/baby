@@ -15,7 +15,11 @@ import {
 import { graineAleatoire } from '../etat/hasard';
 import { useJeu } from '../etat/store';
 import { ApercuBebe } from './apparence/ApercuBebe';
+import type { PoseDuBebe } from './apparence/recoloration';
 import { PALETTES } from './apparence/palettes';
+
+/** À la Naissance, le Bébé est un nouveau-né : les calques du premier Stade. */
+const NOUVEAU_NE: PoseDuBebe = { stade: '0-6', expression: 'content' };
 
 /**
  * Un seul écran : le Bébé recoloré en direct, ses nuanciers, son prénom et son sexe, puis la confirmation.
@@ -53,7 +57,7 @@ export function EcranNaissance({ partie }: { partie?: EtatPartie } = {}) {
     return (
       <main className="naissance">
         <section className="confirmation" role="alertdialog" aria-labelledby="titre-confirmation" aria-describedby="detail-confirmation">
-          <ApercuBebe apparence={apparence} libelle={intl.formatMessage({ id: 'naissance.apercu' }, valeurs)} />
+          <ApercuBebe apparence={apparence} pose={NOUVEAU_NE} libelle={intl.formatMessage({ id: 'naissance.apercu' }, valeurs)} />
           <h1 id="titre-confirmation">
             <FormattedMessage id="naissance.confirmation" values={valeurs} />
           </h1>
@@ -80,6 +84,7 @@ export function EcranNaissance({ partie }: { partie?: EtatPartie } = {}) {
       </h1>
       <ApercuBebe
         apparence={apparence}
+        pose={NOUVEAU_NE}
         libelle={intl.formatMessage({ id: 'naissance.apercu' }, { prenom: nettoye || '…', sexe })}
       />
       <form onSubmit={valider}>
