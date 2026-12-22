@@ -10,7 +10,7 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   await faireNaitre(page, 'Lou', 'fille');
   const cases = page.getByTestId('case');
 
-  // Le Trousseau de Mamie : Case spéciale 16:9, illustrée
+  // Le Trousseau de naissance : Case spéciale 16:9, illustrée
   const trousseau = page.getByTestId('case-mamie');
   await expect(trousseau).toHaveAttribute('data-format', 'paysage');
   await expect(trousseau.getByRole('img', { name: /Mamie, les bras chargés de paquets/ })).toHaveAttribute('src', /^blob:/);
@@ -36,25 +36,37 @@ test('les Cases montrent la scène du Bébé recolorée, ou le Bébé en calques
   await expect(nourrir).toContainText('8 h 10 — Nourrir');
   await expect(nourrir.locator('.onomatopee')).toHaveText('Glou glou');
 
-  // La peau de la scène a bien été repeinte avec la palette du Bébé
+  // La peau de la scène a bien été repeinte avec la palette du Bébé : on compare, là où le
+  // masque de peau est plein, la scène affichée à la scène d'origine
   // (script en texte : la configuration des e2e n'a pas les types du DOM)
-  const differents = await page.evaluate(`(async () => {
+  const partRepeinte = await page.evaluate(`(async () => {
     const lire = (source) => {
       const canevas = document.createElement('canvas');
       canevas.width = 900;
       canevas.height = 900;
       const contexte = canevas.getContext('2d');
       contexte.drawImage(source, 0, 0, 900, 900);
-      return [...contexte.getImageData(420, 260, 1, 1).data]; // la peau du Bébé
+      return contexte.getImageData(0, 0, 900, 900).data;
     };
-    const original = new Image();
-    original.src = 'scenes/nourrir.0-6/scene.webp';
-    await original.decode();
-    const a = lire(document.querySelector('[data-scene="nourrir.0-6"] img.scene'));
-    const b = lire(original);
-    return a.some((v, i) => Math.abs(v - b[i]) > 4);
+    const charger = async (chemin) => {
+      const image = new Image();
+      image.src = chemin;
+      await image.decode();
+      return image;
+    };
+    const affichee = lire(document.querySelector('[data-scene="nourrir.0-6"] img.scene'));
+    const originale = lire(await charger('scenes/nourrir.0-6/scene.webp'));
+    const peau = lire(await charger('scenes/nourrir.0-6/peau.webp'));
+    let pleins = 0;
+    let repeints = 0;
+    for (let i = 0; i < peau.length; i += 4) {
+      if (peau[i] < 250) continue;
+      pleins += 1;
+      if ([0, 1, 2].some((c) => Math.abs(affichee[i + c] - originale[i + c]) > 4)) repeints += 1;
+    }
+    return repeints / pleins;
   })()`);
-  expect(differents).toBe(true);
+  expect(partRepeinte).toBeGreaterThan(0.5);
 
   // Une Case sur quatre s'élargit
   await page.getByRole('button', { name: /Changer/ }).click();

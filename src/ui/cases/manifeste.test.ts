@@ -27,7 +27,7 @@ describe('Manifeste des scènes', () => {
     }
   });
 
-  it('fournit toutes les scènes du Stade 0-6, Cases spéciales et d\'accueil comprises', () => {
+  it('fournit toutes les scènes du Stade 0-6, Cases spéciales et d\'accueil comprises, sauf le Grand Jour à régénérer', () => {
     const SPECIALES_DU_STADE = [
       'naissance',
       'trousseau',

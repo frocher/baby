@@ -86,11 +86,12 @@ Quand les yeux sont fermés, le modèle ne livre souvent que 3 masques : le masq
 Chaque jeu de masques est contrôlé en superposition teintée sur la scène (script de travail).
 Retouches :
 - `trousseau` : le modèle a refusé le masque des yeux ; il a été tiré de la scène, par la teinte bleue des iris autour de la tête, pupilles comprises.
-- Un masque sans iris visibles (yeux fermés) est une image noire : `changer.0-6.grognon`, `sieste.0-6`, `naissance`…
+- `coucher.0-6` : la main et l'avant-bras du Bébé, sous la main du parent, manquaient au masque de peau ; ils y ont été ajoutés par remplissage depuis la main, borné par l'encrage.
+- `naissance` (première version) : le col du body était dans le masque de peau. La version régénérée montre le Bébé entièrement emmailloté, sans body visible.
 
 ## Vérification dans le jeu
 
-Chaque scène publiée est contrôlée recolorée avec une peau claire et une peau très foncée (planche de toutes les scènes, recoloration simulée), et dans le jeu par captures Playwright. L'e2e `e2e/cases.spec.ts` vérifie qu'une scène est bien repeinte.
+Chaque scène publiée est contrôlée recolorée avec une peau claire et une peau très foncée (mosaïque de toutes les scènes, recoloration simulée), et dans le jeu par captures Playwright. L'e2e `e2e/cases.spec.ts` vérifie qu'une scène est bien repeinte.
 
 ## Publication
 
@@ -106,6 +107,7 @@ La recoloration étire la luminance de chaque masque sur la rampe de la palette.
 ## Reste à faire
 
 - `grandJour` : le gabarit des scènes impose le Bébé, et le modèle l'a dessiné dans un siège auto alors que la scène précède la naissance (« no people » dans le brief n'a pas suffi). À régénérer avec un prompt dédié, sans la phrase sur le Bébé ni la fiche jointe. En attendant, la Case garde le filet de sécurité.
+- À régénérer pour respecter le gabarit : `colisDeMamie.0-6` et `accueil` (un adulte debout occupe le coin de la bulle), `evenement.photoDeFamille.0-6` (les parents y sont vus de face, en entier).
 
 ## Pièges de Google AI Studio
 
