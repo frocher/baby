@@ -78,6 +78,12 @@ Le texte de `<scène>` pour chaque Case publiée :
 | `premiereFois.attrapeUnObjet` | lying on a play mat, the baby closes its little hand around a colourful wooden rattle for the first time, staring at it with intense astonishment. |
 | `colisDeMamie.0-6` | in the hallway, the baby sits in its bouncer chair looking curiously at a big cardboard parcel from Mamie set down by the open front door, a ribbon on top; no writing on the parcel. |
 
+### Scène sans le Bébé : `grandJour`
+
+Le gabarit impose le Bébé : avec lui, le modèle a dessiné un bébé dans un siège auto, alors que la scène précède la Naissance (« no people » dans le texte de la scène n'a pas suffi). La scène a été générée seule, sans la fiche jointe, avec ce prompt (format 16:9, fond « Opaque », recherche Google désactivée). Elle n'a pas de masques : ils sont noirs.
+
+> Draw ONE single comic panel in wide landscape 16:9 format, filling the whole image. Style: Franco-Belgian humorous comic album art, semi-realistic. Inking: crisp, bold, solid black ink contour lines with strong line-weight variation on every object, visible black hatching in the shadows; flat colours with soft cel shading; no watercolour washes, no pencil or sketchy lines, no blurry painterly background. Warm cosy palette. Absolutely no text anywhere: no letters, no speech balloons, no captions, no signature, no panel border. Leave the top-right corner of the panel calm and empty (plain wall) for a speech balloon added later. Scene: early morning in the front hall of a cosy family home, the day a baby is about to be born. A packed maternity bag waits by the front door, next to an empty wooden cradle with a neatly folded baby blanket inside. Soft dawn light through the glass of the door. This is an empty still life: there are NO people at all in the picture, no baby, no child, no adult, no hands, no car seat.
+
 ### Masques
 
 > Now make 4 flat black and white segmentation masks of the panel you just drew, as 4 separate images, each exactly the same size, framing and alignment as the panel, so that they line up pixel-perfectly when laid over it. Pure white (#FFFFFF) on the selected area, pure black (#000000) everywhere else, no grey, no outlines, no shading, no text. The masks concern ONLY THE BABY: anything belonging to adults (their hands, arms, skin, hair, clothes) stays black. Image 1, SKIN: white only on the baby's visible skin (face, ears, neck, arms, hands, legs, feet), not the eyes, not the hair, not the clothes. Image 2, HAIR: white only on the baby's hair. Image 3, OUTFIT: white only on the baby's bodysuit or clothes it wears (not the blanket, not the furniture). Image 4, EYES: white only on the two small coloured irises inside the baby's eyes (black if the eyes are closed).
@@ -106,7 +112,6 @@ La recoloration étire la luminance de chaque masque sur la rampe de la palette.
 
 ## Reste à faire
 
-- `grandJour` : le gabarit des scènes impose le Bébé, et le modèle l'a dessiné dans un siège auto alors que la scène précède la naissance (« no people » dans le brief n'a pas suffi). À régénérer avec un prompt dédié, sans la phrase sur le Bébé ni la fiche jointe. En attendant, la Case garde le filet de sécurité.
 - À régénérer pour respecter le gabarit : `colisDeMamie.0-6` et `accueil` (un adulte debout occupe le coin de la bulle), `evenement.photoDeFamille.0-6` (les parents y sont vus de face, en entier).
 
 ## Pièges de Google AI Studio

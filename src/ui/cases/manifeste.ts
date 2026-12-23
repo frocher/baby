@@ -68,6 +68,7 @@ const SCENES_PRODUITES = [
   'naissance',
   'trousseau',
   'accueil',
+  'grandJour',
   'finDuPremierCoucher',
   'premiereFois.premierSourire',
   'premiereFois.premierRire',
