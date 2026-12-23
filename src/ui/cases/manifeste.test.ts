@@ -27,7 +27,7 @@ describe('Manifeste des scènes', () => {
     }
   });
 
-  it('fournit toutes les scènes du Stade 0-6, Cases spéciales et d\'accueil comprises, sauf le Grand Jour à régénérer', () => {
+  it('fournit toutes les scènes du Stade 0-6, Cases spéciales et d\'accueil comprises', () => {
     const SPECIALES_DU_STADE = [
       'naissance',
       'trousseau',
@@ -42,8 +42,7 @@ describe('Manifeste des scènes', () => {
     const duStade = clesDesScenes().filter((cle) => /\.0-6(\.|$)/.test(cle));
 
     expect(duStade.length).toBeGreaterThan(25);
-    // grandJour reste à régénérer : le modèle y a dessiné le Bébé, alors que la scène précède sa naissance
-    expect([...duStade, ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual(['grandJour']);
+    expect([...duStade, ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
   });
 
   it('ne trouve rien pour une scène pas encore produite : la Case passe au filet de sécurité', () => {

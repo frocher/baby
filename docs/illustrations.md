@@ -39,6 +39,8 @@ La première scène (`nourrir.0-6`) a été générée avec un gabarit plus cour
 
 Le texte de `<scène>` pour chaque Case publiée :
 
+Les scènes sans le Bébé (`grandJour`) ou régénérées après revue (`colisDeMamie.0-6`, `accueil`, `evenement.photoDeFamille.0-6`) précisent qui ne doit pas apparaître : le gabarit seul laissait des adultes dans le coin de la bulle ou de face.
+
 | Clé | Scène |
 | --- | --- |
 | `calin.0-6` | in the soft lamplight of a cosy living room, the tiny baby snuggles blissfully against a parent's shoulder, cheek squashed against it, eyes closed with a content little smile; only the parent's shoulder, arm and hand holding the baby are visible. |
@@ -68,15 +70,21 @@ Le texte de `<scène>` pour chaque Case publiée :
 | `evenement.chanteToutSeul.0-6` | sitting in its bouncer chair in the living room, the baby coos happily with its mouth in a round O, eyes bright, little hands waving. |
 | `evenement.danse.0-6` | lying on a play mat, the baby wiggles its arms and legs joyfully to the music playing from a small radio nearby. |
 | `evenement.visiteDeMamie.0-6` | on the living-room sofa, the baby rests in the arms of Mamie, a cheerful plump grandmother with grey hair in a bun, round glasses and a cardigan, who beams down at it. |
-| `evenement.photoDeFamille.0-6` | the family squeezed together on the sofa in front of a camera on a tripod: the baby sits on a lap in the middle, looking straight at the camera wide-eyed; the adults around are cropped at the shoulders or turned towards the baby. |
+| `evenement.photoDeFamille.0-6` | a family photo on the living-room sofa, seen from just behind a camera on a tripod in the foreground: the baby sits on an adult's lap in the middle of the sofa, looking straight at the camera wide-eyed. The adults squeezed around the baby are cropped by the top edge of the panel at chest height: we only see their torsos, arms and hands holding the baby. No adult head and no adult face is visible anywhere in the panel. (Puis, dans la même conversation : « Redraw the same panel … with a much tighter close-up framing … the adults' shoulders are outside the frame, so no adult neck, head or face can appear », la première version montrant des adultes sans tête.) |
 | `naissance` | in a calm maternity room at dawn, the newborn baby (a few days old, slightly smaller, same face and wispy hair), swaddled snugly in a soft blanket with only the face and one tiny hand out, sleeps peacefully in a clear hospital bassinet next to the bed; a parent's hands rest on the edge of the bassinet; flowers and a balloon by the window. Since the baby is swaddled, the bodysuit is not visible. |
 | `trousseau` | in the nursery, Mamie, a cheerful plump grandmother with grey hair in a bun, round glasses and a cardigan, arms loaded with gift parcels and bags (a pack of nappies, a cuddly toy, a little blanket), leans over the baby lying in its cradle; the baby looks up at her curiously. |
-| `accueil` | in the nursery, an older sibling, a small child of about 3 seen from behind, wearing a hooded sweatshirt with the hood up, leans over the cradle on tiptoe to gently look at the baby inside; the baby looks back with wide eyes. |
+| `accueil` | in the nursery, the baby lies in its cradle looking up with wide eyes at an older sibling, a small child of about 3 seen from behind, wearing a hooded sweatshirt with the hood up, who leans over the cradle on tiptoe to gently look at the baby. Only these two children are in the picture: no adult at all, no adult legs, no hands of adults. |
 | `finDuPremierCoucher` | at night in the nursery, the baby sleeps for the first time at home in its cradle, the night-light glowing beside it, moonlight through the window, a peaceful mood. |
 | `premiereFois.premierSourire` | in its cradle, the baby gives its very first smile, a radiant gummy smile up at the viewer, a parent's hands resting on the cradle rim. |
 | `premiereFois.premierRire` | lying on a play mat, the baby bursts out laughing, head thrown back, gummy mouth wide open, while a parent's hand tickles its tummy. |
 | `premiereFois.attrapeUnObjet` | lying on a play mat, the baby closes its little hand around a colourful wooden rattle for the first time, staring at it with intense astonishment. |
-| `colisDeMamie.0-6` | in the hallway, the baby sits in its bouncer chair looking curiously at a big cardboard parcel from Mamie set down by the open front door, a ribbon on top; no writing on the parcel. |
+| `colisDeMamie.0-6` | in the hallway, the baby sits in its bouncer chair on the right half of the panel, looking curiously at a big cardboard parcel from Mamie set down by the open front door on the LEFT side of the panel, a ribbon on top; no writing on the parcel. Nobody else is in the picture: no adult, no hands, nobody in the doorway, which is empty. |
+
+### Scène sans le Bébé : `grandJour`
+
+Le gabarit impose le Bébé : avec lui, le modèle a dessiné un bébé dans un siège auto, alors que la scène précède la Naissance (« no people » dans le texte de la scène n'a pas suffi). La scène a été générée seule, sans la fiche jointe, avec ce prompt (format 16:9, fond « Opaque », recherche Google désactivée). Elle n'a pas de masques : ils sont noirs.
+
+> Draw ONE single comic panel in wide landscape 16:9 format, filling the whole image. Style: Franco-Belgian humorous comic album art, semi-realistic. Inking: crisp, bold, solid black ink contour lines with strong line-weight variation on every object, visible black hatching in the shadows; flat colours with soft cel shading; no watercolour washes, no pencil or sketchy lines, no blurry painterly background. Warm cosy palette. Absolutely no text anywhere: no letters, no speech balloons, no captions, no signature, no panel border. Leave the top-right corner of the panel calm and empty (plain wall) for a speech balloon added later. Scene: early morning in the front hall of a cosy family home, the day a baby is about to be born. A packed maternity bag waits by the front door, next to an empty wooden cradle with a neatly folded baby blanket inside. Soft dawn light through the glass of the door. This is an empty still life: there are NO people at all in the picture, no baby, no child, no adult, no hands, no car seat.
 
 ### Masques
 
@@ -85,7 +93,8 @@ Le texte de `<scène>` pour chaque Case publiée :
 Quand les yeux sont fermés, le modèle ne livre souvent que 3 masques : le masque des yeux est alors une image noire.
 Chaque jeu de masques est contrôlé en superposition teintée sur la scène (script de travail).
 Retouches :
-- `trousseau` : le modèle a refusé le masque des yeux ; il a été tiré de la scène, par la teinte bleue des iris autour de la tête, pupilles comprises.
+- `trousseau` et `accueil` : le modèle n'a pas livré le masque des yeux ; il a été tiré de la scène, par la teinte bleue des iris autour de la tête, pupilles comprises, en ne gardant que les deux plus grandes zones.
+- `accueil` : le prompt des masques précise que l'aîné reste en noir (le prompt habituel ne parle que des adultes).
 - `coucher.0-6` : la main et l'avant-bras du Bébé, sous la main du parent, manquaient au masque de peau ; ils y ont été ajoutés par remplissage depuis la main, borné par l'encrage.
 - `naissance` (première version) : le col du body était dans le masque de peau. La version régénérée montre le Bébé entièrement emmailloté, sans body visible.
 
@@ -103,11 +112,6 @@ Chaque scène publiée est contrôlée recolorée avec une peau claire et une pe
 ## Peaux foncées en scène
 
 La recoloration étire la luminance de chaque masque sur la rampe de la palette. Sur les scènes produites, 50 à 70 % des pixels de peau tombent dans le dernier quart de la rampe : avec le blanc des calques comme dernier ton, les peaux `foncee` et `tres-foncee` sortaient grisâtres et marbrées. En scène, ce dernier ton est remplacé par un reflet de la couleur de la peau (`paletteDePeauEnScene`, `src/ui/apparence/palettes.ts`). Les calques gardent le blanc, qui peint la couche.
-
-## Reste à faire
-
-- `grandJour` : le gabarit des scènes impose le Bébé, et le modèle l'a dessiné dans un siège auto alors que la scène précède la naissance (« no people » dans le brief n'a pas suffi). À régénérer avec un prompt dédié, sans la phrase sur le Bébé ni la fiche jointe. En attendant, la Case garde le filet de sécurité.
-- À régénérer pour respecter le gabarit : `colisDeMamie.0-6` et `accueil` (un adulte debout occupe le coin de la bulle), `evenement.photoDeFamille.0-6` (les parents y sont vus de face, en entier).
 
 ## Pièges de Google AI Studio
 
