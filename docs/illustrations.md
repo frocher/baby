@@ -155,7 +155,7 @@ La demande de 4 calques séparés, utilisée pour le Stade 0-6, a donné des yeu
 2. Trois masques noir et blanc de cette image : tenue, cheveux, yeux entiers (fond « Opaque »).
 3. Une image grise par expression, en ne changeant que le visage, puis un masque des yeux pour `boude` et `surpris`.
 
-Le calque `corps` est l'image entière ; `tenue`, `cheveux` et `visage` en sont découpés. Ils sont donc alignés par construction. Les 5 expressions se sont superposées à la première sans décalage.
+Le calque `corps` est l'image entière ; `tenue`, `cheveux` et `visage` en sont découpés. Ils sont donc alignés par construction. Les 5 expressions se sont superposées à la première sans décalage. Pour `boude`, le modèle n'a masqué que le blanc des yeux : chaque œil a été comblé jusqu'à son contour, iris et pupille compris.
 
 ### Gabarit des scènes
 
@@ -167,7 +167,7 @@ Le calque `corps` est l'image entière ; `tenue`, `cheveux` et `visage` en sont 
 
 > Using the attached character model sheet as the strict reference for the baby, draw ONE new single comic panel in `<format>` format, filling the whole image. The baby is exactly the baby of the model sheet, `<allure>`, same skin tone, same blue eyes; gender-neutral. Style, identical for every panel of this album: Franco-Belgian humorous comic album art, semi-realistic. Inking exactly like the model sheet: crisp, bold, solid black ink contour lines with strong line-weight variation on every figure and object, visible black hatching in the shadows; flat colours with soft cel shading; no watercolour washes, no pencil or sketchy lines, no blurry painterly background. Warm cosy palette. Absolutely no text anywhere: no letters, no numbers, no speech balloons, no captions, no sound effects, no signature. Full bleed: the drawing runs right up to all four edges of the image, with no frame line, no panel border and no white margin. Leave the top-right corner of the panel calm and empty (plain wall, sky or soft shadow) for a speech balloon added later. The baby is the clear subject, large in the frame, face readable. Adults appear only partly (hands, arms, shoulder, torso) or from behind, so the baby stays the focus. Scene: `<scène>`
 
-Le texte de `<scène>` de chaque Case, publiée ou à produire : [`illustrations/scenes-6-36.tsv`](illustrations/scenes-6-36.tsv) (clé, texte). L'enfant y reste toujours habillé, y compris au bain, au change et sur le pot. `calin.6-12` a été générée avant l'ajout de la phrase « Full bleed ».
+Le texte de `<scène>` de chaque Case, publiée ou à produire : [`illustrations/scenes-6-36.tsv`](illustrations/scenes-6-36.tsv) (clé, texte). Le Bébé y reste toujours habillé, y compris au bain, au change et sur le pot. `calin.6-12` a été générée avant l'ajout de la phrase « Full bleed ».
 
 Les Premières fois prennent la fiche du Stade où elles arrivent au plus tôt : de `premiereDent` à `premierMot`, 6-12 ; de `premiersPas` à `mangeSeul`, 12-18 ; les suivantes, 18-36. `anniversaire.1` prend la fiche 12-18 ; `anniversaire.2` et `rentree`, la fiche 18-36.
 
@@ -179,6 +179,10 @@ Retouches, sur toutes les scènes publiées :
 - Le blanc de l'œil, souvent compris dans le masque de peau, en est retiré : il fonçait avec la peau.
 - `premiereFois.quatrePattes` : masque des yeux non livré, tiré de la scène par la teinte bleue des iris.
 - `jouer.6-12` : cadre dessiné incomplet, rogné à la main (4 % de chaque côté).
+
+### Vérification
+
+Les 13 scènes publiées sont contrôlées en superposition teintée et recolorées avec une peau très foncée ; les calques, avec une peau claire et une très foncée. Dans le jeu, avec un Bébé de 8 mois et ces deux peaux : `calin.6-12` et le Bébé en calques (`changer.6-12` bloquée). Les autres scènes du lot restent à regarder dans le jeu.
 
 ### Piège de plus
 

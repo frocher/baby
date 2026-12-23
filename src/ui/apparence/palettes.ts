@@ -5,7 +5,7 @@ export type Palette = readonly [string, string, string, string, string];
 
 const ENCRE = '#1c1410';
 
-/** Palettes des calques, reprises du prototype Nano Banana 3 (#14). Le blanc de la peau peint la couche-culotte. */
+/** Palettes des calques, reprises du prototype Nano Banana 3 (#14). Le blanc de la peau peint la couche-culotte (Stade 0-6), les dents et les larmes. */
 export const PALETTES: {
   peau: Record<Peau, Palette>;
   cheveux: Record<Cheveux, Palette>;
