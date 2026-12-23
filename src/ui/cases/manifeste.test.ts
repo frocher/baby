@@ -2,10 +2,15 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import fr from '../../i18n/fr.json';
-import { clesDesScenes } from '../../engine';
+import { clesDesScenes, type Stade } from '../../engine';
 import { fichiersDeLaScene, formatDeLaScene, MANIFESTE } from './manifeste';
 
 const PUBLIC = join(import.meta.dirname, '../../../public');
+
+/** Les clés de scène qui portent ce Stade (les Premières fois et les Cases spéciales n'en portent pas). */
+function clesDuStade(stade: Stade): string[] {
+  return clesDesScenes().filter((cle) => cle.split('.').includes(stade));
+}
 
 describe('Manifeste des scènes', () => {
   it('relie chaque scène à une image en couleur et à ses 4 masques, tous en WebP et présents', () => {
@@ -39,14 +44,27 @@ describe('Manifeste des scènes', () => {
       'premiereFois.attrapeUnObjet',
       'colisDeMamie.0-6',
     ];
-    const duStade = clesDesScenes().filter((cle) => /\.0-6(\.|$)/.test(cle));
+    const duStade = clesDuStade('0-6');
 
     expect(duStade.length).toBeGreaterThan(25);
     expect([...duStade, ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
   });
 
-  it('ne trouve rien pour une scène pas encore produite : la Case passe au filet de sécurité', () => {
-    expect(fichiersDeLaScene('calin.6-12')).toBeUndefined();
+  it('connaît les 32 scènes du Stade 6-12 à produire', () => {
+    expect(clesDuStade('6-12')).toHaveLength(32);
+  });
+
+  // En cours de production (#43) : `fails` devient rouge dès que tout est publié ; repasser alors à `it`.
+  it.fails('fournit toutes les scènes du Stade 6-12, Premières fois et Colis de Mamie compris', () => {
+    const PREMIERES_FOIS_DU_STADE = ['premiereDent', 'premierBabillage', 'seTientAssis', 'quatrePattes', 'premierMot'].map(
+      (id) => `premiereFois.${id}`,
+    );
+
+    expect([...clesDuStade('6-12'), ...PREMIERES_FOIS_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
+  });
+
+  it('ne trouve rien pour une scène qui n\'est pas au manifeste : la Case passe au filet de sécurité', () => {
+    expect(fichiersDeLaScene('calin.inconnu')).toBeUndefined();
     expect(fichiersDeLaScene(undefined)).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-# Illustrations — Stade 0-6 (#42)
+# Illustrations — Stades 0-6 (#42) et 6-36 (#43)
 
 Nano Banana 3 (`gemini-nano-banana-3`), Google AI Studio, 21 décembre 2026. Recherche Google désactivée partout.
 
@@ -120,3 +120,70 @@ La recoloration étire la luminance de chaque masque sur la rampe de la palette.
 - Le modèle intercale parfois une copie en niveaux de gris de la scène avant les masques, ou saute le masque des yeux : trier les sorties sur leur contenu (images quasi binaires), pas sur leur ordre.
 - Le bain : le Bébé garde son body, pour éviter les refus de contenu.
 - Quota : Nano Banana 3 a un plafond quotidien de générations ; prévoir la production sur plusieurs jours.
+
+## Stades 6-36 (#43)
+
+Même modèle, mêmes réglages et même déroulé que le Stade 0-6, à partir du 23 décembre 2026. Ce qui change est décrit ici.
+
+### Avancement
+
+| Stade | Fiche | Calques | Scènes publiées |
+| --- | --- | --- | --- |
+| 6-12 | faite | 6 expressions | 13 sur 37 |
+| 12-18 | à faire | à faire | 0 sur 38 |
+| 18-36 | à faire | à faire | 0 sur 40 |
+
+`histoire.6-12` est dessinée, mais ses masques ont été bloqués deux fois : ils sont à redemander. Les clés publiées sont dans `SCENES_PRODUITES` ; toutes les autres clés du fichier de textes restent à produire.
+
+### Budget
+
+Génération dans Google AI Studio avec l'abonnement Google AI Pro, sans clé API : pas de facturation à l'image. La limite est le plafond quotidien du modèle, atteint le 23 décembre après une fiche, les calques d'un Stade et 14 scènes. Il faut compter environ une semaine pour les 102 scènes restantes.
+
+### Fiche 6-12
+
+Entrée : `fiche-0-6.jpg`. Format auto, 2K. Sortie : [`illustrations/fiche-6-12.jpg`](illustrations/fiche-6-12.jpg), du premier coup.
+
+> The attached image is the character model sheet of our baby at about 3 months old. Derive from it a new character model sheet of the SAME child a little older, about 9 months old, for a cosy humorous family comic. Keep exactly the same drawing style and inking: Franco-Belgian humorous comic album art, semi-realistic, believable infant proportions (big head, chubby limbs), clean confident black ink outlines with strong varying line weight, a little hatching in the shadows, flat colours with soft cel shading, very expressive acting faces. Keep the same face, the same blue eyes, eye shape, nose, skin tone and hair colour. The baby must be gender-neutral, identical whether girl or boy: short soft hair, slightly thicker than before, with the same small tuft on top, no pigtails, no hair ties, no bows, no jewellery. Outfit: a plain long-sleeved one-piece cotton romper with long legs down to the ankles and a few snap buttons, in the same single plain mustard yellow, no pattern, no print, bare feet. Layout: plain white background; on the left four full-body views of the baby: sitting upright unaided facing front, three-quarter view sitting, crawling on all fours seen from the side, and standing while holding on to a low plain stool; on the right a grid of six head close-ups with labels: happy, laughing, crying, sleeping, sulking, surprised. No other text.
+
+### Calques : découpés dans une seule image
+
+La demande de 4 calques séparés, utilisée pour le Stade 0-6, a donné des yeux décalés et des manches qui couvraient les mains. Méthode retenue, dans la conversation de la fiche :
+
+1. Le Bébé entier, habillé, en une seule image grise à fond transparent.
+
+   > Draw ONE single square image with a transparent background: the complete baby from the sheet, in one piece, sitting upright, front view, facing the viewer, centred, whole body visible with a small margin, both hands resting on its knees and clearly visible in front of the sleeves, bare feet visible, wearing the long-sleeved, long-legged romper. Expression: happy (calm smile, eyes open). Neutral greys only, no colour at all: black ink outlines with bold varying line weight and a little hatching exactly like the sheet, skin in light grey, romper in mid grey, hair in mid grey with lighter highlights, eyes with white sclera, grey iris and black pupil. No shadow on the ground, no background.
+2. Trois masques noir et blanc de cette image : tenue, cheveux, yeux entiers (fond « Opaque »).
+3. Une image grise par expression, en ne changeant que le visage, puis un masque des yeux pour `boude` et `surpris`.
+
+Le calque `corps` est l'image entière ; `tenue`, `cheveux` et `visage` en sont découpés. Ils sont donc alignés par construction. Les 5 expressions se sont superposées à la première sans décalage. Pour `boude`, le modèle n'a masqué que le blanc des yeux : chaque œil a été comblé jusqu'à son contour, iris et pupille compris.
+
+### Gabarit des scènes
+
+`<allure>` dépend du Stade :
+
+- **6-12** : about 9 months old: same face, same short soft hair with a small tuft on top, same plain long-sleeved, long-legged one-piece romper in the same plain mustard yellow, bare feet
+- **12-18** : about 15 months old: same face, same short tousled hair, same plain long-sleeved sweatshirt and long soft trousers in the same plain mustard yellow
+- **18-36** : about 2 and a half years old: same face, same short tousled hair, same plain mustard yellow dungarees over the same long-sleeved yellow T-shirt
+
+> Using the attached character model sheet as the strict reference for the baby, draw ONE new single comic panel in `<format>` format, filling the whole image. The baby is exactly the baby of the model sheet, `<allure>`, same skin tone, same blue eyes; gender-neutral. Style, identical for every panel of this album: Franco-Belgian humorous comic album art, semi-realistic. Inking exactly like the model sheet: crisp, bold, solid black ink contour lines with strong line-weight variation on every figure and object, visible black hatching in the shadows; flat colours with soft cel shading; no watercolour washes, no pencil or sketchy lines, no blurry painterly background. Warm cosy palette. Absolutely no text anywhere: no letters, no numbers, no speech balloons, no captions, no sound effects, no signature. Full bleed: the drawing runs right up to all four edges of the image, with no frame line, no panel border and no white margin. Leave the top-right corner of the panel calm and empty (plain wall, sky or soft shadow) for a speech balloon added later. The baby is the clear subject, large in the frame, face readable. Adults appear only partly (hands, arms, shoulder, torso) or from behind, so the baby stays the focus. Scene: `<scène>`
+
+Le texte de `<scène>` de chaque Case, publiée ou à produire : [`illustrations/scenes-6-36.tsv`](illustrations/scenes-6-36.tsv) (clé, texte). Le Bébé y reste toujours habillé, y compris au bain, au change et sur le pot. `calin.6-12` a été générée avant l'ajout de la phrase « Full bleed ».
+
+Les Premières fois prennent la fiche du Stade où elles arrivent au plus tôt : de `premiereDent` à `premierMot`, 6-12 ; de `premiersPas` à `mangeSeul`, 12-18 ; les suivantes, 18-36. `anniversaire.1` prend la fiche 12-18 ; `anniversaire.2` et `rentree`, la fiche 18-36.
+
+### Masques
+
+> Now make 4 flat black and white segmentation masks of the panel you just drew, as 4 separate images, each exactly the same size, framing and alignment as the panel, so that they line up pixel-perfectly when laid over it. Pure white (#FFFFFF) on the selected area, pure black (#000000) everywhere else, no grey, no outlines, no shading, no text, no frame. The masks concern ONLY THE BABY: anything belonging to other people (their hands, arms, skin, hair, clothes), to animals or to toys stays black. Image 1, SKIN: white only on the baby's visible skin (face, ears, neck, arms, hands, legs, feet), not the eyes, not the hair, not the clothes. Image 2, HAIR: white only on the baby's hair. Image 3, OUTFIT: white only on the clothes the baby wears (not the blanket, not the furniture). Image 4, EYES: white only on the two small coloured irises inside the baby's eyes (black if the eyes are closed). Always deliver all 4 images, in this order.
+
+Retouches, sur toutes les scènes publiées :
+- Le blanc de l'œil, souvent compris dans le masque de peau, en est retiré : il fonçait avec la peau.
+- `premiereFois.quatrePattes` : masque des yeux non livré, tiré de la scène par la teinte bleue des iris.
+- `jouer.6-12` : cadre dessiné incomplet, rogné à la main (4 % de chaque côté).
+
+### Vérification
+
+Les 13 scènes publiées sont contrôlées en superposition teintée et recolorées avec une peau très foncée ; les calques, avec une peau claire et une très foncée. Dans le jeu, avec un Bébé de 8 mois et ces deux peaux : `calin.6-12` et le Bébé en calques (`changer.6-12` bloquée). Les autres scènes du lot restent à regarder dans le jeu.
+
+### Piège de plus
+
+La page AI Studio doit rester visible à l'écran : dans une fenêtre masquée, Chrome ralentit les minuteries et n'affiche plus les images, et la file se bloque.

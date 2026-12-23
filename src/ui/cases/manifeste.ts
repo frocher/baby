@@ -74,6 +74,20 @@ const SCENES_PRODUITES = [
   'premiereFois.premierRire',
   'premiereFois.attrapeUnObjet',
   'colisDeMamie.0-6',
+  // Stade 6-12 (#43)
+  'calin.6-12',
+  'nourrir.6-12',
+  'nourrir.6-12.grognon',
+  'changer.6-12',
+  'changer.6-12.grognon',
+  'pot.6-12',
+  'jouer.6-12',
+  'bain.6-12',
+  'balade.printemps.6-12',
+  'balade.ete.6-12',
+  'balade.automne.6-12',
+  'balade.hiver.6-12',
+  'premiereFois.quatrePattes',
 ] as const;
 
 export const MANIFESTE: Readonly<Record<string, FichiersDeScene>> = Object.fromEntries(

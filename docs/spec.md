@@ -365,7 +365,7 @@ Détail : [« Style graphique du bébé »](https://github.com/frocher/baby/issu
 
 ### 12.2 Le Bébé hors Case (calques)
 
-- Pour la vue Naissance, l'Album, les médaillons et le filet de sécurité : **4 calques PNG** alignés à alpha natif, en 5 niveaux de gris (encre, ombre, base, lumière, blanc) : **corps** (en couche-culotte, jamais nu), **visage** (yeux), **tenue**, **cheveux**.
+- Pour la vue Naissance, l'Album, les médaillons et le filet de sécurité : **4 calques PNG** alignés à alpha natif, en 5 niveaux de gris (encre, ombre, base, lumière, blanc) : **corps** (jamais nu : en couche-culotte au Stade 0-6 ; aux Stades suivants, le Bébé entier et habillé, dont la tenue, les yeux et les cheveux sont recouverts par les autres calques), **visage** (yeux), **tenue**, **cheveux**.
 - Recolorés au runtime par **gradient map** (palette de 5 couleurs étendue à une table de 256), une fois par apparence, puis mis en cache. Bouche, joues et effets BD (larmes, Zzz, vapeur, « ! ») gardent des couleurs fixes.
 - **6 expressions** : content, rigole, pleure, dort, boude, surpris.
 

@@ -19,7 +19,7 @@ export interface PoseDuBebe {
 }
 
 /** Les Stades dont les calques de production existent, pour les 6 expressions. */
-const STADES_PRODUITS: readonly Stade[] = ['0-6'];
+const STADES_PRODUITS: readonly Stade[] = ['0-6', '6-12'];
 
 /**
  * Les poses dont les calques de production existent (`public/calques/<stade>/<expression>/`).

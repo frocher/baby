@@ -1,12 +1,13 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHEVEUX, PEAUX, YEUX } from '../../engine';
+import { CHEVEUX, PEAUX, YEUX, type Stade } from '../../engine';
 import { PALETTES } from './palettes';
 import { calquesDuBebe, creerCache, etendrePalette, recolorerPixels, type ExpressionDeCalque } from './recoloration';
 
 const PUBLIC = join(import.meta.dirname, '../../../public');
 const EXPRESSIONS: ExpressionDeCalque[] = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'];
+const STADES_ILLUSTRES: Stade[] = ['0-6', '6-12'];
 
 const NOIR_BLANC = ['#000000', '#400000', '#800000', '#c00000', '#ffffff'] as const;
 
@@ -77,14 +78,17 @@ describe('Calques du Bébé', () => {
     expect(calquesDuBebe(apparence, 'sauge', pose, new Set(['12-18/pleure']))[2]?.fichier).toBe('calques/12-18/pleure/visage.webp');
   });
 
-  it.each(EXPRESSIONS)('fournit les 4 calques du Stade 0-6 pour l\'expression %s', (expression) => {
-    const calques = calquesDuBebe({ peau: 'mate', cheveux: 'roux', yeux: 'vert' }, 'sauge', { stade: '0-6', expression });
+  it.each(STADES_ILLUSTRES.flatMap((stade) => EXPRESSIONS.map((expression) => ({ stade, expression }))))(
+    'fournit les 4 calques du Stade $stade pour l\'expression $expression',
+    ({ stade, expression }) => {
+      const calques = calquesDuBebe({ peau: 'mate', cheveux: 'roux', yeux: 'vert' }, 'sauge', { stade, expression });
 
-    for (const { fichier } of calques) {
-      expect(fichier).toMatch(new RegExp(`^calques/0-6/${expression}/`));
-      expect(existsSync(join(PUBLIC, fichier)), fichier).toBe(true);
-    }
-  });
+      for (const { fichier } of calques) {
+        expect(fichier).toMatch(new RegExp(`^calques/${stade}/${expression}/`));
+        expect(existsSync(join(PUBLIC, fichier)), fichier).toBe(true);
+      }
+    },
+  );
 });
 
 describe('Cache de recoloration', () => {
