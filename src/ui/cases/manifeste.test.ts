@@ -45,8 +45,19 @@ describe('Manifeste des scènes', () => {
     expect([...duStade, ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
   });
 
-  it('ne trouve rien pour une scène pas encore produite : la Case passe au filet de sécurité', () => {
-    expect(fichiersDeLaScene('calin.6-12')).toBeUndefined();
+  // En cours de production (#43) : `fails` devient rouge dès que tout est publié ; repasser alors à `it`.
+  it.fails('fournit toutes les scènes du Stade 6-12, Premières fois et Colis de Mamie compris', () => {
+    const PREMIERES_FOIS_DU_STADE = ['premiereDent', 'premierBabillage', 'seTientAssis', 'quatrePattes', 'premierMot'].map(
+      (id) => `premiereFois.${id}`,
+    );
+    const duStade = clesDesScenes().filter((cle) => /\.6-12(\.|$)/.test(cle));
+
+    expect(duStade).toHaveLength(32);
+    expect([...duStade, ...PREMIERES_FOIS_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
+  });
+
+  it('ne trouve rien pour une scène qui n\'est pas au manifeste : la Case passe au filet de sécurité', () => {
+    expect(fichiersDeLaScene('calin.inconnu')).toBeUndefined();
     expect(fichiersDeLaScene(undefined)).toBeUndefined();
   });
 });
