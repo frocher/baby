@@ -129,15 +129,15 @@ Même modèle, mêmes réglages et même déroulé que le Stade 0-6, à partir d
 
 | Stade | Fiche | Calques | Scènes publiées |
 | --- | --- | --- | --- |
-| 6-12 | faite | 6 expressions | 13 sur 37 |
+| 6-12 | faite | 6 expressions | 32 sur 37 |
 | 12-18 | à faire | à faire | 0 sur 38 |
 | 18-36 | à faire | à faire | 0 sur 40 |
 
-`histoire.6-12` est dessinée, mais ses masques ont été bloqués deux fois : ils sont à redemander. Les clés publiées sont dans `SCENES_PRODUITES` ; toutes les autres clés du fichier de textes restent à produire.
+Il manque au Stade 6-12 : `histoire.6-12` et `evenement.pousseeDentaire.6-12` (dessinées, mais masques bloqués deux fois), `premiereFois.seTientAssis` (dessinée, masques à demander), `premiereFois.premierMot` et `colisDeMamie.6-12`. Les clés publiées sont dans `SCENES_PRODUITES` ; toutes les autres clés du fichier de textes restent à produire.
 
 ### Budget
 
-Génération dans Google AI Studio avec l'abonnement Google AI Pro, sans clé API : pas de facturation à l'image. La limite est le plafond quotidien du modèle, atteint le 23 décembre après une fiche, les calques d'un Stade et 14 scènes. Il faut compter environ une semaine pour les 102 scènes restantes.
+Génération dans Google AI Studio avec l'abonnement Google AI Pro, sans clé API : pas de facturation à l'image. La limite est le plafond quotidien du modèle, atteint le 23 décembre après une fiche, les calques d'un Stade et 14 scènes, puis le 24 décembre après 21 scènes. Il reste 83 scènes, deux fiches et les calques de deux Stades : environ cinq jours.
 
 ### Fiche 6-12
 
@@ -179,10 +179,13 @@ Retouches, sur toutes les scènes publiées :
 - Le blanc de l'œil, souvent compris dans le masque de peau, en est retiré : il fonçait avec la peau.
 - `premiereFois.quatrePattes` : masque des yeux non livré, tiré de la scène par la teinte bleue des iris.
 - `jouer.6-12` : cadre dessiné incomplet, rogné à la main (4 % de chaque côté).
+- `evenement.goutteTout.6-12` : masque des yeux inutilisable, tiré lui aussi de la teinte bleue des iris.
+- `evenement.premierFlocon.6-12` : les cheveux sous le bonnet étaient aussi dans le masque de la tenue ; ils en sont retirés.
+- `evenement.pureePartout.6-12` : la purée est retirée des masques de peau et de tenue pour rester orange.
 
 ### Vérification
 
-Les 13 scènes publiées sont contrôlées en superposition teintée et recolorées avec une peau très foncée ; les calques, avec une peau claire et une très foncée. Dans le jeu, avec un Bébé de 8 mois et ces deux peaux : `calin.6-12` et le Bébé en calques (`changer.6-12` bloquée). Les autres scènes du lot restent à regarder dans le jeu.
+Les 32 scènes publiées sont contrôlées en superposition teintée et recolorées avec une peau très foncée, puis dans le jeu avec un Bébé de 8 mois, peau claire et peau très foncée. Pour tout voir d'un coup : exporter une partie, remplacer `partie.journee.journal` par une Case par clé de scène, puis réimporter le fichier. Les calques ont été vus dans le jeu avec les deux mêmes peaux.
 
 ### Piège de plus
 
