@@ -142,3 +142,26 @@ test('le jeu est installable et se lance hors ligne', async ({ page, context }) 
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
   await context.setOffline(false);
 });
+
+test('hors ligne, les illustrations du Stade et du suivant restent affichées', async ({ page, context }) => {
+  await faireNaitre(page, 'Lou');
+  // La réserve se remplit en arrière-plan (script en texte : pas de types du DOM dans les e2e)
+  const enReserve = (chemin: string) =>
+    page.evaluate(`caches.open('illustrations').then((c) => c.match(new URL('${chemin}', document.baseURI).href)).then((r) => !!r)`);
+  await expect.poll(() => enReserve('scenes/premiereFois.premierMot/yeux.webp'), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => enReserve('scenes/colisDeMamie.6-12/yeux.webp'), { timeout: 20_000 }).toBe(true);
+  expect(await enReserve('scenes/calin.12-18/scene.webp')).toBe(false);
+  // Le service worker prend la main au chargement suivant
+  await page.reload();
+  await expect.poll(() => page.evaluate('!!navigator.serviceWorker.controller')).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+  // Une scène jamais vue en ligne
+  await page.getByRole('button', { name: /Changer/ }).click();
+  const derniere = page.getByTestId('case').last();
+  await expect(derniere).toHaveAttribute('data-scene', 'changer.0-6');
+  await expect(derniere.locator('img.scene')).toHaveAttribute('src', /^blob:/);
+  await expect(derniere.getByTestId('filet')).toHaveCount(0);
+  await context.setOffline(false);
+});

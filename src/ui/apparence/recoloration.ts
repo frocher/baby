@@ -6,10 +6,11 @@
 import type { Apparence, ColorisDeTenue, Stade } from '../../engine';
 import { PALETTES, PALETTES_DE_TENUE, type Palette } from './palettes';
 
-export type NomDeCalque = 'corps' | 'tenue' | 'visage' | 'cheveux';
+export const NOMS_DE_CALQUE = ['corps', 'tenue', 'visage', 'cheveux'] as const;
+export type NomDeCalque = (typeof NOMS_DE_CALQUE)[number];
 
 /** Les 6 expressions des calques du Bébé (spec §12.2). */
-const EXPRESSIONS_DE_CALQUE = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'] as const;
+export const EXPRESSIONS_DE_CALQUE = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'] as const;
 export type ExpressionDeCalque = (typeof EXPRESSIONS_DE_CALQUE)[number];
 
 /** Comment se présente le Bébé en calques : son Stade (son allure) et son expression. */
@@ -93,7 +94,10 @@ export function calquesDuBebe(
   ];
 }
 
-/** Mémorise un calcul asynchrone par clé : chaque calque n'est recoloré qu'une fois par palette. */
+/**
+ * Mémorise un calcul asynchrone par clé : chaque calque n'est recoloré qu'une fois par palette.
+ * Un échec (réseau coupé) n'est pas retenu : la demande suivante réessaie.
+ */
 export function creerCache<T>(calculer: (cle: string) => Promise<T>): (cle: string) => Promise<T> {
   const enCache = new Map<string, Promise<T>>();
   return (cle) => {
@@ -101,6 +105,7 @@ export function creerCache<T>(calculer: (cle: string) => Promise<T>): (cle: stri
     if (!resultat) {
       resultat = calculer(cle);
       enCache.set(cle, resultat);
+      resultat.catch(() => enCache.delete(cle));
     }
     return resultat;
   };

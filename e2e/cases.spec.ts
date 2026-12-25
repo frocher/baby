@@ -96,11 +96,12 @@ test.describe('sur mobile', () => {
   });
 });
 
-test('le service worker met les scènes WebP en cache', async ({ request }) => {
+test('le service worker ne télécharge pas toutes les illustrations d\'avance', async ({ request }) => {
   const sw = await (await request.get('sw.js')).text();
 
-  expect(sw).toContain('scenes/nourrir.0-6/scene.webp');
-  expect(sw).toContain('scenes/nourrir.0-6/peau.webp');
+  expect(sw).toContain('icone-192.png');
+  expect(sw).not.toContain('scenes/nourrir.0-6/scene.webp');
+  expect(sw).not.toContain('calques/0-6/content/corps.webp');
 });
 
 test('la Naissance montre le nouveau-né du Stade 0-6, avant comme après la confirmation', async ({ page }) => {

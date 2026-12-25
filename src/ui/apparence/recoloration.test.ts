@@ -107,4 +107,17 @@ describe('Cache de recoloration', () => {
     expect(b).toBe(a);
     expect(appels).toEqual(['corps|mate', 'corps|claire']);
   });
+
+  it('réessaie après un échec : une image manquée hors ligne revient avec le réseau', async () => {
+    let enLigne = false;
+    const recolorer = creerCache(async (cle: string) => {
+      if (!enLigne) throw new Error('réseau');
+      return `image:${cle}`;
+    });
+
+    await expect(recolorer('corps|mate')).rejects.toThrow('réseau');
+    enLigne = true;
+
+    await expect(recolorer('corps|mate')).resolves.toBe('image:corps|mate');
+  });
 });
