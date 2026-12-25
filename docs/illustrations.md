@@ -129,21 +129,27 @@ Même modèle, mêmes réglages et même déroulé que le Stade 0-6, à partir d
 
 | Stade | Fiche | Calques | Scènes publiées |
 | --- | --- | --- | --- |
-| 6-12 | faite | 6 expressions | 32 sur 37 |
-| 12-18 | à faire | à faire | 0 sur 38 |
+| 6-12 | faite | 6 expressions | 37 sur 37 |
+| 12-18 | faite | 6 expressions | 13 sur 38 |
 | 18-36 | à faire | à faire | 0 sur 40 |
 
-Il manque au Stade 6-12 : `histoire.6-12` et `evenement.pousseeDentaire.6-12` (dessinées, mais masques bloqués deux fois), `premiereFois.seTientAssis` (dessinée, masques à demander), `premiereFois.premierMot` et `colisDeMamie.6-12`. Les clés publiées sont dans `SCENES_PRODUITES` ; toutes les autres clés du fichier de textes restent à produire.
+`balade.hiver.12-18` est dessinée, ses masques restent à demander. Les clés publiées sont dans `SCENES_PRODUITES` ; toutes les autres clés du fichier de textes restent à produire.
 
 ### Budget
 
-Génération dans Google AI Studio avec l'abonnement Google AI Pro, sans clé API : pas de facturation à l'image. La limite est le plafond quotidien du modèle, atteint le 23 décembre après une fiche, les calques d'un Stade et 14 scènes, puis le 24 décembre après 21 scènes. Il reste 83 scènes, deux fiches et les calques de deux Stades : environ cinq jours.
+Génération dans Google AI Studio avec l'abonnement Google AI Pro, sans clé API : pas de facturation à l'image. La limite est le plafond quotidien du modèle, atteint le 23 décembre après une fiche, les calques d'un Stade et 14 scènes, le 24 décembre après 21 scènes, puis le 25 décembre après une fiche, les calques d'un Stade et 19 scènes. Il reste 65 scènes, une fiche et les calques d'un Stade : environ quatre jours.
 
 ### Fiche 6-12
 
 Entrée : `fiche-0-6.jpg`. Format auto, 2K. Sortie : [`illustrations/fiche-6-12.jpg`](illustrations/fiche-6-12.jpg), du premier coup.
 
 > The attached image is the character model sheet of our baby at about 3 months old. Derive from it a new character model sheet of the SAME child a little older, about 9 months old, for a cosy humorous family comic. Keep exactly the same drawing style and inking: Franco-Belgian humorous comic album art, semi-realistic, believable infant proportions (big head, chubby limbs), clean confident black ink outlines with strong varying line weight, a little hatching in the shadows, flat colours with soft cel shading, very expressive acting faces. Keep the same face, the same blue eyes, eye shape, nose, skin tone and hair colour. The baby must be gender-neutral, identical whether girl or boy: short soft hair, slightly thicker than before, with the same small tuft on top, no pigtails, no hair ties, no bows, no jewellery. Outfit: a plain long-sleeved one-piece cotton romper with long legs down to the ankles and a few snap buttons, in the same single plain mustard yellow, no pattern, no print, bare feet. Layout: plain white background; on the left four full-body views of the baby: sitting upright unaided facing front, three-quarter view sitting, crawling on all fours seen from the side, and standing while holding on to a low plain stool; on the right a grid of six head close-ups with labels: happy, laughing, crying, sleeping, sulking, surprised. No other text.
+
+### Fiche 12-18
+
+Entrée : `fiche-6-12.jpg`. Format et fond auto, 2K. Sortie : [`illustrations/fiche-12-18.jpg`](illustrations/fiche-12-18.jpg), du premier coup.
+
+> The attached image is the character model sheet of our baby at about 9 months old. Derive from it a new character model sheet of the SAME child a little older, about 15 months old, a toddler who has just learned to walk, for a cosy humorous family comic. Keep exactly the same drawing style and inking: Franco-Belgian humorous comic album art, semi-realistic, believable toddler proportions (big head, chubby limbs, slightly longer legs than before), clean confident black ink outlines with strong varying line weight, a little hatching in the shadows, flat colours with soft cel shading, very expressive acting faces. Keep the same face, the same blue eyes, eye shape, nose, skin tone and hair colour. The baby must be gender-neutral, identical whether girl or boy: short tousled hair, a little thicker than before, no pigtails, no hair ties, no bows, no jewellery. Outfit: a plain long-sleeved cotton sweatshirt and long soft trousers, both in the same single plain mustard yellow, no pattern, no print, bare feet. Layout: plain white background; on the left four full-body views of the toddler: standing facing front, three-quarter view standing, walking with wobbly steps seen from the side, and sitting on the floor facing front; on the right a grid of six head close-ups with labels: happy, laughing, crying, sleeping, sulking, surprised. No other text.
 
 ### Calques : découpés dans une seule image
 
@@ -156,6 +162,8 @@ La demande de 4 calques séparés, utilisée pour le Stade 0-6, a donné des yeu
 3. Une image grise par expression, en ne changeant que le visage, puis un masque des yeux pour `boude` et `surpris`.
 
 Le calque `corps` est l'image entière ; `tenue`, `cheveux` et `visage` en sont découpés. Ils sont donc alignés par construction. Les 5 expressions se sont superposées à la première sans décalage. Pour `boude`, le modèle n'a masqué que le blanc des yeux : chaque œil a été comblé jusqu'à son contour, iris et pupille compris.
+
+Pour le Stade 12-18, même méthode avec le Bébé debout, de face, les bras un peu écartés du corps ; « sweatshirt and trousers » remplace « romper » dans les prompts.
 
 ### Gabarit des scènes
 
@@ -182,10 +190,11 @@ Retouches, sur toutes les scènes publiées :
 - `evenement.goutteTout.6-12` : masque des yeux inutilisable, tiré lui aussi de la teinte bleue des iris.
 - `evenement.premierFlocon.6-12` : les cheveux sous le bonnet étaient aussi dans le masque de la tenue ; ils en sont retirés.
 - `evenement.pureePartout.6-12` : la purée est retirée des masques de peau et de tenue pour rester orange.
+- `nourrir.12-18` : même retouche pour la purée ; le bavoir est retiré du masque de la tenue et reste blanc.
 
 ### Vérification
 
-Les 32 scènes publiées sont contrôlées en superposition teintée et recolorées avec une peau très foncée, puis dans le jeu avec un Bébé de 8 mois, peau claire et peau très foncée. Pour tout voir d'un coup : exporter une partie, remplacer `partie.journee.journal` par une Case par clé de scène, puis réimporter le fichier. Les calques ont été vus dans le jeu avec les deux mêmes peaux.
+Les scènes publiées sont toutes contrôlées en superposition teintée et recolorées avec une peau très foncée, puis dans le jeu avec un Bébé de l'âge du Stade (les cinq dernières scènes 6-12 : avec un Bébé de 15 mois), peau claire et peau très foncée. Pour tout voir d'un coup : exporter une partie, remplacer `partie.journee.journal` par une Case par clé de scène, puis réimporter le fichier. Les calques ont été vus dans le jeu avec les deux mêmes peaux.
 
 ### Piège de plus
 

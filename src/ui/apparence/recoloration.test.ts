@@ -7,7 +7,7 @@ import { calquesDuBebe, creerCache, etendrePalette, recolorerPixels, type Expres
 
 const PUBLIC = join(import.meta.dirname, '../../../public');
 const EXPRESSIONS: ExpressionDeCalque[] = ['content', 'rigole', 'pleure', 'dort', 'boude', 'surpris'];
-const STADES_ILLUSTRES: Stade[] = ['0-6', '6-12'];
+const STADES_ILLUSTRES: Stade[] = ['0-6', '6-12', '12-18'];
 
 const NOIR_BLANC = ['#000000', '#400000', '#800000', '#c00000', '#ffffff'] as const;
 

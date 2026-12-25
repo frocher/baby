@@ -54,13 +54,23 @@ describe('Manifeste des scènes', () => {
     expect(clesDuStade('6-12')).toHaveLength(32);
   });
 
-  // En cours de production (#43) : `fails` devient rouge dès que tout est publié ; repasser alors à `it`.
-  it.fails('fournit toutes les scènes du Stade 6-12, Premières fois et Colis de Mamie compris', () => {
+  it('fournit toutes les scènes du Stade 6-12, Premières fois et Colis de Mamie compris', () => {
     const PREMIERES_FOIS_DU_STADE = ['premiereDent', 'premierBabillage', 'seTientAssis', 'quatrePattes', 'premierMot'].map(
       (id) => `premiereFois.${id}`,
     );
 
     expect([...clesDuStade('6-12'), ...PREMIERES_FOIS_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
+  });
+
+  it('connaît les 34 scènes du Stade 12-18 à produire', () => {
+    expect(clesDuStade('12-18')).toHaveLength(34);
+  });
+
+  // En cours de production (#43) : `fails` devient rouge dès que tout est publié ; repasser alors à `it`.
+  it.fails('fournit toutes les scènes du Stade 12-18, Premières fois et premier anniversaire compris', () => {
+    const SPECIALES_DU_STADE = ['premiereFois.premiersPas', 'premiereFois.premierBisou', 'premiereFois.mangeSeul', 'anniversaire.1'];
+
+    expect([...clesDuStade('12-18'), ...SPECIALES_DU_STADE].filter((cle) => !fichiersDeLaScene(cle))).toEqual([]);
   });
 
   it('ne trouve rien pour une scène qui n\'est pas au manifeste : la Case passe au filet de sécurité', () => {
