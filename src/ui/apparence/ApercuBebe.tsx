@@ -21,9 +21,11 @@ export function ApercuBebe({
 
   useEffect(() => {
     let actuel = true;
-    void Promise.all(calques.map(imageDuCalque)).then((urls) => {
-      if (actuel) setImages(urls);
-    });
+    Promise.all(calques.map(imageDuCalque)).then(
+      (urls) => actuel && setImages(urls),
+      // Calque absent de la réserve, hors ligne : la description reste lue, sans image.
+      () => undefined,
+    );
     return () => {
       actuel = false;
     };

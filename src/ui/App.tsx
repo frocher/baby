@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider } from 'react-intl';
 import fr from '../i18n/fr.json';
+import { stadeDe } from '../engine';
 import { useJeu } from '../etat/store';
 import { RegionDAnnonces } from './accessibilite/Annonces';
 import { useFocusAuChangementDEcran } from './accessibilite/focus';
@@ -14,6 +15,7 @@ import { EcranJournee } from './EcranJournee';
 import { EcranNaissance } from './EcranNaissance';
 import { EcranReglages } from './EcranReglages';
 import { EcranRentree } from './EcranRentree';
+import { useReserveDImages } from './horsLigne/useReserveDImages';
 import { Navigation, type Ecran } from './Navigation';
 
 export function App() {
@@ -49,6 +51,7 @@ function Jeu() {
   // Après le Bulletin de Rentrée, le Parent passe à la Naissance du Bébé suivant.
   const [naissanceSuivante, setNaissanceSuivante] = useState(false);
   const enRentree = partie?.rentree != null;
+  useReserveDImages(statut !== 'chargement', partie && stadeDe(partie));
   useEffect(() => {
     if (!enRentree) setNaissanceSuivante(false);
   }, [enRentree]);

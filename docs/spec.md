@@ -459,7 +459,7 @@ Détail : [« Architecture technique »](https://github.com/frocher/baby/issues/
 - `navigator.storage.persist()`, PWA installable, rappels d'export ([section 10.4](#104-sauvegarde-côté-parent)).
 - **Export** : téléchargement d'un fichier `.json`. **Import** : remplace la partie après confirmation, en gardant l'ancienne en copie.
 
-**Distribution** : **PWA** installable et hors ligne (service worker qui met en cache le code et les images) ; **GitHub Pages** déployé par une GitHub Action ; domaine `bebeencases.com`.
+**Distribution** : **PWA** installable et hors ligne (service worker qui met en cache le code et les sons ; illustrations gardées par Stade, [ADR 0004](adr/0004-illustrations-gardees-par-stade.md)) ; **GitHub Pages** déployé par une GitHub Action ; domaine `bebeencases.com`.
 
 **i18n** : tous les textes dans des **catalogues ICU** via FormatJS (`react-intl`), avec extraction automatique (un test relève les identifiants écrits dans l'interface et ceux que le moteur émet, et les confronte au catalogue) ; accord au genre du Bébé et pluriels. Aucun texte en dur.
 
